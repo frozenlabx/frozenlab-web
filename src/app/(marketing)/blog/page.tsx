@@ -2,19 +2,50 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAllBlogPosts } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
+import { JsonLd } from '@/components/seo/json-ld';
+import { siteConfig } from '@/config/site';
+import {
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildPageMetadata,
+} from '@/lib/seo';
 import { Newspaper, Calendar, Clock, ArrowRight } from 'lucide-react';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Engineering Blog',
   description:
     'Engineering notes, architecture decisions, and project updates from FrozenLab.',
-};
+  pathname: '/blog',
+});
 
 export default function BlogListingPage() {
   const posts = getAllBlogPosts();
 
   return (
     <div className="py-12 md:py-20">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Blog',
+              name: 'FrozenLab Engineering Blog',
+              url: buildCanonicalUrl('/blog'),
+              description:
+                'Engineering notes, architecture decisions, and release updates from FrozenLab.',
+              publisher: {
+                '@id': `${siteConfig.url}/#organization`,
+              },
+              blogPost: posts.map(buildBlogPostingSchema),
+            },
+            buildBreadcrumbSchema([
+              { name: 'Home', url: buildCanonicalUrl('/') },
+              { name: 'Blog', url: buildCanonicalUrl('/blog') },
+            ]),
+          ],
+        }}
+      />
       <div className="container max-w-4xl">
         {/* Header */}
         <div className="mb-12">

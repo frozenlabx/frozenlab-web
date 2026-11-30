@@ -166,12 +166,16 @@ function validateMdxFiles(dir) {
           logError(fullPath, 'Missing or non-string "description" in frontmatter');
         }
 
-        // Check for broken internal links formatted as [text](/docs/...)
-        const internalLinks = [...content.matchAll(/\[([^\]]+)\]\(((\/docs[^\)#\s]*))/g)];
+        // Check for broken internal root-relative links (excluding image assets)
+        const internalLinks = [...content.matchAll(/(?<!!)\[([^\]]+)\]\((\/[^\)#\s]*)/g)];
         for (const match of internalLinks) {
           const targetUrl = match[2];
+          if (targetUrl.startsWith('/images/')) continue;
           // Strip trailing slash
-          const normalized = targetUrl.endsWith('/') ? targetUrl.slice(0, -1) : targetUrl;
+          const normalized =
+            targetUrl.length > 1 && targetUrl.endsWith('/')
+              ? targetUrl.slice(0, -1)
+              : targetUrl;
           if (!knownDocRoutes.has(normalized)) {
             logError(
               fullPath,

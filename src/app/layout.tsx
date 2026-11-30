@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { RootProvider } from 'fumadocs-ui/provider';
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { JsonLd } from '@/components/seo/json-ld';
+import { buildOrganizationSchema, buildWebSiteSchema } from '@/lib/seo';
 import { siteConfig } from '@/config/site';
 import { withBasePath } from '@/lib/utils';
 import '@/app/globals.css';
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
   keywords: [...siteConfig.keywords],
   authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
   creator: siteConfig.author.name,
+  publisher: siteConfig.name,
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -45,6 +48,13 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 };
 
@@ -61,6 +71,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-background text-foreground selection:bg-frozen-cyan/20 selection:text-frozen-cyan min-h-screen font-sans antialiased">
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@graph': [buildOrganizationSchema(), buildWebSiteSchema()],
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

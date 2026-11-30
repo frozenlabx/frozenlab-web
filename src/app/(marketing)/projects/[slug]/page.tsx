@@ -5,6 +5,13 @@ import { notFound } from 'next/navigation';
 import { getAllProjects, getProjectBySlug } from '@/config/projects';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { JsonLd } from '@/components/seo/json-ld';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildPageMetadata,
+  buildSoftwareApplicationSchema,
+} from '@/lib/seo';
 import { BookOpen, ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { GithubIcon } from '@/components/ui/icons';
 
@@ -33,14 +40,12 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title: `${project.name} — Open-Source Tool`,
+  return buildPageMetadata({
+    title: `${project.name} — Free Open-Source Tool`,
     description: project.summary,
-    openGraph: {
-      title: `${project.name} | FrozenLab`,
-      description: project.summary,
-    },
-  };
+    pathname: `/projects/${project.slug}`,
+    tags: [project.name, project.category, ...project.tags],
+  });
 }
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
@@ -55,6 +60,22 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
   return (
     <div className="py-12 md:py-20">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            buildSoftwareApplicationSchema(project),
+            buildBreadcrumbSchema([
+              { name: 'Home', url: buildCanonicalUrl('/') },
+              { name: 'Projects', url: buildCanonicalUrl('/projects') },
+              {
+                name: project.name,
+                url: buildCanonicalUrl(`/projects/${project.slug}`),
+              },
+            ]),
+          ],
+        }}
+      />
       <div className="container max-w-4xl">
         {/* Back Link */}
         <Link

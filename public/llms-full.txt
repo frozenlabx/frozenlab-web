@@ -1,0 +1,3133 @@
+# FrozenLab — Complete Documentation & Project Context
+
+This file aggregates canonical facts, architectural specifications, and documentation for all FrozenLab open-source tools (100% Free, MIT Licensed).
+
+## Organization Overview
+
+- URL: https://frozenlab.dev
+- GitHub: https://github.com/frozenlabx
+- License: MIT
+- Telemetry Policy: Zero cloud telemetry; tools run 100% locally.
+
+## Project Specifications
+
+### VetroLog (v1.6.0 - stable)
+Category: Database & Mobile Tooling
+Repository: https://github.com/frozenlabx/vetrolog
+Documentation: https://frozenlab.dev/docs/vetrolog
+Summary: High-performance desktop database inspector featuring zero SDK code integration, live WAL synchronization, visual query planner, and natural language AI.
+Key Highlights:
+- Zero SDK code required: inspects databases via ADB run-as without app modifications
+- Live Write-Ahead Log (WAL) auto-synchronization with instant DataGrid updates
+- Intelligent SQL console with 60 FPS mobile frame-budget profiler and natural language AI
+
+### Flutter-Kick (v1.0.0 - stable)
+Category: Developer Tooling
+Repository: https://github.com/frozenlabx/flutter-kick
+Documentation: https://frozenlab.dev/docs/flutter-kick
+Summary: An automated CLI bootstrapper for Linux, macOS, and Windows that provisions a complete headless Android SDK (JDK, cmdline-tools, NDK, CMake, Gradle) and Flutter toolchain, saving over 4+ GB of disk overhead.
+Key Highlights:
+- Headless & Fast: 4+ GB disk saved by omitting heavy Android Studio GUI packages
+- Smart Tool Detection & Reuse: Discovers and reuses existing JDK, Android SDK, and Flutter
+- Diagnostic Doctor & Auto-Fix: Comprehensive health diagnostics and automated self-healing (--doctor / --fix)
+- Concurrent downloads with live progress and smart NDK LTS revision mapping
+
+### Image Quality Guard (v0.1.0 - alpha)
+Category: Asset Processing
+Repository: https://github.com/frozenlabx/image_quality_guard
+Documentation: https://frozenlab.dev/docs/image-quality-guard
+Summary: A deterministic asset validation tool to catch unoptimized dimensions, format regressions, and perceptual degradation before images ship to production.
+Key Highlights:
+- Pre-commit and CI verification of asset byte limits and compression ratios
+- Format-aware analysis supporting WebP, AVIF, PNG, and JPEG formats
+- Non-blocking reporter modes with configurable failure thresholds
+
+### UI Guard (v0.1.0 - alpha)
+Category: Testing & UI
+Repository: https://github.com/frozenlabx/ui_guard
+Documentation: https://frozenlab.dev/docs/ui-guard
+Summary: UI Guard isolates and validates component visual state without requiring complex browser virtualization infrastructure.
+Key Highlights:
+- Snapshot difference detection tailored for headless testing pipelines
+- Deterministic viewport emulation and layout drift reporting
+- Lightweight integration path for open-source component libraries
+
+---
+
+## Full Documentation Corpus
+
+### CLI Reference & Automation
+Canonical URL: https://frozenlab.dev/docs/flutter-kick/cli-reference
+Description: Complete command-line flag reference for install.sh and install.ps1, dry-run mode, and CI/CD pipelines.
+
+# CLI Reference & Automation
+
+Flutter-Kick is built for automation. Every interactive prompt can be bypassed using explicit command-line flags.
+
+---
+
+## 🚩 Command-Line Flags
+
+Below is the comparison table between Unix (`install.sh`) and Windows PowerShell (`install.ps1`):
+
+| Flag (Unix)      | Parameter (PowerShell) | Description                                                   | Default  |
+| :--------------- | :--------------------- | :------------------------------------------------------------ | :------- |
+| `--default`      | `-Default`             | Installs recommended LTS toolchain non-interactively.         | `false`  |
+| `--reinstall`    | `-Reinstall`           | Forces fresh downloads even if valid tools are detected.      | `false`  |
+| `--doctor`       | `-Doctor`              | Inspects toolchain health, paths, and licenses.               | `false`  |
+| `--fix`          | `-Fix`                 | Automatically repairs detected environment & license issues.  | `false`  |
+| `--jdk <ver>`    | `-Jdk <ver>`           | OpenJDK version (`17` or `21`).                               | `17`     |
+| `--api <list>`   | `-Api <list>`          | Target Android API levels (comma-separated, e.g. `34,35,36`). | `36`     |
+| `--ndk <ver>`    | `-Ndk <ver>`           | Android NDK version (`28.0`, `27.2`, `26.3`, or `skip`).      | `27.2`   |
+| `--cmake <ver>`  | `-Cmake <ver>`         | CMake version (`3.22.1`, `3.28.0`, or `skip`).                | `3.22.1` |
+| `--gradle <ver>` | `-Gradle <ver>`        | Standalone Gradle distribution (`8.11.1` or `skip`).          | `8.11.1` |
+| `--flutter <ch>` | `-Flutter <ch>`        | Flutter SDK channel (`stable`, `beta`, `master`, or `fvm`).   | `stable` |
+| `--yes`, `-y`    | `-Yes`, `-y`           | Automatically confirms prompts and license agreements.        | `false`  |
+| `--dry-run`      | `-DryRun`              | Simulates installation without writing any files to disk.     | `false`  |
+| `--uninstall`    | `-Uninstall`           | Removes installed SDK directories and shell markers.          | `false`  |
+| `--help`, `-h`   | `-Help`, `-h`          | Displays the help manual and options.                         | —        |
+
+---
+
+## 🩺 Diagnostic Doctor & Automated Fixes
+
+Run health checks or auto-repair detected toolchain misconfigurations:
+
+### Diagnose Health
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --doctor
+
+# Windows (PowerShell)
+.\install.ps1 -Doctor
+```
+
+### Auto-Repair Issues
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --doctor --fix
+
+# Windows (PowerShell)
+.\install.ps1 -Doctor -Fix
+```
+
+---
+
+## 🔍 Dry-Run Simulation Mode
+
+To verify which directories and environment variables will be touched before running the installer on production systems, execute `--dry-run`:
+
+### Unix
+
+```bash
+./install.sh --dry-run --default
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -DryRun -Default
+```
+
+---
+
+## 🤖 CI/CD Integration Recipes
+
+### GitHub Actions Workflow
+
+```yaml
+name: Build Flutter Android APK
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Install Android & Flutter Toolchain via Flutter-Kick
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+
+      - name: Build Android Release APK
+        run: |
+          source ~/.bashrc
+          flutter pub get
+          flutter build apk --release
+```
+
+### Docker Containerfile
+
+```dockerfile
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y curl git unzip bash && rm -rf /var/lib/apt/lists/*
+
+# Run Flutter-Kick non-interactively
+RUN curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+
+ENV PATH="/root/flutter/bin:/root/Android/sdk/cmdline-tools/latest/bin:/root/Android/sdk/platform-tools:${PATH}"
+RUN flutter doctor -v
+```
+
+---
+
+## 🧪 Automated Test Suite
+
+The Flutter-Kick repository includes an end-to-end automated testing suite with **80 comprehensive test cases**:
+
+```bash
+./tests/test_suite.sh
+```
+
+The test runner verifies:
+
+- Correct defaults and flag parsing
+- Host OS and CPU architecture detection
+- Safe environment marker block replacement and idempotency
+- Smart NDK version mapping and fallbacks
+- Non-interactive license acceptance
+- Post-install binary verification
+
+---
+
+## Next Steps
+
+- Return to [Flutter-Kick Overview](https://frozenlab.dev/docs/flutter-kick)
+- Jump to [Quick Start](https://frozenlab.dev/docs/flutter-kick/quickstart)
+- Learn about [Diagnostic Doctor & Troubleshooting](https://frozenlab.dev/docs/flutter-kick/diagnostics)
+
+---
+
+### Toolchain Components & Versions
+Canonical URL: https://frozenlab.dev/docs/flutter-kick/components
+Description: Detailed component matrix including JDK, Android SDK cmdline-tools, NDK smart resolution, CMake, Gradle, and Flutter SDK channels.
+
+# Toolchain Components & Versions
+
+Flutter-Kick provisions each component directly from verified upstream distributions (Adoptium Eclipse Temurin, Google Android Repository, Gradle Services, and Flutter Engine Git).
+
+---
+
+## ⚙️ Component Matrix
+
+Below is the complete component breakdown comparing the **Recommended LTS** preset against customizable options:
+
+| Component       | Default (LTS)   | Popular Options                   | Description                                                                               |
+| :-------------- | :-------------- | :-------------------------------- | :---------------------------------------------------------------------------------------- |
+| **OpenJDK**     | `17`            | `17`, `21`                        | Eclipse Temurin OpenJDK runtime required for Gradle and Android Gradle Plugin (AGP).      |
+| **Android API** | `36`            | `36`, `35`, `34`                  | Android SDK platform levels. Accepts comma-separated lists (e.g. `34,35,36`).             |
+| **Build-Tools** | `36.0.0`        | `36.0.0`, `35.0.0`, `34.0.0`      | Target compiler and packaging utilities (`aapt2`, `d8`, `zipalign`).                      |
+| **Android NDK** | `27.2.12479018` | `28.0`, `27.2`, `26.3`, `skip`    | Native Development Kit for C/C++ plugins and Rust FFI. Includes smart version resolution. |
+| **CMake**       | `3.22.1`        | `3.22.1`, `3.28.0`, `skip`        | AGP-compatible C/C++ build system.                                                        |
+| **Gradle**      | `8.11.1`        | `8.11.1`, `8.10.2`, `skip`        | Official binary release for standalone command-line task builds.                          |
+| **Flutter SDK** | `stable`        | `stable`, `beta`, `master`, `fvm` | Official Flutter SDK channel or FVM integration mode.                                     |
+
+---
+
+## 🧠 Smart NDK Resolution
+
+Android NDK versions are traditionally identified by long build numbers (such as `27.2.12479018`). Remembering or writing these strings in CI configs is error-prone.
+
+Flutter-Kick introduces **Smart NDK Resolution**: you can specify concise version prefixes, and the bootstrapper automatically resolves the corresponding production LTS build revision:
+
+```text
+Input:  --ndk 28.0  ──►  Auto-Resolves: 28.0.13004108
+Input:  --ndk 27.2  ──►  Auto-Resolves: 27.2.12479018
+Input:  --ndk 26.3  ──►  Auto-Resolves: 26.3.11579264
+Input:  --ndk skip  ──►  Skips NDK installation (saves ~1.2 GB)
+```
+
+---
+
+## 📦 Multi-API Provisioning
+
+Need to support legacy devices alongside the latest Android OS in enterprise or testing suites? Pass multiple API levels in a single command:
+
+```bash
+./install.sh --api "34,35,36" --yes
+```
+
+Flutter-Kick loops through each target API, downloads the platform packages via `sdkmanager`, and automatically installs matching build-tool releases.
+
+---
+
+## 🔀 Flutter Version Management (FVM) Support
+
+If your team uses [FVM (Flutter Version Management)](https://fvm.app/) to maintain per-project Flutter versions, you can configure Flutter-Kick to manage only the Android SDK toolchain and integrate with FVM:
+
+```bash
+./install.sh --flutter fvm --yes
+```
+
+In this mode, Flutter-Kick skips cloning the global Flutter SDK while ensuring all Android prerequisites (`JAVA_HOME`, `ANDROID_HOME`, `cmdline-tools`, and `adb`) are fully configured and ready for FVM commands.
+
+---
+
+## Next Steps
+
+- Explore [CLI Reference](https://frozenlab.dev/docs/flutter-kick/cli-reference) to automate installations.
+- Return to [Flutter-Kick Overview](https://frozenlab.dev/docs/flutter-kick) for architectural benefits.
+
+---
+
+### Diagnostic Doctor & Troubleshooting
+Canonical URL: https://frozenlab.dev/docs/flutter-kick/diagnostics
+Description: Comprehensive toolchain analyzer, automated self-healing with --fix, and troubleshooting FAQ.
+
+# Diagnostic Doctor & Troubleshooting
+
+Flutter-Kick includes a built-in diagnostic analyzer (`--doctor` / `-Doctor`) that inspects your entire development environment, verifies toolchain health, checks license status, and provides automated repairs (`--fix` / `-Fix`).
+
+---
+
+## 🩺 Diagnostic Doctor
+
+You can run toolchain diagnostics at any time on any machine, even without cloning the repository.
+
+### Run Diagnostic One-Liner (No Git Clone Required)
+
+Execute the diagnostic script directly from your terminal:
+
+#### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+### Run from a Cloned Repository
+
+If you have cloned the Flutter-Kick repository locally:
+
+#### macOS & Linux
+
+```bash
+cd flutter-kick
+./install.sh --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+cd flutter-kick
+.\install.ps1 -Doctor
+```
+
+---
+
+## 🔧 Automated Repair Mode (`--fix`)
+
+When `--doctor` detects misconfigured PATH entries, missing Android licenses, broken environment variables, or detached Flutter channels, you can pass `--fix` (or `-Fix` on Windows) to automatically repair them:
+
+### macOS & Linux
+
+```bash
+./install.sh --doctor --fix
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -Doctor -Fix
+```
+
+The self-healing engine automatically:
+
+- Fixes missing or duplicate shell PATH variables in `.zshrc`, `.bashrc`, `config.fish`, or Windows User Environment.
+- Re-accepts missing Android SDK licenses via `yes | sdkmanager --licenses`.
+- Restores active Flutter SDK branch pointers.
+- Validates binary accessibility for `java`, `gradle`, `adb`, and `flutter`.
+
+---
+
+## ❓ Frequently Asked Questions (FAQ)
+
+### Can I install Flutter without Android Studio?
+
+Yes. Flutter-Kick sets up Flutter and the official Android command-line development tools (`cmdline-tools`, `platform-tools`, `build-tools`, `platforms`) without downloading or installing the multi-gigabyte Android Studio IDE, saving over 4+ GB of disk overhead.
+
+### Does Flutter-Kick support Windows, macOS, and Linux?
+
+Yes. Flutter-Kick provides native Bash and PowerShell installers supporting macOS (Apple Silicon & Intel), Ubuntu, Debian, Fedora, Arch Linux, and Windows 10/11.
+
+### Can I install multiple Android SDK versions?
+
+Yes. Use the `--api` flag to specify multiple Android API levels in a single command, such as `--api "34,35,36"`.
+
+### Does Flutter-Kick detect and reuse existing tools?
+
+Yes. With Smart Tool Detection, Flutter-Kick automatically inspects your machine for existing JDK (17/21), Android SDK/cmdline-tools, Gradle, and Flutter installations, reusing them seamlessly to avoid redundant downloads. To force fresh downloads, pass `--reinstall`.
+
+### Can Flutter-Kick be used in CI/CD pipelines?
+
+Yes. Flutter-Kick supports non-interactive installation with `--default` and `--yes`, making it ideal for GitHub Actions, GitLab CI, and Docker containers.
+
+### How do I uninstall Flutter-Kick?
+
+Use the installer's uninstall command to cleanly remove managed SDK directories and revert all environment settings:
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --uninstall --yes
+
+# Windows (PowerShell)
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## Next Steps
+
+- Explore [CLI Reference](https://frozenlab.dev/docs/flutter-kick/cli-reference) for the full flags matrix.
+- Return to [Flutter-Kick Overview](https://frozenlab.dev/docs/flutter-kick) for architectural highlights.
+
+---
+
+### Flutter-Kick Overview
+Canonical URL: https://frozenlab.dev/docs/flutter-kick
+Description: Open-source Flutter and Android SDK installer that automatically sets up a complete, headless Flutter development environment without Android Studio.
+
+# Flutter-Kick
+
+**Flutter-Kick** is an open-source Flutter and Android SDK installer that automatically sets up a complete, headless Flutter development environment without Android Studio (~4+ GB of disk space saved).
+
+Install Flutter SDK, Android SDK command-line tools, Java JDK, Gradle, Android NDK, and CMake on Windows, macOS, or Linux using a single command.
+
+Official Repository: [github.com/frozenlabx/flutter-kick](https://github.com/frozenlabx/flutter-kick)
+
+---
+
+## 📺 1-Minute Video Walkthrough
+
+Watch the complete feature tour in 60 seconds — smart tool detection, interactive setup, and toolchain diagnostics:
+
+[![Flutter-Kick 1-Minute Video Walkthrough](https://img.youtube.com/vi/Fv6xu2NfKRg/maxresdefault.jpg)](https://www.youtube.com/watch?v=Fv6xu2NfKRg)
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Fv6xu2NfKRg" target="_blank" rel="noreferrer">
+    <strong>▶ Watch the 1-Minute Feature Walkthrough on YouTube</strong>
+  </a>
+</p>
+
+---
+
+## Why Flutter-Kick?
+
+Installing Flutter and targeting Android usually involves downloading **Android Studio** — a multi-gigabyte heavy IDE containing an emulator, code inspection engines, and graphic profilers that many developers, lightweight setups, and CI/CD agents never need.
+
+```
+Standard Setup:       Android Studio (4+ GB) + SDK + NDK + Flutter = ~8-10 GB
+Flutter-Kick Setup:   Headless SDK + NDK + Tools + Flutter         = ~2.5 GB
+```
+
+Flutter-Kick streamlines this entire setup into a fast, automated command-line bootstrapper:
+
+- **Saves 4+ GB of Disk Space**: Downloads only the command-line tools, platforms, build-tools, NDK, CMake, Gradle, and Flutter SDK.
+- **Smart Tool Detection & Reuse**: Intelligently identifies existing JDK (17/21), Android SDK/cmdline-tools, Gradle, and Flutter installations — reusing them seamlessly without redundant downloads.
+- **Diagnostic Doctor & Auto-Fix**: Comprehensive diagnostic analyzer (`--doctor` / `-Doctor`) that inspects your mobile toolchain and provides automated repairs (`--fix` / `-Fix`).
+- **Concurrent Ingestion**: Downloads JDK, Android cmdline-tools, Gradle, and Flutter simultaneously with live progress bars.
+- **Smart NDK Resolution**: Supports partial versions (e.g. `28.0`, `27.2`), auto-mapping to the full LTS revision (e.g. `28.0.13004108`).
+- **Cross-Platform Support**: Works out of the box on macOS (Intel & Apple Silicon), Linux (Ubuntu, Debian, Fedora, Arch), and Windows (PowerShell 5.1 & 7+).
+- **Zero-Friction CI/CD**: Single one-liner installs your entire toolchain non-interactively in GitHub Actions, GitLab CI, or Docker containers.
+- **Idempotent Shell Environment**: Modifies `.zshrc`, `.bashrc`, `config.fish`, or Windows User Environment Variables via safe, reversible marker blocks.
+
+---
+
+## ⚡ 1-Minute Quick Start
+
+Run the installation one-liner in your terminal:
+
+### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 | iex
+```
+
+---
+
+## Core Capabilities
+
+| Feature                          | Description                                                                                                |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Headless SDK**                 | Provisions Android Command-Line Tools, Platform APIs, and Build-Tools without GUI overhead.                |
+| **Smart Tool Detection**         | Detects existing valid JDK, Android SDK, Gradle, and Flutter installations to avoid redundant downloads.   |
+| **Diagnostic Doctor & Fix**      | Analyzes toolchain health and environment variables; automatically repairs misconfigurations with `--fix`. |
+| **Concurrent Downloads**         | Multithreaded ingestion engine streams OpenJDK, cmdline-tools, Gradle, and Flutter concurrently.           |
+| **Smart NDK Resolution**         | Converts partial versions (e.g. `28.0` or `27.2`) to full LTS release revisions automatically.             |
+| **Multi-API Platform Support**   | Provision multiple Android API levels in a single pass (e.g. `--api 34,35,36`).                            |
+| **Clean Reversible Uninstaller** | Removes all installed SDK folders and cleanly deletes environment variable marker blocks.                  |
+
+---
+
+## Documentation Navigation
+
+Explore detailed guides and reference documentation:
+
+- [Quick Start](https://frozenlab.dev/docs/flutter-kick/quickstart) — Interactive mode, non-interactive CI/CD setups, and verification.
+- [Installation Guide](https://frozenlab.dev/docs/flutter-kick/installation) — Supported operating systems, package managers, and shell configuration.
+- [Toolchain Components](https://frozenlab.dev/docs/flutter-kick/components) — Details on OpenJDK, Android cmdline-tools, NDK, CMake, and Flutter SDK channels.
+- [Diagnostic Doctor & Troubleshooting](https://frozenlab.dev/docs/flutter-kick/diagnostics) — Health diagnostics, automated repair with `--fix`, and FAQ.
+- [CLI Reference](https://frozenlab.dev/docs/flutter-kick/cli-reference) — Complete flags reference for `install.sh` and `install.ps1`, dry-run mode, and test suite.
+
+> [!NOTE]
+> Flutter-Kick is an open-source initiative released under the MIT license. Bug reports and contributions are tracked on the [GitHub repository](https://github.com/frozenlabx/flutter-kick).
+
+---
+
+### Installation & Platform Guide
+Canonical URL: https://frozenlab.dev/docs/flutter-kick/installation
+Description: Detailed platform compatibility, prerequisites, shell environment variable management, and uninstallation.
+
+# Installation & Platform Guide
+
+Flutter-Kick is engineered from the ground up with zero external runtime dependencies beyond standard system utilities available across modern operating systems.
+
+---
+
+## 🖥️ Supported Platforms & Package Managers
+
+Flutter-Kick automatically detects the host platform, system package manager, and CPU architecture:
+
+| Platform            | Family        | Package Manager      | Architectures                                         |
+| :------------------ | :------------ | :------------------- | :---------------------------------------------------- |
+| **macOS**           | Darwin        | Homebrew             | `arm64` (Apple Silicon M1/M2/M3/M4), `x86_64` (Intel) |
+| **Ubuntu / Debian** | Debian        | `apt-get`            | `x86_64`, `arm64`                                     |
+| **Fedora / RHEL**   | Fedora        | `dnf`                | `x86_64`, `arm64`                                     |
+| **Arch / Manjaro**  | Arch          | `pacman`             | `x86_64`, `arm64`                                     |
+| **Windows**         | Windows 10/11 | PowerShell 5.1+ / 7+ | `x64`, `ARM64`                                        |
+
+---
+
+## Automated Host Prerequisites
+
+Before downloading SDK components, the bootstrapper ensures basic command-line tooling is available on your machine:
+
+- `curl` (downloading binaries)
+- `unzip` / `tar` (archive extraction)
+- `git` (Flutter repository synchronization)
+
+If any of these utilities are missing, Flutter-Kick prompts you to automatically install them via your system package manager (`brew`, `apt-get`, `dnf`, or `pacman`).
+
+---
+
+## 🐚 Shell Environment Injection
+
+Flutter-Kick configures your shell environment idempotently. Instead of appending haphazard export lines that duplicate across reruns, Flutter-Kick uses **safe, reversible marker blocks**:
+
+### Unix (`~/.zshrc`, `~/.bashrc`, `~/.config/fish/config.fish`)
+
+```bash
+# >>> flutter-kick environment >>>
+export ANDROID_HOME="$HOME/Android/sdk"
+export ANDROID_SDK_ROOT="$HOME/Android/sdk"
+export JAVA_HOME="$HOME/.flutter-kick/jdk17"
+export GRADLE_HOME="$HOME/.flutter-kick/gradle/gradle-8.11.1"
+
+export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$HOME/flutter/bin:$PATH"
+# <<< flutter-kick environment <<<
+```
+
+### Windows (User Environment Registry)
+
+On Windows, Flutter-Kick writes directly to `HKCU:\Environment`:
+
+- `JAVA_HOME`
+- `ANDROID_HOME`
+- `GRADLE_HOME`
+- Updates user `PATH` with `cmdline-tools`, `platform-tools`, `build-tools`, `gradle\bin`, and `flutter\bin`.
+
+> [!NOTE]
+> Re-running Flutter-Kick updates the existing marker block in-place without corrupting custom shell configurations or duplicate PATH entries.
+
+---
+
+## 🗑️ Clean Uninstallation
+
+If you ever wish to remove the toolchain, Flutter-Kick provides a built-in uninstaller that deletes installed SDK directories and cleanly removes the shell marker block:
+
+### Unix (macOS / Linux)
+
+```bash
+# Interactive uninstallation
+./install.sh --uninstall
+
+# Non-interactive forced uninstallation
+./install.sh --uninstall --yes
+```
+
+### Windows (PowerShell)
+
+```powershell
+# Interactive uninstallation
+.\install.ps1 -Uninstall
+
+# Non-interactive forced uninstallation
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## Next Steps
+
+- Check [Toolchain Components](https://frozenlab.dev/docs/flutter-kick/components) to view all provisioned SDK packages.
+- Check [CLI Reference](https://frozenlab.dev/docs/flutter-kick/cli-reference) for pipeline automation options.
+
+---
+
+### Quick Start
+Canonical URL: https://frozenlab.dev/docs/flutter-kick/quickstart
+Description: Get up and running with Flutter-Kick in under two minutes with interactive and non-interactive installation workflows.
+
+# Quick Start
+
+Get a fully working headless Android SDK and Flutter toolchain on your machine without cloning any repository or downloading Android Studio.
+
+---
+
+## ⚡ 1-Click Interactive Installation
+
+Open your terminal or PowerShell console and paste the appropriate command below:
+
+### macOS & Linux (Bash / Zsh)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 | iex
+```
+
+> [!TIP]
+> On Windows, if you encounter execution policy restrictions, allow scripts for the current process:
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
+
+---
+
+## 🛠️ Interactive Menu Walkthrough
+
+When running in interactive mode, Flutter-Kick inspects your operating system, architecture, and existing dependencies before presenting an interactive selection:
+
+```text
+=====================================================
+            FLUTTER-KICK BOOTSTRAPPER
+=====================================================
+[1] Recommended LTS (Android API 36, JDK 17, NDK 27, Gradle 8.11, Flutter Stable)
+[2] Custom Setup (Configure individual component versions)
+[3] Uninstall Toolchain & Restore Shell Profile
+[4] Exit
+```
+
+- **[1] Recommended LTS**: Installs tested, long-term-supported defaults ideal for 95% of Flutter mobile projects.
+- **[2] Custom Setup**: Allows selecting specific JDK versions, multiple Android APIs (e.g. `34,35,36`), custom NDK revisions, CMake, and Flutter channels (`stable`, `beta`, `master`, or `fvm`).
+- **[3] Uninstall**: Reverts all environment variable injections and removes SDK directories.
+
+---
+
+## 🚀 Non-Interactive LTS Mode (CI/CD)
+
+For automated server provisioning, headless virtual machines, or CI/CD pipelines, execute the non-interactive installation one-liner:
+
+### Unix (macOS / Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Default
+```
+
+> [!TIP]
+> Flutter-Kick automatically detects and reuses existing valid OpenJDK, Android SDK, and Flutter installations. To bypass detection and force clean re-downloads, append `--reinstall` (or `-Reinstall` on Windows).
+
+---
+
+## 🩺 Instant Environment Diagnostics
+
+Verify toolchain health on any machine without cloning the repository:
+
+### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+## 🧪 Post-Installation Verification
+
+Once the bootstrapper completes, refresh your active shell session:
+
+### macOS & Linux
+
+```bash
+# Reload your shell configuration
+source ~/.zshrc   # or source ~/.bashrc
+
+# Verify Flutter and Android licenses
+flutter doctor -v
+```
+
+### Windows (PowerShell)
+
+Open a new PowerShell terminal window and verify:
+
+```powershell
+flutter doctor -v
+```
+
+Expected output:
+
+```text
+[✓] Flutter (Channel stable, 3.x.x, on macOS, locale en-US)
+[✓] Android toolchain - develop for Android devices (Android SDK version 36.0.0)
+[✓] Connected device (1 available)
+[✓] Network resources
+
+• No issues found!
+```
+
+---
+
+## Next Steps
+
+- Explore [Installation Guide](https://frozenlab.dev/docs/flutter-kick/installation) for platform-specific prerequisites and shell injection mechanisms.
+- Read [Toolchain Components](https://frozenlab.dev/docs/flutter-kick/components) to customize JDK, NDK, and Gradle targets.
+- Learn about [Diagnostic Doctor & Troubleshooting](https://frozenlab.dev/docs/flutter-kick/diagnostics) for automated repairs with `--fix`.
+- Review [CLI Reference](https://frozenlab.dev/docs/flutter-kick/cli-reference) to automate installation with flags.
+
+---
+
+### Getting Started with Image Quality Guard
+Canonical URL: https://frozenlab.dev/docs/image-quality-guard/getting-started
+Description: Quick-start walkthrough for scanning and enforcing image quality constraints.
+
+# Getting Started with Image Quality Guard
+
+Image Quality Guard operates as both a standalone command-line verification tool and an automated CI check.
+
+## Pipeline Architecture
+
+```
+[Repository Assets]
+       │
+       ▼
+[Image Quality Guard Analyzer] ──> [Format & Metadata Inspection]
+       │                        ──> [Byte Budget Verification]
+       │                        ──> [Aspect & Dimension Bounds]
+       ▼
+[Validation Report] ──> Pass (CI Success) / Fail (Non-zero exit code)
+```
+
+## Creating a Configuration File
+
+Create an `image-guard.config.json` in your repository root:
+
+```json
+{
+  "include": ["public/images/**/*", "assets/**/*"],
+  "rules": {
+    "maxFileSizeKb": 250,
+    "allowedFormats": ["webp", "avif", "svg"],
+    "maxWidth": 2560,
+    "maxHeight": 1440
+  }
+}
+```
+
+## Running an Asset Audit
+
+Run the guard tool against your assets directory:
+
+```bash
+npx image-quality-guard scan
+```
+
+> [!NOTE]
+> _Maintainer Notice:_ Exact CLI argument flags and exit codes are detailed in the [Usage Documentation](https://frozenlab.dev/docs/image-quality-guard/usage) and the [project README](https://github.com/frozenlabx/image_quality_guard).
+
+---
+
+### Image Quality Guard Overview
+Canonical URL: https://frozenlab.dev/docs/image-quality-guard
+Description: Deterministic image validation and quality assurance guardrails for modern asset pipelines.
+
+# Image Quality Guard
+
+**Image Quality Guard** is an open-source asset verification utility developed by FrozenLab to enforce deterministic quality, dimension, and compression boundaries across frontend repositories and continuous integration pipelines.
+
+Official Repository: [github.com/frozenlabx/image_quality_guard](https://github.com/frozenlabx/image_quality_guard)
+
+## Why Image Quality Guard?
+
+Uncompressed or oversized image assets frequently introduce severe performance regressions in production web applications:
+
+- Huge payload sizes degrade Core Web Vitals (specifically LCP).
+- Unintended resolution spikes consume excessive client memory.
+- Inconsistent format adoption (e.g. shipping uncompressed PNGs instead of WebP/AVIF).
+
+Image Quality Guard acts as an automated safety net to catch these issues in pull requests before assets reach end users.
+
+## Documentation Index
+
+| Section                                                      | Description                                                     |
+| :----------------------------------------------------------- | :-------------------------------------------------------------- |
+| [Getting Started](https://frozenlab.dev/docs/image-quality-guard/getting-started) | Overview of validation workflows and configuration presets.     |
+| [Installation](https://frozenlab.dev/docs/image-quality-guard/installation)       | CLI installation and project dependency setup.                  |
+| [Usage](https://frozenlab.dev/docs/image-quality-guard/usage)                     | CLI commands, configuration schema, and CI/CD workflow recipes. |
+
+> [!NOTE]
+> Project status: Alpha. Active feature development is tracked in the [issue tracker](https://github.com/frozenlabx/image_quality_guard/issues).
+
+---
+
+### Installing Image Quality Guard
+Canonical URL: https://frozenlab.dev/docs/image-quality-guard/installation
+Description: Install Image Quality Guard as a local development dependency or standalone CLI tool.
+
+# Installing Image Quality Guard
+
+Image Quality Guard can be incorporated into existing Node.js repositories or run on-demand via package runners.
+
+## Local Project Installation
+
+Add as a development dependency:
+
+```bash
+# Using pnpm
+pnpm add -D @frozenlab/image-quality-guard
+
+# Using npm
+npm install --save-dev @frozenlab/image-quality-guard
+```
+
+## Global / CI Execution
+
+In CI runners where local dependency caching is bypassed, invoke directly via runner execution:
+
+```bash
+npx @frozenlab/image-quality-guard check
+```
+
+## System Requirements
+
+- Node.js >= 18.0.0
+- Operating System: macOS, Linux, Windows (x64 / arm64)
+
+> [!NOTE]
+> _Maintainer Notice:_ If building the native asset inspection modules from source, verify that your build toolchain has a standard C++ compiler available. Refer to [github.com/frozenlabx/image_quality_guard](https://github.com/frozenlabx/image_quality_guard).
+
+---
+
+### Image Quality Guard Usage
+Canonical URL: https://frozenlab.dev/docs/image-quality-guard/usage
+Description: CLI commands, configuration options, and GitHub Actions workflow integration.
+
+# Image Quality Guard Usage
+
+Learn how to configure verification rules and integrate Image Quality Guard into your pull request review workflow.
+
+## Rule Definitions
+
+Configure rule sets inside `image-guard.config.json` to suit your team's visual asset budgets:
+
+| Option               | Type       | Default           | Description                                            |
+| :------------------- | :--------- | :---------------- | :----------------------------------------------------- |
+| `maxFileSizeKb`      | `number`   | `500`             | Maximum allowable size per asset file in kilobytes.    |
+| `allowedFormats`     | `string[]` | `["webp", "svg"]` | Whitelisted image extensions.                          |
+| `enforceCompression` | `boolean`  | `true`            | Fails if uncompressed bitmap formats are found.        |
+| `failOnWarning`      | `boolean`  | `false`           | Promotes advisory warnings to pipeline failure errors. |
+
+## GitHub Actions CI Integration
+
+Add Image Quality Guard to your continuous integration workflow to block regressions in pull requests:
+
+```yaml
+# .github/workflows/image-guard.yml
+name: Image Asset Guard
+on:
+  pull_request:
+    paths:
+      - 'public/images/**'
+      - 'assets/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx @frozenlab/image-quality-guard scan
+```
+
+> [!NOTE]
+> _Maintainer Placeholder:_ For reporting hooks (e.g. PR comments summarizing byte savings), check open feature proposals in the [issues backlog](https://github.com/frozenlabx/image_quality_guard/issues).
+
+---
+
+### Getting Started with UI Guard
+Canonical URL: https://frozenlab.dev/docs/ui-guard/getting-started
+Description: Initialize visual snapshot baselines and run comparison suites in local environments.
+
+# Getting Started with UI Guard
+
+This guide walks through establishing visual baseline snapshots and running comparison audits.
+
+## Core Concepts
+
+1. **Baseline Snapshot**: The canonical reference screenshot of an isolated UI component in a known state.
+2. **Candidate Snapshot**: The screenshot captured during a pull request or test run.
+3. **Diff Threshold**: Configurable tolerance for pixel discrepancies before flagging a visual regression.
+
+## Workflow Overview
+
+```
+[Target Component] -> [Headless Renderer] -> [Generate Candidate]
+                                                    │
+                                                    ▼
+[Baseline Image] ─────────── [PixelDiff Engine] ────┤
+                                                    ▼
+                                            [Visual Audit Report]
+```
+
+## Running an Initial Baseline
+
+Generate initial component baselines:
+
+```bash
+# Capture component baselines
+npx @frozenlab/ui-guard capture --target "./src/components"
+```
+
+## Comparing Changes
+
+Run diff checks against the baseline:
+
+```bash
+# Verify components against baselines
+npx @frozenlab/ui-guard verify
+```
+
+> [!NOTE]
+> _Maintainer Placeholder:_ Full configuration schemas and framework adapters (React, Vue, Svelte) are maintained in the [UI Guard repository](https://github.com/frozenlabx/ui_guard).
+
+---
+
+### UI Guard Overview
+Canonical URL: https://frozenlab.dev/docs/ui-guard
+Description: Lightweight visual regression and component consistency testing for modern web interfaces.
+
+# UI Guard
+
+**UI Guard** is an open-source visual regression testing tool designed to provide fast, deterministic component snapshot verification without requiring heavy end-to-end browser clusters.
+
+Official Repository: [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+
+## Motivation & Architecture
+
+Traditional visual regression testing tools often suffer from:
+
+- Excessive test execution time due to heavy browser spin-up cycles.
+- Flaky comparisons caused by anti-aliasing variations and platform font rendering.
+- Expensive dedicated testing infrastructure.
+
+UI Guard focuses on lightweight, targeted visual snapshots for component design systems and headless test runners, providing rapid feedback for frontend engineers.
+
+## Documentation Index
+
+- [Getting Started](https://frozenlab.dev/docs/ui-guard/getting-started) — Walkthrough of snapshot capturing and baseline comparison.
+
+> [!NOTE]
+> _Maintainer Notice:_ UI Guard is currently in pre-release planning and alpha prototyping. Visit [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard) to track release milestones and contribute.
+
+---
+
+### ADB Device & App Discovery
+Canonical URL: https://frozenlab.dev/docs/vetrolog/core-features/adb-discovery
+Description: Automatic discovery and connection to Android devices and emulators over ADB.
+
+VetroLog features an intelligent background discovery pipeline that monitors connected Android devices and debuggable applications without user intervention.
+
+---
+
+## 🔌 Discovery State Machine
+
+When VetroLog starts, its internal discovery engine runs through an automated 4-stage pipeline:
+
+```mermaid
+graph TD
+    A[Scanning USB & Emulators] -->|Device Found| B[Scanning Debuggable Apps]
+    B -->|App Selected| C[Discovering SQLite Databases]
+    C -->|Database Picked| D[Syncing Table Schemas & Row Badges]
+    D --> E[Ready for Live Inspection]
+
+    A -->|No Device| F[Helpful Setup Guide & Rescan Button]
+    B -->|No Debug Apps| G[Launch Debug App Prompt & Rescan Button]
+```
+
+---
+
+## 🎬 Discovery in Action
+
+![VetroLog Device & App Discovery Demo](https://frozenlab.dev/images/projects/vetrolog/demos/quickstart_tour.webp)
+
+---
+
+### 1. Device Detection (`scanning_devices`)
+
+- VetroLog queries `adb devices -l` every 3 seconds in the background.
+- Detects physical phones over USB, wireless ADB (`ip:5555`), and local emulators (`emulator-5554`).
+- Extracts readable model names (such as `motorola_edge_50` or `Pixel_7_Pro_API_34`) and hardware transport IDs.
+
+### 2. App Package Detection (`scanning_apps`)
+
+- Automatically scans third-party packages installed on the selected device.
+- Filters strictly for debuggable packages (`android:debuggable="true"`).
+- Uses `dumpsys activity activities` to identify which app is currently focused in the foreground and marks it with an **`(Active)`** tag for instant 1-click selection.
+
+### 3. Database Discovery (`discovering_databases`)
+
+- Executes non-invasive `run-as <package>` commands inside the app's private sandbox.
+- Discovers:
+  - Standard SQLite databases in `databases/`
+  - Flutter sqflite files in `app_flutter/`
+  - Android XML preferences in `shared_prefs/`
+
+### 4. Table Schema Synchronization (`loading_schema`)
+
+- Fetches table metadata: column names, SQLite data types (`INTEGER`, `TEXT`, `REAL`, `BLOB`), primary keys (`PK`), foreign key relations, and record counts.
+
+---
+
+## 📱 Switching Between Multiple Devices
+
+If you have multiple devices connected (e.g. a physical phone and an emulator simultaneously):
+
+1. Click on the **Device Selector** in the top header.
+2. Choose your desired device from the list.
+3. VetroLog immediately transitions to the new device and rescans its debuggable packages without restarting the application.
+
+---
+
+## 🔄 Graceful Hot-Unplug & Recovery
+
+If you unplug your USB cable while inspecting a database:
+
+- VetroLog detects device disconnection instantly.
+- The UI transitions into a clean disconnected state with clear guidance.
+- As soon as you plug the device back in, VetroLog automatically restores connection and resyncs your active table.
+
+---
+
+## Next Steps
+
+- Discover how the **[Live Table Inspector](https://frozenlab.dev/docs/vetrolog/core-features/live-inspector)** renders and filters database records.
+- Learn how **[Real-Time WAL Sync](https://frozenlab.dev/docs/vetrolog/core-features/wal-realtime-sync)** updates changes on the fly.
+
+---
+
+### Bidirectional Data Editing
+Canonical URL: https://frozenlab.dev/docs/vetrolog/core-features/data-editing
+Description: Safe in-place row editing, schema modifications, and rollback transaction support.
+
+VetroLog is not just a read-only viewer. It allows you to **edit values and delete rows directly from your desktop**, writing the updates back to your mobile device in real time.
+
+This makes debugging edge cases, testing form validation, and resetting test user states effortless.
+
+---
+
+## ✏️ Editing Table Cells In-Place
+
+1. **Open any table** in the DataGrid.
+2. **Double-click on any cell** you wish to modify (e.g. changing a `name`, `status`, or `price`).
+3. An inline editor appears. Enter the new value:
+   - **Numbers**: Validated automatically as integers or floats.
+   - **Strings**: Stored as UTF-8 text.
+   - **Booleans**: Can be toggled or edited as `1` / `0`.
+   - **NULL**: Emptying the field or typing `NULL` sets the cell to SQL NULL.
+4. Press **Enter** to save (or press **Escape** to cancel).
+
+![VetroLog In-Place Table Editing](https://frozenlab.dev/images/projects/vetrolog/images/datagrid_view.png)
+
+### Optimistic UI & Safe Write-Back
+
+- **Immediate Feedback**: The cell updates optimistically on your screen with a subtle green pulse.
+- **Under the Hood**: VetroLog detects the table's Primary Key (`PK`) and executes a targeted SQL update:
+  ```sql
+  UPDATE users SET name = 'Jane Doe' WHERE id = 42;
+  ```
+- **Mobile Synchronization**: The update is written directly into the mobile sandbox database. If your app is listening to reactive streams (e.g. Flutter `StreamBuilder`, Android Room `LiveData`/`Flow`), your mobile app UI will update live on the phone screen immediately!
+
+---
+
+## 🗑️ Deleting Rows
+
+1. Locate the row you want to delete in the DataGrid.
+2. Click the **Trash Can icon (🗑️)** at the right side of the row (or select the row and press `Delete` / `Backspace`).
+3. Confirm the deletion prompt.
+4. VetroLog removes the record locally and issues a safe parameterized delete:
+   ```sql
+   DELETE FROM users WHERE id = 42;
+   ```
+
+---
+
+## 🔒 Safety Guards & Rollbacks
+
+> [!CAUTION]
+> **Primary Key Requirement**:
+> To prevent accidental bulk updates or deletions, VetroLog strictly requires tables to have a Primary Key (`PK`) or `rowid` before allowing single-row in-place edits and deletions.
+
+If a table lacks an explicit primary key, you can still execute precise queries using the **[SQL Playground](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)** or test modifications safely using the **[Safe Dry-Run Simulator](https://frozenlab.dev/docs/vetrolog/sql-playground/profiler-and-dryrun)**.
+
+---
+
+### Live Table Inspector
+Canonical URL: https://frozenlab.dev/docs/vetrolog/core-features/live-inspector
+Description: Real-time interactive database table inspection, filtering, and schema exploration.
+
+The **Live Table Inspector** is VetroLog's primary viewing workspace, designed for inspecting large mobile SQLite tables with zero lag.
+
+---
+
+![VetroLog Live DataGrid Table View](https://frozenlab.dev/images/projects/vetrolog/images/datagrid_view.png)
+
+---
+
+## 🗂️ Sidebar Database Tree & Row Badges
+
+The left sidebar displays all discovered databases, XML shared preferences, and tables:
+
+- **Real-Time Row Count Badges**: Every table displays an automatic badge with the exact number of rows (e.g. `42 rows`).
+- **Table Type Icons**: Distinct visual indicators for SQLite tables, views, and SharedPreferences files.
+- **Instant Expansion**: Expand and collapse databases with a single click.
+
+---
+
+## 🔍 Instant Search & Filtering (`⌘K`)
+
+Press **`⌘K`** (macOS) or **`Ctrl+K`** (Windows/Linux) or click the search box in the header toolbar to activate live client-side filtering:
+
+- Matches text across all columns simultaneously.
+- Highlighting matches in real time without triggering slow remote queries.
+- Ideal for quickly searching specific IDs, emails, timestamps, or status flags.
+
+---
+
+## 📊 Pagination & Large Dataset Optimization
+
+Mobile tables can contain tens of thousands of rows (e.g., cached offline analytics, chat logs, or geographic coordinates).
+
+VetroLog handles large datasets efficiently:
+
+- **Page Sizes**: Choose between **50**, **100**, or **250** rows per page using the pagination controls in the upper right.
+- **Offset Pagination**: Automatically executes optimized `LIMIT ? OFFSET ?` queries behind the scenes.
+- **Zero UI Freezes**: Virtualized table rendering ensures 60 FPS scrolling even with hundreds of rows.
+
+---
+
+## 🔄 Column Sorting & Type Formatting
+
+- **Ascending & Descending Sort**: Click any column header to sort rows by that column. Click again to invert sort order.
+- **Primary Key Highlighting**: Primary key columns are tagged with an amber **`PK`** badge for easy identification.
+- **Data Formatting**:
+  - **Integers & Floats**: Cleanly right-aligned and formatted.
+  - **Strings**: Displayed with text truncation and tooltip inspection for long paragraphs.
+  - **BLOBs**: Formatted as readable hex indicators with byte size summaries.
+  - **NULL Values**: Visually distinguished from empty strings with italicized muted tags.
+
+---
+
+## Next Steps
+
+- Learn how **[Real-Time WAL Sync](https://frozenlab.dev/docs/vetrolog/core-features/wal-realtime-sync)** updates table rows instantly when your mobile app writes data.
+- Learn how to edit or delete records in **[Bidirectional Data Editing](https://frozenlab.dev/docs/vetrolog/core-features/data-editing)**.
+
+---
+
+### Real-Time WAL Sync
+Canonical URL: https://frozenlab.dev/docs/vetrolog/core-features/wal-realtime-sync
+Description: Zero-SDK real-time SQLite write-ahead log synchronization for mobile apps.
+
+Modern mobile applications (Flutter `sqflite`, Android `Room`, iOS `GRDB`) enable SQLite **WAL (Write-Ahead Logging)** mode by default for performance and concurrency.
+
+Understanding how WAL works is key to understanding why VetroLog delivers true live synchronization while older inspection tools fail.
+
+---
+
+## 💡 The Problem with Traditional Tools in WAL Mode
+
+In SQLite WAL mode:
+
+- Reads and writes happen concurrently.
+- New inserts, updates, and deletes are **not** written immediately into the main `.db` file.
+- Instead, mutations are written into a companion **`-wal` (Write-Ahead Log)** file, coordinated by an index in a **`-shm` (Shared Memory)** file:
+
+```
+databases/
+├── app_user_0.db          <-- Base database (can remain stale for hours)
+├── app_user_0.db-wal      <-- Active live mutations written by the phone
+└── app_user_0.db-shm      <-- Shared memory index
+```
+
+If a tool only reads `app_user_0.db`, it will miss recent transactions!
+
+---
+
+## ⚡ How VetroLog Achieves Real-Time Sync
+
+VetroLog monitors all three files (`.db`, `.db-wal`, and `.db-shm`) simultaneously inside the mobile app's private sandbox:
+
+```mermaid
+sequenceDiagram
+    participant App as Mobile App (Flutter / Android)
+    participant Phone as Phone Sandbox (SQLite WAL)
+    participant VetroLog as VetroLog Engine
+    participant UI as DataGrid Table Viewer
+
+    App->>Phone: INSERT INTO orders VALUES (...)
+    Phone-->>Phone: Writes to app.db-wal (timestamp updates)
+    VetroLog->>Phone: Background WAL state check (every 3s)
+    Phone-->>VetroLog: Detected WAL mutation event
+    VetroLog->>Phone: Reads latest snapshot via SQLite engine
+    Phone-->>VetroLog: Latest rows returned
+    VetroLog-->>UI: Increment table badge & refresh table smoothly
+```
+
+![Real-Time WAL Live Sync in VetroLog](https://frozenlab.dev/images/projects/vetrolog/images/datagrid_view.png)
+
+1. **Lightweight Timestamp Monitoring**: VetroLog checks the modification timestamp and byte size of the `.db-wal` file.
+2. **Zero Mobile CPU Impact**: The check is extremely lightweight, requiring zero CPU overhead or battery drain on the mobile device.
+3. **Automatic Seamless Refresh**: When you trigger an action in your mobile app (e.g. submitting a form, checking off a todo item, adding an item to cart), VetroLog detects the WAL change and updates the active table view **instantly without requiring a manual page refresh**.
+
+---
+
+## ⏸️ Live Updates Toggle: ON vs OFF
+
+In the DataGrid toolbar, you will find the **Live Updates** switch:
+
+- **`🟢 Live Updates: ON` (Default)**: VetroLog actively syncs every new mutation from your mobile device to your desktop screen in real time.
+- **`⚪ Live Updates: OFF` (Paused)**: Pauses live synchronization. This is useful when you want to examine or analyze a frozen snapshot of table records while testing high-throughput background operations on the phone.
+
+---
+
+## Next Steps
+
+- Discover how to edit and write data back to your phone in **[Bidirectional Data Editing](https://frozenlab.dev/docs/vetrolog/core-features/data-editing)**.
+- Learn how to query your data in the **[SQL Playground](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)**.
+
+---
+
+### CI/CD & Multi-Platform Release Pipeline
+Canonical URL: https://frozenlab.dev/docs/vetrolog/deployment-and-modes/ci-cd-releases
+Description: Automate mobile database schema validation and release checks in CI/CD pipelines.
+
+VetroLog uses **GitHub Actions** to fully automate cross-platform compilation, packaging, and distribution across macOS, Windows, and Linux.
+
+---
+
+## 🏗️ Release Pipeline Architecture
+
+Whenever a semantic version tag (e.g. `v1.2.0`) is pushed to GitHub, [`.github/workflows/release.yml`](https://github.com/Tanvirul-swe/vetrolog/blob/main/.github/workflows/release.yml) executes a 3-way parallel build matrix:
+
+```mermaid
+graph TD
+    A["git tag vX.Y.Z && git push origin vX.Y.Z"] --> B["GitHub Actions: release.yml"]
+
+    subgraph Matrix ["Parallel Multi-Platform Matrix"]
+        B --> C["macOS Runner (macos-latest)"]
+        B --> D["Windows Runner (windows-latest)"]
+        B --> E["Linux Runner (ubuntu-22.04)"]
+
+        C -->|wails build -platform darwin/universal| F["VetroLog-macOS-Universal.dmg <br/> VetroLog-macOS-Universal.zip"]
+        D -->|wails build -platform windows/amd64 -nsis| G["vetrolog-amd64-installer.exe <br/> VetroLog-Windows-x64-Portable.zip"]
+        E -->|wails build -platform linux/amd64| H["VetroLog-Linux-amd64.deb <br/> VetroLog-Linux-x64.tar.gz"]
+    end
+
+    F --> I["Publish Official GitHub Release"]
+    G --> I
+    H --> I
+
+    I --> J["In-App Update Checker Notifies Users"]
+```
+
+---
+
+## 📦 Build Matrix Artifacts
+
+### 1. macOS Universal (`macos-latest`)
+
+- **Universal Fat Binary**: Contains machine slices for both **Apple Silicon (M1/M2/M3/M4)** and **Intel x86_64**.
+- **DMG Package**: Built with `create-dmg` to provide an intuitive drag-to-Applications installer.
+- **ZIP Archive**: Built with `ditto` for portable unzipping.
+
+### 2. Windows x64 (`windows-latest`)
+
+- **NSIS Installer**: `vetrolog-amd64-installer.exe` with guided installation wizard.
+- **Portable Archive**: `VetroLog-Windows-x64-Portable.zip` ready to extract and run anywhere.
+
+### 3. Linux x64 (`ubuntu-22.04`)
+
+- **Debian / Ubuntu Package**: `VetroLog-Linux-amd64.deb` with `.desktop` menu entry and 512x512 app icon.
+- **Tarball**: `VetroLog-Linux-x64.tar.gz` for Arch, Fedora, openSUSE, and other distributions.
+
+---
+
+## 🔔 In-App Version Checker Mechanics
+
+VetroLog includes a lightweight client-side update checker (`useUpdateChecker.ts`):
+
+1. On launch, the frontend queries:
+   ```http
+   GET https://api.github.com/repos/Tanvirul-swe/vetrolog/releases/latest
+   ```
+2. Compares the latest published `tag_name` (e.g. `v1.2.0`) against the app's internal `CURRENT_VERSION`.
+3. If an update is detected, the top header badge pulses with an amber indicator:
+   ```
+   [ ✨ Update v1.2.0 ↗ ]
+   ```
+4. Clicking the badge opens the GitHub Releases download page in the user's default browser.
+
+---
+
+## 🚀 How to Publish a New Release
+
+To release a new version of VetroLog:
+
+1. Update `CURRENT_VERSION` in `frontend/src/features/updater/useUpdateChecker.ts`.
+2. Commit and push changes to `main`:
+   ```bash
+   git add -A
+   git commit -m "chore: bump version to v1.2.0"
+   git push origin main
+   ```
+3. Create and push an annotated Git tag:
+   ```bash
+   git tag -a v1.2.0 -m "Release v1.2.0: Multi-tab Playground and Gemini 2.5 AI"
+   git push origin v1.2.0
+   ```
+4. GitHub Actions will build all 6 platform packages and publish the release automatically!
+
+---
+
+## Next Steps
+
+- Check out **[Common Issues](https://frozenlab.dev/docs/vetrolog/troubleshooting/common-issues)** if you run into any setup problems.
+- Browse the **[FAQ](https://frozenlab.dev/docs/vetrolog/troubleshooting/faq)**.
+
+---
+
+### CLI Reference & Options
+Canonical URL: https://frozenlab.dev/docs/vetrolog/deployment-and-modes/cli-reference
+Description: Complete CLI command and flag reference for the VetroLog command-line tool.
+
+VetroLog supports command-line flags and environment variables for configuring runtime modes, port bindings, and browser behavior.
+
+---
+
+## 💻 Commands & Subcommands
+
+### Default Command (Native Desktop Window)
+
+Running `vetrolog` with no arguments launches the native desktop application (macOS, Windows, Linux) via Wails v2:
+
+```bash
+./vetrolog
+```
+
+### `serve` Subcommand (Web Mode)
+
+Launches the embedded HTTP server:
+
+```bash
+./vetrolog serve
+```
+
+---
+
+## 🚩 Command-Line Flags
+
+| Flag                   |   Type    | Default | Description                                                                                       |
+| :--------------------- | :-------: | :-----: | :------------------------------------------------------------------------------------------------ |
+| **`--web`**            | `boolean` | `false` | Starts VetroLog in Local Web Server mode instead of opening a desktop window.                     |
+| **`--port`**           | `integer` | `8787`  | Specifies the listening HTTP port when running in Web Server mode.                                |
+| **`--no-browser`**     | `boolean` | `false` | Prevents VetroLog from automatically launching the default system browser upon starting web mode. |
+| **`--help`**, **`-h`** | `boolean` | `false` | Displays help information and CLI usage options.                                                  |
+
+---
+
+## 🌍 Environment Variables
+
+VetroLog respects the following environment variables if defined:
+
+### `ADB_PATH`
+
+By default, VetroLog searches for `adb` in:
+
+1. System `$PATH`
+2. Android SDK standard locations:
+   - macOS: `~/Library/Android/sdk/platform-tools/adb`
+   - Windows: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`
+   - Linux: `~/Android/Sdk/platform-tools/adb`
+
+If your ADB binary is installed in a non-standard location, set `ADB_PATH`:
+
+```bash
+export ADB_PATH="/opt/custom-android/platform-tools/adb"
+./vetrolog
+```
+
+---
+
+## 💡 Practical Examples
+
+```bash
+# 1. Run desktop window normally
+./vetrolog
+
+# 2. Start web server on custom port 3000 and auto-open Chrome
+./vetrolog --web --port 3000
+
+# 3. Headless server on a remote Linux runner
+./vetrolog --web --port 8787 --no-browser
+```
+
+---
+
+## Next Steps
+
+- Learn how GitHub Actions builds binaries in **[CI/CD & Releases](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/ci-cd-releases)**.
+
+---
+
+### Visual Studio Code Extension
+Canonical URL: https://frozenlab.dev/docs/vetrolog/deployment-and-modes/vscode-extension
+Description: Inspect mobile SQLite databases over ADB, remote database engines, and workspace SQLite files directly inside VS Code.
+
+The **VetroLog VS Code Extension** brings high-performance database inspection, real-time live synchronization, and interactive schema modeling directly into Visual Studio Code.
+
+[View on VS Code Marketplace
+](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)
+[Open Directly in VS Code
+](vscode:extension/vetrolog.vetrolog)
+
+`Official Extension`
+`Zero SDK Required`
+`macOS · Windows · Linux`
+
+---
+
+## ⚡ Key Features
+
+### Workspace SQLite Inspector
+
+    Directly double-click SQLite files (`.db`, `.sqlite`, `.sqlite3`, `.db3`, or `.wal`) in your VS Code Explorer for instant high-speed data grid browsing.
+
+### Mobile SQLite over ADB
+
+    Live inspection of Flutter (`sqflite`, `drift`), React Native, and native Android Room databases with real-time WAL change detection.
+
+### Remote Database Suite
+
+    Connect to **PostgreSQL**, **MySQL**, **MariaDB**, **MSSQL**, and **Redis** with SSL encryption, saved connection profiles, and latency checks.
+
+### Interactive ER Diagrams
+
+    Auto-generated visual entity-relationship diagrams with directional relation flow and multi-format exports (**DBML**, **Mermaid ER**, **SQL DDL**, and **SVG**).
+
+### Intelligent SQL Playground
+
+    Multi-tab query console with syntax highlighting, autocomplete, timing metrics, and non-destructive transaction simulation.
+
+### Automatic Theme Sync
+
+    Seamlessly adapts to your active VS Code color theme in real time (Modern Light & Dark themes with zero-flicker boot).
+
+---
+
+## 📥 Installation
+
+### 1-Click Install inside VS Code
+
+1. Open the Extensions sidebar (`Ctrl+Shift+X` on Windows/Linux or `Cmd+Shift+X` on macOS).
+2. Type **`VetroLog`** in the search bar.
+3. Click **Install** on the official extension by **`vetrolog`**.
+
+### Command Line Install
+
+```bash
+code --install-extension vetrolog.vetrolog
+```
+
+---
+
+## 🚀 How to Use
+
+### 1. Launching Database Studio
+
+- Click the **VetroLog** icon in the Activity Bar (left sidebar).
+- Use the **Quick Actions** tree view to open the full studio, scan ADB devices, or generate ER diagrams.
+- Press `Ctrl+Shift+P` (or `Cmd+Shift+P`) and choose **`VetroLog: Open Database Studio`**.
+- Click the **`$(database) VetroLog`** status bar button in the bottom right corner.
+
+### 2. Inspecting Workspace SQLite Files
+
+Double-click any `.db`, `.sqlite`, or `.sqlite3` file directly in the VS Code file tree. VetroLog opens as a native custom editor with full data grid pagination, sorting, and cell filtering.
+
+### 3. Inspecting Live Mobile Apps over ADB
+
+1. Plug in your Android device or start an emulator with **USB Debugging** enabled.
+2. Run your app in debug mode (`flutter run` or Android Studio).
+3. From the VetroLog Activity Bar or command palette, run **`VetroLog: Scan ADB Devices & Mobile Apps`**.
+4. Select your app package to inspect tables and live WAL mutations with zero mobile code modification!
+
+---
+
+## ⚙️ Configuration Settings
+
+You can customize the extension via **VS Code Settings** (`Ctrl+,` or `Cmd+,` → search for `vetrolog`):
+
+| Setting                     | Type      | Default | Description                                                              |
+| :-------------------------- | :-------- | :------ | :----------------------------------------------------------------------- |
+| `vetrolog.serverPort`       | `number`  | `8787`  | Port used by the local background database daemon.                       |
+| `vetrolog.autoStartServer`  | `boolean` | `true`  | Automatically spawn the local daemon when VS Code starts.                |
+| `vetrolog.customBinaryPath` | `string`  | `""`    | Optional path to custom `vetrolog` CLI binary. Auto-detected by default. |
+| `vetrolog.themeSync`        | `boolean` | `true`  | Synchronize webview appearance with active VS Code theme.                |
+
+---
+
+## 🛠️ CLI Daemon Lifecycle
+
+The extension manages the VetroLog background daemon automatically. If you have the standalone VetroLog desktop app or CLI installed, the extension auto-discovers it across your system PATH, Homebrew, Snap, or workspace builds.
+
+You can also start, stop, or restart the daemon anytime:
+
+- **Restart Local Daemon**: `VetroLog: Restart Local Daemon`
+- **Stop Local Daemon**: `VetroLog: Stop Local Daemon`
+- **Output Channel**: Check the `VetroLog Daemon` tab in the Output panel (`Ctrl+Shift+U` / `Cmd+Shift+U`) for logs and connection status.
+
+---
+
+### Web Server Mode (Headless & Remote Inspection)
+Canonical URL: https://frozenlab.dev/docs/vetrolog/deployment-and-modes/web-server-mode
+Description: Run VetroLog as a lightweight headless web server accessible via any browser.
+
+While VetroLog defaults to a native desktop window (via Wails v2), it also includes an embedded **HTTP Web Server mode**.
+
+This allows you to inspect mobile databases directly in **Google Chrome, Safari, Firefox, or Edge**, or run VetroLog on a remote headless machine, Docker container, or CI/CD test environment.
+
+![VetroLog Running in Web Server Mode (Chrome / Safari)](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🌐 Launching Web Server Mode
+
+You can launch Web Server mode using either the `--web` flag or the `serve` command:
+
+```bash
+# Standard launch (auto-opens http://localhost:8787 in your default browser)
+./vetrolog --web
+
+# Or use the serve command
+./vetrolog serve
+```
+
+---
+
+## 🛠️ Configuration Flags
+
+### Custom Port
+
+By default, VetroLog binds to port `8787`. You can customize the listening port:
+
+```bash
+./vetrolog --web --port 9090
+```
+
+### Headless Mode (Disable Auto-Opening Browser)
+
+If you are running VetroLog via an SSH terminal or background script:
+
+```bash
+./vetrolog --web --no-browser
+```
+
+---
+
+## 🖥️ Remote Inspection over Local Network or SSH Tunnel
+
+If your Android device is connected to a remote office machine or continuous testing workstation, you can inspect it from your personal laptop:
+
+### Option A: SSH Port Forwarding
+
+```bash
+# Forward port 8787 from the remote machine to your local laptop
+ssh -L 8787:localhost:8787 developer@remote-workstation
+
+# On the remote machine:
+./vetrolog --web --no-browser
+```
+
+Now, open **`http://localhost:8787`** on your laptop!
+
+### Option B: Local Network Binding
+
+Run VetroLog on the host machine and access it from any browser on the same Wi-Fi / LAN by navigating to `http://<host-ip>:8787`.
+
+---
+
+## 🏗️ Architecture Under the Hood
+
+In Web Server mode:
+
+1. Go starts an embedded HTTP server using `net/http`.
+2. Serves the pre-compiled React 19 single-page application from `frontend/dist`.
+3. Exposes REST endpoints (`/api/adb/devices`, `/api/adb/apps`, `/api/adb/databases`, `/api/adb/query`).
+4. The client-side `apiBridge.ts` automatically detects the browser environment (`isWailsApp() === false`) and transparently routes all requests through the HTTP REST API instead of Wails desktop IPC!
+
+---
+
+## Next Steps
+
+- View all command-line arguments in the **[CLI Reference](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/cli-reference)**.
+- Learn how automated builds work in **[CI/CD & Releases](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/ci-cd-releases)**.
+
+---
+
+### Native Android Guide (Room & SQLite)
+Canonical URL: https://frozenlab.dev/docs/vetrolog/framework-guides/android-native
+Description: Inspect and debug Room and SQLite databases in native Android Kotlin and Java apps.
+
+For native Android developers using Kotlin or Java, the dominant persistence library is **Android Room** (built on top of SQLite).
+
+VetroLog provides zero-config inspection for all Room databases, standard `SQLiteOpenHelper` implementations, and `SharedPreferences` XML files.
+
+---
+
+## 📂 Where Native Android Stores Data
+
+Android stores app-private data in sandbox subdirectories:
+
+1. **SQLite & Room Databases**:
+   ```
+   /data/data/<package_name>/databases/<database_name>.db
+   /data/data/<package_name>/databases/<database_name>.db-wal
+   /data/data/<package_name>/databases/<database_name>.db-shm
+   ```
+2. **Android SharedPreferences**:
+   ```
+   /data/data/<package_name>/shared_prefs/<name>.xml
+   ```
+
+> [!NOTE]
+> **SharedPreferences Inspection**:
+> VetroLog not only discovers SQLite databases, but also parses XML `shared_prefs/` files into readable key-value tables!
+
+---
+
+## 🚀 Running Your Android App for Inspection
+
+1. Open your project in **Android Studio**.
+2. Select a connected phone or emulator from the device menu.
+3. Click the green **Run (▶)** or **Debug (🐞)** button.
+   - Debug builds built via Gradle automatically include `android:debuggable="true"` in the merged `AndroidManifest.xml`.
+4. Open **VetroLog**.
+5. Select your device from the header and choose your application package (e.g. `com.example.androidapp (Active)`).
+6. Your Room database and its entities will immediately load in the sidebar.
+
+![VetroLog Inspecting Native Android Room Database](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🔄 Room LiveData & Kotlin Flow Reactivity
+
+Android Room uses invalidation trackers to observe table mutations. When you use reactive queries in your DAO:
+
+![Android Room DataGrid View](https://frozenlab.dev/images/projects/vetrolog/images/datagrid_view.png)
+
+```kotlin
+@Dao
+interface UserDao {
+    @Query("SELECT * FROM users ORDER BY name ASC")
+    fun observeAllUsers(): Flow<List<UserEntity>>
+}
+```
+
+When you edit or delete records in VetroLog:
+
+1. VetroLog commits the edit to the SQLite table via ADB.
+2. Room's SQLite trigger / content observer fires.
+3. The Kotlin `Flow` or `LiveData` emits the new list to your UI automatically!
+
+---
+
+## 🛠️ Recommended Room Configuration
+
+When building your Room database with `Room.databaseBuilder()`, ensure multi-instance invalidation is enabled if you perform writes from multiple processes:
+
+```kotlin
+val db = Room.databaseBuilder(
+    context.applicationContext,
+    AppDatabase::class.java,
+    "app_database.db"
+)
+    .enableMultiInstanceInvalidation()
+    .build()
+```
+
+---
+
+## Next Steps
+
+- Use the **[Index Advisor](https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor)** to optimize Room `@Query` performance.
+- Check out the **[Common Issues Guide](https://frozenlab.dev/docs/vetrolog/troubleshooting/common-issues)** for ADB troubleshooting.
+
+---
+
+### Flutter Database Guide (sqflite & Drift)
+Canonical URL: https://frozenlab.dev/docs/vetrolog/framework-guides/flutter
+Description: Inspect and debug SQLite (sqflite, drift) databases in Flutter mobile applications.
+
+Flutter is one of the most popular mobile frameworks. Most Flutter applications persist relational data using either **`sqflite`** or **`drift`** (formerly Moor).
+
+VetroLog provides first-class support for Flutter SQLite databases out of the box with zero plugins.
+
+---
+
+## 📂 Where Flutter Stores Database Files
+
+In Flutter, developers typically obtain the database path via one of two methods:
+
+### 1. `getDatabasesPath()` (Standard `sqflite`)
+
+Stores files in the system database path:
+
+```
+/data/data/<package_name>/databases/my_database.db
+```
+
+### 2. `getApplicationDocumentsDirectory()` (`path_provider` & Drift)
+
+Stores files inside the application documents path:
+
+```
+/data/data/<package_name>/app_flutter/my_database.db
+```
+
+> [!TIP]
+> **Automatic Multi-Directory Discovery**:
+> VetroLog automatically scans both `databases/` and `app_flutter/` simultaneously. Regardless of which method your Flutter app uses, your databases appear automatically in the sidebar!
+
+---
+
+## 🚀 Running Your Flutter App for Inspection
+
+To inspect your Flutter database:
+
+1. Connect your phone via USB or start an emulator.
+2. Launch your Flutter app in debug mode:
+   ```bash
+   flutter run
+   ```
+   _(Debug mode automatically sets `android:debuggable="true"` in the Android manifest)._
+3. Open **VetroLog**.
+4. In the top bar, select your device and pick your app package name (e.g. `com.example.my_flutter_app (Active)`).
+5. All SQLite databases created by `sqflite` or `drift` will appear in the sidebar immediately.
+
+![VetroLog Inspecting Flutter SQLite Database](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🔄 Reactive UI Updates with Drift & StreamBuilder
+
+If your Flutter app uses reactive queries:
+
+- **Drift**: `database.select(database.users).watch()`
+- **sqflite**: Wrapped in a custom `StreamController` or `ValueNotifier`
+
+When you edit a cell or delete a row in VetroLog:
+
+1. VetroLog writes the mutation directly to the phone's SQLite database.
+2. The file system notifies the SQLite file watcher.
+3. Your Flutter UI updates **instantly on the phone screen without restarting the app!**
+
+![Live Table Inspection of Flutter Database](https://frozenlab.dev/images/projects/vetrolog/images/datagrid_view.png)
+
+---
+
+## 🛠️ Recommended SQLite Configuration in Flutter
+
+To get optimal performance and real-time synchronization in Flutter, ensure WAL mode is enabled:
+
+```dart
+import 'package:sqflite/sqflite.dart';
+
+Future<Database> openMyDatabase() async {
+  return await openDatabase(
+    'my_app.db',
+    version: 1,
+    onConfigure: (db) async {
+      // Enable foreign keys
+      await db.execute('PRAGMA foreign_keys = ON;');
+      // Enable Write-Ahead Logging for high performance & live sync
+      await db.execute('PRAGMA journal_mode = WAL;');
+    },
+  );
+}
+```
+
+---
+
+## Next Steps
+
+- Inspect tables live with the **[Live Table Inspector](https://frozenlab.dev/docs/vetrolog/core-features/live-inspector)**.
+- Generate and test queries in the **[SQL Playground](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)**.
+
+---
+
+### React Native Database Guide
+Canonical URL: https://frozenlab.dev/docs/vetrolog/framework-guides/react-native
+Description: Inspect and debug SQLite databases in React Native and Expo applications.
+
+React Native applications commonly use SQLite for high-performance offline persistence. Popular libraries include **`react-native-sqlite-storage`**, **`op-sqlite`**, **`expo-sqlite`**, and **`WatermelonDB`** (which runs on an SQLite foundation).
+
+VetroLog supports all React Native SQLite libraries on Android seamlessly with zero native configuration.
+
+---
+
+## 📂 React Native SQLite Storage Paths
+
+React Native SQLite libraries store databases in standard Android app sandbox locations:
+
+```
+/data/data/<package_name>/databases/<database_name>.db
+/data/data/<package_name>/databases/<database_name>.db-wal
+```
+
+Whether you create your database with `SQLite.openDatabase({ name: 'my.db', location: 'default' })` or via `op-sqlite`'s native JSI engine, VetroLog locates and tracks the database automatically.
+
+---
+
+## 🚀 Running Your React Native App
+
+1. Ensure your Android device or emulator has USB Debugging enabled.
+2. Launch your React Native app in debug mode:
+
+### Standard React Native CLI:
+
+```bash
+npx react-native run-android
+```
+
+### Expo (Prebuild / Dev Client):
+
+```bash
+npx expo run:android
+```
+
+3. Open **VetroLog**.
+4. In the top bar, select your connected device and choose your React Native package name (e.g. `com.myawesomeapp (Active)`).
+5. All SQLite tables created by your React Native components will load in the sidebar.
+
+![VetroLog Inspecting React Native SQLite Database](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ Working with WatermelonDB
+
+**WatermelonDB** is a popular reactive database for React Native that uses SQLite as its low-level storage engine.
+
+- **Inspecting Collections**: WatermelonDB maps collections directly to SQLite tables. You can inspect all model instances and relations inside VetroLog's DataGrid.
+- **Inspecting Sync State**: WatermelonDB maintains internal sync queues and deleted record tables. VetroLog makes it easy to view pending sync mutations when troubleshooting offline sync.
+
+---
+
+## Next Steps
+
+- Master multi-tab query execution in the **[SQL Playground Overview](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)**.
+- Learn how **[1-Click Index Advisor](https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor)** speeds up slow list views.
+
+---
+
+### Installation & Setup Guide
+Canonical URL: https://frozenlab.dev/docs/vetrolog/getting-started/installation
+Description: Download and set up VetroLog on macOS, Windows, and Linux.
+
+VetroLog is available as a free, pre-compiled standalone application for **macOS**, **Windows**, and **Linux**. No complex installation scripts or cloud logins are required.
+
+![VetroLog Desktop Application Interface](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ Direct Download by Platform
+
+Select your operating system below to start downloading immediately:
+
+### VS Code Extension
+
+    ### 🧩 Official Visual Studio Code Extension
+
+    Install VetroLog directly inside Visual Studio Code from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog):
+
+
+      [Install from Marketplace
+      ](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)
+      [Open in VS Code
+      ](vscode:extension/vetrolog.vetrolog)
+      [Read Extension Guide
+      ](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/vscode-extension)
+
+
+
+      `Marketplace Verified`
+      `macOS · Windows · Linux`
+      `v1.6.0`
+
+
+    #### 1-Click Install inside VS Code:
+    1. Press `Ctrl+Shift+X` (or `Cmd+Shift+X` on macOS) to open the **Extensions** panel.
+    2. Search for **`VetroLog`**.
+    3. Click **Install**.
+
+    #### CLI Install:
+    ```bash
+    code --install-extension vetrolog.vetrolog
+    ```
+
+### macOS
+
+    ### 🍺 Method A: Homebrew Cask (Recommended)
+
+    Install VetroLog directly using the official tap:
+
+    ```bash
+    brew install tanvirul-swe/tap/vetrolog
+    ```
+
+    Or add the tap first and install:
+    ```bash
+    brew tap tanvirul-swe/tap
+    brew install --cask vetrolog
+    ```
+
+    ---
+
+    ### 📦 Method B: Direct DMG Download
+
+
+      [Download macOS DMG (Universal)
+      ](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.dmg)
+      [Download .zip Archive
+      ](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.zip)
+
+
+
+      `Apple Silicon (M1/M2/M3/M4)`
+      `Intel Mac (x86_64)`
+      `Universal 64-bit`
+
+
+    1. **Download the installer**: Click the **Download macOS DMG** button above.
+    2. **Mount the disk image**: Double-click the downloaded `VetroLog-macOS-Universal.dmg` file.
+    3. **Install to Applications**: Drag the **VetroLog.app** icon into your **Applications** folder.
+    4. **Launch VetroLog**: Open VetroLog from your Applications folder, Launchpad, or Spotlight (`Cmd + Space` &rarr; `VetroLog`).
+
+    > [!WARNING] macOS Gatekeeper First-Launch Prompt
+    > Because VetroLog is open-source and distributed directly without Apple's paid Developer notarization program, macOS may display a Gatekeeper dialog (*"VetroLog cannot be opened because the developer cannot be verified"*).
+    >
+    > **To open with 1 click:**
+    > - Right-click (or Control-click) `VetroLog.app` in `/Applications` and select **Open**, then click **Open** in the dialog.
+    > - Or run this command in your Terminal:
+    >   ```bash
+    >   xattr -d com.apple.quarantine /Applications/VetroLog.app
+    >   ```
+
+### Windows
+
+    ### 🪟 Method A: WinGet (Official Windows Package Manager)
+
+    Built into Windows 10 and Windows 11 by default:
+
+    ```powershell
+    winget install Hifzio.VetroLog
+    ```
+
+    ---
+
+    ### 🍨 Method B: Scoop
+
+    Popular with command-line developers and power users:
+
+    ```powershell
+    scoop install https://raw.githubusercontent.com/Tanvirul-swe/vetrolog/main/distribution/scoop/vetrolog.json
+    ```
+
+    ---
+
+    ### 📦 Method C: Portable Zero-Install ZIP
+
+
+      [Download Portable ZIP (.zip)
+      ](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Windows-x64-Portable.zip)
+
+    1. Download `VetroLog-Windows-x64-Portable.zip`.
+    2. Extract the archive into any folder (e.g. `C:\Tools\VetroLog`).
+    3. Double-click `vetrolog.exe` to run immediately without admin privileges.
+
+### Linux
+
+    ### 🛍️ Method A: Snap Store / Ubuntu App Center
+
+    Available on Ubuntu, Debian, Fedora, and openSUSE:
+
+    ```bash
+    sudo snap install vetrolog
+    ```
+
+    ---
+
+    ### 🏹 Method B: Arch User Repository (AUR)
+
+    For Arch Linux, Manjaro, and EndeavourOS:
+
+    ```bash
+    yay -S vetrolog-bin
+    ```
+
+    ---
+
+    ### 📦 Method C: Debian / Ubuntu Package (`.deb`)
+
+      [Download Debian / Ubuntu (.deb)
+      ](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-amd64.deb)
+      [Download Tarball (.tar.gz)
+      ](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-x64.tar.gz)
+
+    1. **Download Package**: Click **Download Debian / Ubuntu (.deb)** above.
+    2. **Install via Terminal**:
+       ```bash
+       sudo dpkg -i VetroLog-Linux-amd64.deb
+       # If any dependencies are missing, auto-resolve with:
+       sudo apt-get install -f
+       ```
+    3. **Launch**: Open from your application drawer or run `vetrolog` in your terminal.
+
+    ---
+
+    ### 📦 Method D: Standalone Tarball (All Linux Distributions)
+    1. Download and extract `VetroLog-Linux-x64.tar.gz`:
+       ```bash
+       tar -xvf VetroLog-Linux-x64.tar.gz
+       cd VetroLog-Linux-x64
+       ./vetrolog
+       ```
+
+    > [!NOTE] System Dependencies for Linux
+    > VetroLog utilizes the native GTK3 and WebKit engine. Ensure your distribution has the runtime libraries:
+    > - **Debian / Ubuntu**: `sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37` (or `libwebkit2gtk-4.1-0`)
+    > - **Fedora**: `sudo dnf install gtk3 webkit2gtk4.1`
+    - **Arch**: `sudo pacman -S gtk3 webkit2gtk-4.1`
+    :::
+
+---
+
+## 🌐 Headless Web Server Mode (Docker & Remote Machines)
+
+If you are developing inside a headless Linux VM, remote server, or Docker container where no desktop display is available, VetroLog includes a built-in headless web server mode:
+
+```bash
+# Launch VetroLog as a local web server (default: http://localhost:8787)
+./vetrolog --web
+
+# Or specify a custom port
+./vetrolog --web --port 9090
+
+# Or prevent auto-opening the browser on startup
+./vetrolog --web --no-browser
+```
+
+Simply open **`http://localhost:8787`** in your favorite browser (Google Chrome, Safari, Firefox, Edge).
+
+---
+
+## 🛠️ Building from Source
+
+If you want to contribute or build VetroLog from the source code:
+
+### Prerequisites
+
+- **Go 1.22+**: [golang.org](https://go.dev/)
+- **Node.js 20+** & **npm**: [nodejs.org](https://nodejs.org/)
+- **Wails v2 CLI**:
+  ```bash
+  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  ```
+
+### Build Instructions
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Tanvirul-swe/vetrolog.git
+cd vetrolog
+
+# 2. Install frontend dependencies
+cd frontend && npm install && cd ..
+
+# 3. Run in live hot-reload development mode
+wails dev
+
+# 4. Or compile a production release binary
+wails build
+```
+
+The compiled native executable will be located in the `build/bin/` folder.
+
+---
+
+## 🚀 Next Steps
+
+Once VetroLog is installed and open:
+
+- Follow the **[3-Minute Quickstart Tutorial](https://frozenlab.dev/docs/vetrolog/getting-started/quickstart)** to inspect your first database.
+- Learn about **[Automatic ADB Discovery](https://frozenlab.dev/docs/vetrolog/core-features/adb-discovery)** for connected phones and emulators.
+
+---
+
+### What is VetroLog?
+Canonical URL: https://frozenlab.dev/docs/vetrolog/getting-started/introduction
+Description: Overview of VetroLog: zero-config desktop database inspector for mobile developers.
+
+Mobile database debugging has historically been painful. Traditional inspection approaches force developers into frustrating compromises:
+
+1. **Third-Party SDK Overhead**: Tools like Facebook Flipper or Chrome Stetho require adding heavy dependencies into your mobile app, configuring network listeners, and risking leaks in production builds.
+2. **Manual Device Pulls**: Using `adb exec-out run-as <package> cat databases/... > local.db` requires repeating command-line scripts, breaks whenever WAL files change, and cannot write edits back to the device.
+3. **Emulator Only Limitations**: Many desktop database viewers only work with rooted emulators or unencrypted file systems.
+
+---
+
+## 🎯 The VetroLog Philosophy: Zero Code, True Live Inspection
+
+VetroLog was built to eliminate these hurdles. It operates on three core principles:
+
+![VetroLog Zero-Config Mobile Database Inspector](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+```mermaid
+graph LR
+    A[Mobile App: Flutter / Android / React Native] -->|Standard Debug Build| B(Phone Sandbox)
+    C[VetroLog Desktop / Web] -->|Android Debug Bridge run-as| B
+    C -->|Bidirectional Sync| B
+```
+
+### 1. Zero Code Modification
+
+You do not need to install an SDK or write a single line of boilerplate. VetroLog leverages Android's secure `run-as` mechanism over ADB, allowing it to inspect any debuggable application (`android:debuggable="true"`).
+
+### 2. Native Multi-Platform Desktop & Web Core
+
+Built with **Go 1.26** on the backend and **React 19 / TypeScript** on the frontend via **Wails v2**, VetroLog runs as an ultra-fast, lightweight native desktop app on macOS, Windows, and Linux, and can also run in standalone Web Server mode (`./vetrolog --web`).
+
+### 3. Active Real-Time Write-Ahead Log (WAL) Monitoring
+
+SQLite modern mobile applications use WAL mode (`-wal` and `-shm` files). When your mobile app executes an insert or update query on your phone, VetroLog automatically detects the file timestamp change and updates your screen in real time.
+
+---
+
+## 📊 Feature Comparison Matrix
+
+| Capability                           | VetroLog |        Stetho        |         Flipper         | DB Browser for SQLite |
+| :----------------------------------- | :------: | :------------------: | :---------------------: | :-------------------: |
+| **Zero App Code Required**           |  ✅ Yes  | ❌ No (SDK required) | ❌ No (Plugin required) |        ✅ Yes         |
+| **Real-Time WAL Auto-Sync**          |  ✅ Yes  |        ❌ No         |       ⚠️ Partial        |  ❌ No (Static file)  |
+| **Bidirectional In-line Editing**    |  ✅ Yes  |    ⚠️ Read-mostly    |     ⚠️ Read-mostly      |    ❌ Offline only    |
+| **Visual EXPLAIN Plan Tree**         |  ✅ Yes  |        ❌ No         |          ❌ No          |      ⚠️ Raw text      |
+| **Natural Language AI (Gemini 2.5)** |  ✅ Yes  |        ❌ No         |          ❌ No          |         ❌ No         |
+| **Mobile 60 FPS Profiler**           |  ✅ Yes  |        ❌ No         |          ❌ No          |         ❌ No         |
+| **Safe Transaction Dry-Run**         |  ✅ Yes  |        ❌ No         |          ❌ No          |         ❌ No         |
+| **Multi-Platform Code Generator**    |  ✅ Yes  |        ❌ No         |          ❌ No          |         ❌ No         |
+| **Native macOS, Win, Linux & Web**   |  ✅ Yes  |    ❌ Chrome only    |       ⚠️ Electron       |    ⚠️ Desktop only    |
+
+---
+
+## Next Steps
+
+- Ready to install VetroLog? Check out the **[Installation Guide](https://frozenlab.dev/docs/vetrolog/getting-started/installation)**.
+- Have VetroLog installed already? Jump directly to the **[3-Minute Quick Start](https://frozenlab.dev/docs/vetrolog/getting-started/quickstart)**.
+
+---
+
+### Quick Start (3-Minute Tutorial)
+Canonical URL: https://frozenlab.dev/docs/vetrolog/getting-started/quickstart
+Description: Get started with VetroLog and inspect your real-time mobile database in 3 minutes.
+
+Get started with VetroLog and inspect your real-time mobile database in 3 minutes.
+
+---
+
+## Step 1: Enable USB Debugging on Your Device
+
+VetroLog communicates directly with Android devices via the **Android Debug Bridge (ADB)**.
+
+### For Physical Android Phones:
+
+1. Open **Settings** on your phone.
+2. Tap **About Phone** and locate the **Build Number**.
+3. Tap **Build Number** 7 times until you see the message: _"You are now a developer!"_.
+4. Return to **Settings > System > Developer Options**.
+5. Enable the **USB Debugging** toggle.
+6. Connect your phone to your computer with a USB cable.
+7. Accept the **"Allow USB debugging from this computer?"** dialog on your phone screen.
+
+> [!NOTE]
+> **Using an Android Emulator?**
+> Emulators in Android Studio have USB debugging enabled automatically. Simply boot the emulator!
+
+Verify your device is recognized by running:
+
+```bash
+adb devices
+```
+
+You should see your device ID with the `device` status:
+
+```text
+List of devices attached
+ZD222RN8B5       device
+```
+
+---
+
+## Step 2: Launch Your App in Debug Mode
+
+VetroLog accesses database files through Android's secure `run-as` utility, which is enabled for apps compiled with `android:debuggable="true"`:
+
+- **Flutter**:
+  ```bash
+  flutter run
+  ```
+- **React Native**:
+  ```bash
+  npx react-native run-android
+  ```
+- **Native Android (Kotlin / Java)**:
+  Click the **Run (▶)** button in Android Studio.
+
+---
+
+## Step 3: Connect & Inspect in VetroLog
+
+1. Launch **VetroLog**.
+2. Notice the top header bar:
+   - **Device Selector**: Automatically selects your connected device (e.g. `📱 motorola_edge_50`).
+   - **App Package Selector**: Automatically highlights debuggable apps on your phone (e.g. `📦 aunkur (Active)`).
+
+![VetroLog Device & App Discovery](https://frozenlab.dev/images/projects/vetrolog/demos/quickstart_tour.webp)
+
+3. In the left sidebar, click on any database to expand its tables.
+4. Click on any table (such as `general_info_table`) to view live records in the DataGrid:
+
+![VetroLog DataGrid View](https://frozenlab.dev/images/projects/vetrolog/images/datagrid_view.png)
+
+> [!TIP]
+> **Congratulations!** You are now inspecting a live mobile database with zero SDK code.
+
+---
+
+## Next Steps
+
+- Learn how **[Real-Time WAL Sync](https://frozenlab.dev/docs/vetrolog/core-features/wal-realtime-sync)** updates your data automatically when the phone writes to the database.
+- Explore the **[Intelligent SQL Playground](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)** to execute multi-tab queries and optimize execution with AI.
+
+---
+
+### VetroLog Overview
+Canonical URL: https://frozenlab.dev/docs/vetrolog
+Description: Zero-config desktop SQLite database inspector for mobile developers (Flutter, Android, React Native).
+
+# VetroLog
+
+**VetroLog** is an open-source, high-performance desktop SQLite database inspector engineered specifically for mobile developers. It delivers zero-SDK-code database debugging across **Flutter**, **Android Native (Kotlin/Java)**, and **React Native** via Android Debug Bridge (ADB), paired with live WAL synchronization, a visual query planner, and natural language AI query assistance.
+
+Official Repository: [github.com/frozenlabx/vetrolog](https://github.com/frozenlabx/vetrolog)
+
+![VetroLog Live Database Inspector](https://frozenlab.dev/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ Direct Download & Installation
+
+Choose the pre-compiled installer for your operating system:
+
+### 🧩 Official Visual Studio Code Extension
+
+- **[Install from VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)**
+- **[Open Directly in VS Code](vscode:extension/vetrolog.vetrolog)**
+- **[Read Extension Guide](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/vscode-extension)**
+
+Inspect mobile SQLite over ADB, remote databases (PostgreSQL, MySQL, SQLite, MSSQL, Redis), and double-click workspace `.db` files directly inside Visual Studio Code.
+
+### 🍎 macOS (Apple Silicon M1/M2/M3/M4 & Intel)
+
+- **[Download Universal DMG (.dmg)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.dmg)**
+- **[Download .zip Archive](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.zip)**
+- Homebrew Cask: `brew install tanvirul-swe/tap/vetrolog`
+
+👉 _See the **[macOS Installation Guide](https://frozenlab.dev/docs/vetrolog/getting-started/installation)** for Gatekeeper first-launch tips._
+
+### 🪟 Windows (10 / 11 64-bit)
+
+- **[Download Portable (.zip)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Windows-x64-Portable.zip)**
+- **[All Releases & Assets](https://github.com/Tanvirul-swe/vetrolog/releases/latest)**
+- Windows Package Manager: `winget install Hifzio.VetroLog`
+
+Zero-install portable package. Extract and run `vetrolog.exe` directly.
+
+👉 _See the **[Windows Installation Guide](https://frozenlab.dev/docs/vetrolog/getting-started/installation)** for package managers & setup details._
+
+### 🐧 Linux (amd64 / x86_64)
+
+- **[Download Debian / Ubuntu (.deb)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-amd64.deb)**
+- **[Download Tarball (.tar.gz)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-x64.tar.gz)**
+- Snap: `snap install vetrolog`
+- Arch Linux AUR: `yay -S vetrolog-bin`
+
+GTK3 + WebKit2GTK desktop build. Install with `sudo dpkg -i VetroLog-Linux-amd64.deb` or extract the standalone tarball.
+
+👉 _See the **[Linux Installation Guide](https://frozenlab.dev/docs/vetrolog/getting-started/installation)** for Snap and AUR details._
+
+---
+
+## ⚡ Why Mobile Developers Choose VetroLog
+
+- **Official VS Code Extension**: Inspect mobile SQLite databases, remote database engines (Postgres, MySQL, MariaDB, MSSQL, Redis), and double-click workspace `.db` files directly inside your editor.
+- **Zero SDK Boilerplate**: No SDK installation or network listeners required. VetroLog securely accesses app databases directly via Android Debug Bridge (`run-as`).
+- **Real-Time WAL Auto-Sync**: Monitors SQLite Write-Ahead Logging (`-wal`) and Shared Memory (`-shm`) files live. Table data updates instantaneously on desktop when writes occur.
+- **Intelligent SQL Console**: Multi-tab query editor with dot-notation column autocomplete, schema awareness, and execution timing.
+- **Visual Query Plan & 60 FPS Profiler**: Evaluates `EXPLAIN QUERY PLAN` visually with high-cost table scan alerts, and benchmarks latency against the mobile 16.6ms UI frame budget.
+- **Natural Language AI**: Translates plain English into optimized SQLite queries using Google Gemini 2.5 Flash, OpenAI, or local Ollama models.
+- **Multi-Platform & Web Mode**: Native desktop application on macOS, Windows, and Linux, plus standalone headless Web Server mode (`./vetrolog --web`).
+
+---
+
+## 🧭 Explore the Documentation
+
+| Section                                                                             | Key Guides                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :---------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[Getting Started](https://frozenlab.dev/docs/vetrolog/getting-started/introduction)**                  | • [What is VetroLog?](https://frozenlab.dev/docs/vetrolog/getting-started/introduction)<br />• [3-Minute Quick Start](https://frozenlab.dev/docs/vetrolog/getting-started/quickstart)<br />• [Installation Guide](https://frozenlab.dev/docs/vetrolog/getting-started/installation)                                                                                                                                                                                                                                                                               |
+| **[Core Inspection Engine](https://frozenlab.dev/docs/vetrolog/core-features/adb-discovery)**            | • [ADB Device & App Discovery](https://frozenlab.dev/docs/vetrolog/core-features/adb-discovery)<br />• [Real-Time WAL Sync](https://frozenlab.dev/docs/vetrolog/core-features/wal-realtime-sync)<br />• [Live DataGrid Inspector](https://frozenlab.dev/docs/vetrolog/core-features/live-inspector)<br />• [In-Place Data Editing](https://frozenlab.dev/docs/vetrolog/core-features/data-editing)                                                                                                                                                                                     |
+| **[Intelligent SQL Playground](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)**            | • [Playground Overview](https://frozenlab.dev/docs/vetrolog/sql-playground/overview)<br />• [Natural Language AI (Gemini)](https://frozenlab.dev/docs/vetrolog/sql-playground/natural-language-ai)<br />• [Visual Query Plan](https://frozenlab.dev/docs/vetrolog/sql-playground/visual-query-plan)<br />• [Automated Index Advisor](https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor)<br />• [60 FPS Profiler & Safe Dry Run](https://frozenlab.dev/docs/vetrolog/sql-playground/profiler-and-dryrun)<br />• [Multi-Platform Code Generator](https://frozenlab.dev/docs/vetrolog/sql-playground/code-generator) |
+| **[Framework Guides](https://frozenlab.dev/docs/vetrolog/framework-guides/flutter)**                     | • [Flutter (sqflite & Drift)](https://frozenlab.dev/docs/vetrolog/framework-guides/flutter)<br />• [React Native & Expo](https://frozenlab.dev/docs/vetrolog/framework-guides/react-native)<br />• [Android Native (Room & SQLite)](https://frozenlab.dev/docs/vetrolog/framework-guides/android-native)                                                                                                                                                                                                                                                          |
+| **[Deployment & Operations](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/vscode-extension)** | • [VS Code Extension](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/vscode-extension)<br />• [Headless Web Server Mode](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/web-server-mode)<br />• [CLI Commands & Flags](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/cli-reference)<br />• [CI/CD Schema Releases](https://frozenlab.dev/docs/vetrolog/deployment-and-modes/ci-cd-releases)                                                                                                                                                             |
+| **[Troubleshooting & Support](https://frozenlab.dev/docs/vetrolog/troubleshooting/common-issues)**       | • [Common Issues & ADB Fixes](https://frozenlab.dev/docs/vetrolog/troubleshooting/common-issues)<br />• [Frequently Asked Questions](https://frozenlab.dev/docs/vetrolog/troubleshooting/faq)                                                                                                                                                                                                                                                                                                                                                |
+
+---
+
+### Multi-Platform Code Generator
+Canonical URL: https://frozenlab.dev/docs/vetrolog/sql-playground/code-generator
+Description: Export SQL queries and schema models directly into Flutter, TypeScript, and Kotlin code.
+
+Writing and testing queries in VetroLog is only half the battle. You still need to integrate the tested query into your mobile app code.
+
+The **Code Generator** exports your active SQL query directly into production-ready code snippets across 5 mobile frameworks and languages.
+
+![VetroLog Multi-Platform Code Export](https://frozenlab.dev/images/projects/vetrolog/images/sql_playground_editor.png)
+
+---
+
+## 📱 Supported Frameworks & Languages
+
+### 1. Flutter (`sqflite` & `drift`)
+
+#### `sqflite` (Raw Query)
+
+```dart
+Future<List<Map<String, dynamic>>> fetchActiveFarmers(Database db) async {
+  return await db.rawQuery('''
+    SELECT f._id, f.name, p.crop_type
+    FROM general_info_table f
+    JOIN farming_practices p ON f._id = p.farmer_id
+    LIMIT 50;
+  ''');
+}
+```
+
+#### `Drift` (Reactive Typed SQL)
+
+```dart
+Stream<List<QueryRow>> watchActiveFarmers() {
+  return customSelect(
+    'SELECT f._id, f.name, p.crop_type FROM general_info_table f JOIN farming_practices p ON f._id = p.farmer_id LIMIT 50;',
+    readsFrom: {generalInfoTable, farmingPractices},
+  ).watch();
+}
+```
+
+---
+
+### 2. Android Native (Kotlin & Room)
+
+#### Android Room DAO
+
+```kotlin
+@Dao
+interface FarmerDao {
+    @Query("""
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50
+    """)
+    suspend fun getActiveFarmers(): List<FarmerPracticeRecord>
+}
+```
+
+---
+
+### 3. iOS Native (Swift & GRDB)
+
+#### GRDB.swift
+
+```swift
+func fetchActiveFarmers(db: Database) throws -> [Row] {
+    let sql = """
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50;
+    """
+    return try Row.fetchAll(db, sql: sql)
+}
+```
+
+---
+
+### 4. Go (`sqlx` & Backend)
+
+#### Go `sqlx`
+
+```go
+type FarmerResult struct {
+    ID       int64  `db:"_id"`
+    Name     string `db:"name"`
+    CropType string `db:"crop_type"`
+}
+
+func GetActiveFarmers(ctx context.Context, db *sqlx.DB) ([]FarmerResult, error) {
+    query := `
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50;
+    `
+    var list []FarmerResult
+    err := db.SelectContext(ctx, &list, query)
+    return list, err
+}
+```
+
+---
+
+## 📋 1-Click Clipboard Copy
+
+1. Switch to the **Export Code** tab in the bottom panel.
+2. Select your framework (Flutter Drift, Flutter sqflite, Android Room, iOS GRDB, or Go).
+3. Click the **Copy Code** button.
+4. Paste the snippet directly into your repository!
+
+---
+
+## Next Steps
+
+- Read dedicated framework guides in **[Flutter Integration](https://frozenlab.dev/docs/vetrolog/framework-guides/flutter)** or **[Android Integration](https://frozenlab.dev/docs/vetrolog/framework-guides/android-native)**.
+
+---
+
+### 1-Click Index Advisor
+Canonical URL: https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor
+Description: Automated index recommendations to eliminate full table scans in mobile SQLite.
+
+Slow mobile database queries usually stem from missing indexes on frequently filtered or joined columns. VetroLog's **Index Advisor** analyzes your queries in real time and generates optimal SQLite indexes with a single click.
+
+---
+
+## ⚡ How Index Advisor Works
+
+```mermaid
+graph TD
+    A["User SQL Query"] --> B["AST & Keyword Analysis: WHERE, JOIN, ORDER BY"]
+    B --> C["Fetch Existing Indexes via PRAGMA index_list"]
+    C --> D{"Is Index Missing?"}
+    D -->|Yes| E["Generate CREATE INDEX Statement"]
+    D -->|No| F["Mark as Optimal Index Coverage"]
+    E --> G["Calculate Estimated Speedup (e.g. 25x)"]
+    G --> H["1-Click Apply Index to Phone Database"]
+```
+
+1. **Query Analysis**:
+   - Inspects `WHERE` clauses (equality filters `status = 'ACTIVE'`, range filters `created_at > ?`).
+   - Inspects `JOIN` conditions (`ON f._id = p.farmer_id`).
+   - Inspects `ORDER BY` and `GROUP BY` targets.
+2. **Catalog Cross-Referencing**:
+   - Inspects existing database indexes using SQLite's `PRAGMA index_list` and `PRAGMA index_info`.
+   - Ignores columns that are already indexed or covered by Primary Keys.
+3. **Composite Index Recommendations**:
+   - When multiple columns are filtered together, suggests compound indexes ordered by equality columns first, followed by range/sort columns.
+
+---
+
+## 🎯 1-Click Index Application
+
+When a missing index is detected:
+
+1. Switch to the **Index Advisor** tab in the bottom panel.
+2. Review the recommended statement:
+   ```sql
+   CREATE INDEX IF NOT EXISTS idx_farming_practices_farmer_id
+   ON farming_practices(farmer_id);
+   ```
+3. Check the heuristic explanation and estimated performance gain (e.g. `~20x - 80x speedup`).
+4. Click **Apply Index**:
+   - VetroLog executes the `CREATE INDEX` statement directly on the mobile device.
+   - The sidebar schema tree automatically updates to reflect the new index.
+   - Re-running the query now converts the high-cost `SCAN` node into an optimal `SEARCH ... USING INDEX` node!
+
+![VetroLog Index Advisor Recommendations](https://frozenlab.dev/images/projects/vetrolog/images/sql_playground_editor.png)
+
+---
+
+## 💡 Best Practices for Mobile SQLite Indexing
+
+- **Index Selective Columns**: Add indexes to columns with high cardinality (e.g. `uuid`, `email`, foreign keys).
+- **Avoid Over-Indexing**: Every index consumes additional disk space and slightly slows down `INSERT` operations. VetroLog advises creating only indexes that genuinely benefit frequent read paths.
+
+---
+
+## Next Steps
+
+- Verify query latency against mobile frame budgets in the **[Performance Profiler](https://frozenlab.dev/docs/vetrolog/sql-playground/profiler-and-dryrun)**.
+- Export your optimized queries into native code with the **[Code Generator](https://frozenlab.dev/docs/vetrolog/sql-playground/code-generator)**.
+
+---
+
+### Natural Language to SQL (Gemini 2.5 Flash & BYOK AI)
+Canonical URL: https://frozenlab.dev/docs/vetrolog/sql-playground/natural-language-ai
+Description: Generate and optimize complex SQL queries from plain English prompts using Gemini AI.
+
+Write complex SQLite queries in plain English without memorizing syntax or column names.
+
+---
+
+![Natural Language AI Settings in VetroLog](https://frozenlab.dev/images/projects/vetrolog/images/gemini_ai_settings.png)
+
+---
+
+## 🎬 AI Generation & Safe Dry-Run Demo
+
+![Natural Language AI to SQL in Action](https://frozenlab.dev/images/projects/vetrolog/demos/ai_and_dryrun_demo.webp)
+
+---
+
+## ⚡ How It Works: Schema Context Injection
+
+When you enter a natural language request (such as _"Show top 10 farmers in Rangpur who registered this month with their farming practices"_), VetroLog:
+
+1. **Extracts Live Schema**: Automatically compiles table definitions, column types, primary keys, and foreign keys from the active database.
+2. **Constructs System Prompt**: Injects the schema as SQLite DDL (`CREATE TABLE ...`) into a specialized database engineer prompt.
+3. **Generates SQLite Dialect**: Enforces strict SQLite dialect constraints and outputs clean, performant SQL.
+4. **1-Click Execution**: Presents the generated SQL in your editor with a **Run Now** button.
+
+---
+
+## 🤖 Supported AI Providers
+
+Click the **Gear icon (⚙️)** in the natural language bar to open **AI Settings**:
+
+### 1. Google Gemini (Recommended)
+
+- **Default Model**: **`gemini-2.5-flash`** (High-speed, intelligent reasoning model).
+- **Free API Key**: Supports free API keys from [Google AI Studio](https://aistudio.google.com/app/apikey).
+- **Test & Detect**: Click the **"Test & Detect"** button to instantly validate your key and populate the model dropdown with all active models available on your Google Cloud account.
+- **Self-Healing Fallback**: If an older model name is encountered, VetroLog automatically queries the Gemini API and transitions to an active generation model seamlessly.
+
+### 2. OpenAI
+
+- **Models**: `gpt-4o-mini` (Recommended for cost/speed), `gpt-4o`, `gpt-4-turbo`.
+- Requires an OpenAI API key from [platform.openai.com](https://platform.openai.com).
+
+### 3. Local Ollama (100% Offline & Private)
+
+- **Self-Hosted**: Connect to your local Ollama instance (default: `http://localhost:11434`).
+- **Models**: `codellama`, `llama3`, `deepseek-coder`, `mistral`.
+- **Zero Internet**: All prompts and schema stay strictly on your local computer.
+
+### 4. Offline Heuristics Engine
+
+- Built-in rule-based parser that handles basic queries (`SELECT`, `WHERE`, `COUNT`, `LIMIT`, `ORDER BY`) with **zero setup and zero API keys**.
+
+---
+
+## 🔒 Privacy & API Key Security
+
+> [!TIP]
+> **Local Security**: All API keys are stored strictly in your browser's local storage (`localStorage`). They are never collected by VetroLog's developers or sent to any intermediary telemetry servers. Requests travel directly between your machine and the selected AI provider.
+
+---
+
+## 💡 Example Prompts to Try
+
+- _"Show the 5 newest farmers who registered this month"_
+- _"Find all farming practices with plot size greater than 2 acres and join with farmer info"_
+- _"Count how many records each table has and group by district"_
+- _"Find duplicate phone numbers across all farmers"_
+
+---
+
+## Next Steps
+
+- Optimize your generated queries using the **[1-Click Index Advisor](https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor)**.
+- Check frame budgets in the **[Performance Profiler & Safe Dry-Run](https://frozenlab.dev/docs/vetrolog/sql-playground/profiler-and-dryrun)**.
+
+---
+
+### Intelligent SQL Console & Autocomplete
+Canonical URL: https://frozenlab.dev/docs/vetrolog/sql-playground/overview
+Description: Interactive SQL editor with auto-completion, multi-tab execution, and performance metrics.
+
+The **SQL Playground** is a full-featured, developer-centric SQL environment tailored specifically for mobile databases.
+
+---
+
+![VetroLog SQL Playground Editor](https://frozenlab.dev/images/projects/vetrolog/images/sql_playground_editor.png)
+
+---
+
+## 🎬 Interactive SQL Playground Tour
+
+![VetroLog SQL Playground Execution](https://frozenlab.dev/images/projects/vetrolog/demos/sql_playground_demo.webp)
+
+---
+
+## 📑 Multi-Tab Query Strips
+
+Work on multiple queries simultaneously without losing context:
+
+- **Open New Tabs**: Click the **`+`** button or press **`⌘T`** / **`Ctrl+T`**.
+- **Rename Tabs**: Double-click any tab title (e.g. changing `Query 1` to `Active Farmers`).
+- **Close Tabs**: Click the **`×`** icon or press **`⌘W`** / **`Ctrl+W`**.
+- **Persistent State**: Tabs, queries, and results are automatically preserved across app restarts in local storage.
+
+---
+
+## 🗄️ Database Dropdown Selector
+
+When inspecting applications with multiple SQLite databases (e.g. an app using separate databases for user data, offline telemetry, and sync queues):
+
+- Each tab features a floating **Database Dropdown Selector** in the query toolbar (e.g. `🗄️ app_user_0.db (SQLITE)`).
+- You can switch which database a query executes against without affecting your other open tabs.
+- Switching tabs automatically synchronizes the active database context in the sidebar.
+
+---
+
+## 🧠 Schema-Aware Autocomplete & Dot-Notation
+
+VetroLog includes an intelligent autocomplete engine that understands your database schema:
+
+```
+SELECT f.
+        ├── _id
+        ├── farmerId
+        ├── name
+        ├── phone
+        └── village
+```
+
+- **Table Suggestions**: Type `SELECT * FROM ` to see a dropdown of all tables in the active database.
+- **Dot-Notation Aliases**: Type `SELECT f.` after declaring `FROM farmers f` to see columns belonging exclusively to `farmers`.
+- **Foreign Key Predictor**: Typing `JOIN ` suggests valid join clauses matching defined foreign keys.
+
+---
+
+## ⚡ Keyboard Shortcuts Cheat Sheet
+
+Press the **Shortcuts (⌨️)** button or **`⌘/`** to view all keyboard shortcuts:
+
+| Shortcut (macOS) | Shortcut (Windows/Linux) | Action                                         |
+| :--------------- | :----------------------- | :--------------------------------------------- |
+| **`⌘ + Enter`**  | **`Ctrl + Enter`**       | Execute the active SQL query                   |
+| **`⌘ + T`**      | **`Ctrl + T`**           | Open a new query tab                           |
+| **`⌘ + W`**      | **`Ctrl + W`**           | Close current query tab                        |
+| **`⌘ + K`**      | **`Ctrl + K`**           | Focus search & filter bar                      |
+| **`⌥ + ⇧ + F`**  | **`Alt + Shift + F`**    | Auto-format & beautify SQL syntax              |
+| **`⌘ + \`**      | **`Ctrl + \`**           | Toggle bottom panel (Results / Plan / Advisor) |
+
+---
+
+## 🛡️ Default Limit Guard (100 Rows)
+
+To prevent accidental queries like `SELECT * FROM large_log_table` from overwhelming mobile memory or freezing the UI:
+
+- VetroLog automatically injects a non-destructive `LIMIT 100` if no `LIMIT` clause is specified.
+- A banner notifies you: `⚡ 100 rows default limit`.
+- Click **`Fetch 10k`** to pull up to 10,000 rows whenever full exports are required.
+
+---
+
+## Next Steps
+
+- Visualize SQLite execution plans in the **[Visual Query Plan](https://frozenlab.dev/docs/vetrolog/sql-playground/visual-query-plan)** guide.
+- Generate queries in plain English with **[Natural Language AI (Gemini 2.5)](https://frozenlab.dev/docs/vetrolog/sql-playground/natural-language-ai)**.
+
+---
+
+### FPS Profiler & Safe Dry-Run Simulator
+Canonical URL: https://frozenlab.dev/docs/vetrolog/sql-playground/profiler-and-dryrun
+Description: 60 FPS mobile frame-budget query profiler and safe dry-run mutation modal.
+
+Mobile devices have constrained CPU and memory. Running a slow SQLite query on the UI thread drops frames and ruins user experience.
+
+VetroLog provides two dedicated tools to measure and safeguard database operations: **The Mobile 60 FPS Profiler** and **The Safe Dry-Run Simulator**.
+
+---
+
+## ⚡ 1. Mobile 60 FPS UI Thread Profiler
+
+Every modern mobile OS targets **60 frames per second (FPS)** or higher:
+
+- At 60 FPS, the app has a strict frame budget of **16.6 milliseconds (ms)** per frame.
+- At 120 FPS (ProMotion / modern Android displays), the budget drops to **8.3 ms**.
+- If a database query takes longer than 16ms on the main thread, the app skips frames—causing visible stutter and jank.
+
+---
+
+![Performance Profiler & 60 FPS Frame Budget](https://frozenlab.dev/images/projects/vetrolog/images/performance_profiler_fps.png)
+
+---
+
+### Frame Budget Status Thresholds
+
+Switch to the **Profiler & FPS** tab to see your query mapped against the budget:
+
+| Status                             | Latency Range      | Impact on Mobile App                                                                                                                                          |
+| :--------------------------------- | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🟢 **Smooth (60 FPS Safe)**        | `< 8.0 ms`         | **Excellent**: Query executes well within a single frame. Safe for synchronous or UI-thread execution.                                                        |
+| 🟡 **Frame Budget Warning**        | `8.0 ms – 16.6 ms` | **Warning**: Approaching the frame boundary. Can cause dropped frames if any complex UI layout happens in the same frame.                                     |
+| 🔴 **Jank Alert (Dropped Frames)** | `> 16.6 ms`        | **Critical**: Guaranteed UI freeze. Must be moved to a background isolate (Flutter `compute`), worker thread (Android Coroutines), or optimized with indexes. |
+
+---
+
+## 🛡️ 2. Safe Transaction Dry-Run Simulator
+
+Accidentally executing an unconstrained `UPDATE` or `DELETE` query can wipe out test data or corrupt the mobile database.
+
+The **Dry Run** simulator lets you test mutating queries safely before committing them to your phone:
+
+---
+
+![Safe Dry Run Modal](https://frozenlab.dev/images/projects/vetrolog/images/dry_run_modal.png)
+
+---
+
+### How Dry-Run Operates Under the Hood
+
+When you click **Dry Run**:
+
+1. **Transaction Savepoint**: VetroLog wraps your query inside an isolated SQLite savepoint:
+   ```sql
+   SAVEPOINT vetrolog_dryrun;
+   ```
+2. **Execute Mutation**: Runs the `INSERT`, `UPDATE`, or `DELETE` query.
+3. **Inspect Affected Rows**: Captures the exact number of rows that _would_ be changed, along with the execution latency.
+4. **Mandatory Immediate Rollback**:
+   ```sql
+   ROLLBACK TO vetrolog_dryrun;
+   RELEASE SAVEPOINT vetrolog_dryrun;
+   ```
+5. **Detailed Safety Summary**: Displays a modal showing:
+   - **Rows Affected**: Exactly how many records match your criteria.
+   - **Execution Latency**: Time required to process the mutation.
+   - **Verdict**: Clean verification that zero bytes were permanently modified on your phone.
+
+---
+
+## Next Steps
+
+- Export your tested queries into production code with the **[Multi-Platform Code Generator](https://frozenlab.dev/docs/vetrolog/sql-playground/code-generator)**.
+
+---
+
+### Visual Query Plan Analyzer
+Canonical URL: https://frozenlab.dev/docs/vetrolog/sql-playground/visual-query-plan
+Description: Visual EXPLAIN query execution plan graphs and index usage breakdowns.
+
+Slow mobile database queries drain battery and cause UI frame drops. VetroLog's **Visual Query Plan** transforms cryptic SQLite `EXPLAIN QUERY PLAN` logs into an intuitive, visual tree structure.
+
+---
+
+## 🔍 Why Visual Query Plans Matter on Mobile
+
+Running `EXPLAIN QUERY PLAN` natively in SQLite returns raw, hard-to-read tabular text:
+
+```text
+0|0|0|SCAN TABLE orders
+0|0|0|USE TEMP B-TREE FOR GROUP BY
+0|1|1|SEARCH TABLE customers USING INDEX idx_cust_id (id=?)
+```
+
+VetroLog parses these records into a **hierarchical DAG (Directed Acyclic Graph)**, assigning cost categories and visual alerts to every operation node.
+
+```mermaid
+graph TD
+    A["Query Execution Root"] --> B["SCAN orders <br/>⚠️ High Cost Full Table Scan"]
+    A --> C["TEMP B-TREE FOR GROUP BY <br/>⚡ Memory Temp Index"]
+    A --> D["SEARCH customers USING INDEX idx_cust_id <br/>✅ Optimal Index Lookup"]
+```
+
+---
+
+## 🎨 Visual Cost Alert Categories
+
+Each node in the query plan tree is highlighted with a clear status indicator:
+
+| Alert                  | Node Type                         | Meaning & Performance Impact                                                                                                                     |
+| :--------------------- | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔴 **High Cost Alert** | `SCAN <table_name>`               | **Full Table Scan**: SQLite is iterating through every single row in the table because no usable index exists. Causes major lag on large tables! |
+| 🟡 **Warning Alert**   | `TEMP B-TREE`                     | **Temporary B-Tree**: SQLite created an in-memory B-Tree to satisfy an `ORDER BY` or `GROUP BY` clause. Consumes memory and CPU cycles.          |
+| 🟢 **Optimal**         | `SEARCH <table_name> USING INDEX` | **Index Lookup**: SQLite accessed records directly via a B-Tree index in $O(\log N)$ time. Ideal performance.                                    |
+| 🔵 **Info**            | `COMPOUND / SUBQUERY`             | Correlated or uncorrelated subquery execution branch.                                                                                            |
+
+---
+
+## 🚀 How to Inspect a Query Plan
+
+1. Enter your SQL query in the **SQL Playground**.
+2. Click the **Explain Plan** button (or switch to the **Visual Plan** tab in the bottom panel).
+3. VetroLog renders the step-by-step operator hierarchy.
+
+![Visual Query Plan & SQL Console](https://frozenlab.dev/images/projects/vetrolog/images/sql_playground_editor.png) 4. If a `SCAN` node is detected, click on the **[1-Click Index Advisor](https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor)** to instantly generate the missing index!
+
+---
+
+## Next Steps
+
+- Use the **[1-Click Index Advisor](https://frozenlab.dev/docs/vetrolog/sql-playground/index-advisor)** to fix slow `SCAN` queries with optimal indexes.
+- Check query latency against the 60 FPS mobile budget in the **[Performance Profiler](https://frozenlab.dev/docs/vetrolog/sql-playground/profiler-and-dryrun)**.
+
+---
+
+### Common Issues & Troubleshooting
+Canonical URL: https://frozenlab.dev/docs/vetrolog/troubleshooting/common-issues
+Description: Solutions and troubleshooting steps for common ADB, permissions, and sync issues.
+
+This guide addresses common setup issues and provides direct solutions.
+
+---
+
+## 1. Device Shows as `unauthorized` or `offline`
+
+### Symptom:
+
+VetroLog displays "Scanning USB Devices..." or `adb devices` lists your phone as `unauthorized`:
+
+```text
+ZD222RN8B5       unauthorized
+```
+
+### Solution:
+
+1. Unlock your phone screen.
+2. Unplug and replug the USB cable.
+3. A prompt will appear on your phone:
+   > _"Allow USB debugging from this computer?"_
+4. Check the box **"Always allow from this computer"** and tap **Allow**.
+5. Run `adb devices` in terminal to confirm status is now `device`.
+
+---
+
+## 2. "run-as: Package is not debuggable"
+
+### Symptom:
+
+VetroLog connects to the device, but cannot access database files for a specific package name.
+
+### Solution:
+
+Android enforces a strict security sandbox. Android's `run-as` tool strictly forbids external access to production/release builds:
+
+- Make sure your app is compiled in **debug mode** (`flutter run`, `npx react-native run-android`, or Android Studio Debug run).
+- In native Android, ensure your `build.gradle` has:
+  ```groovy
+  buildTypes {
+      debug {
+          debuggable true
+      }
+  }
+  ```
+
+---
+
+## 3. "No Databases Detected" in Sidebar
+
+### Symptom:
+
+Your app package is selected, but the sidebar shows `0 stores` or says no databases detected.
+
+### Solution:
+
+1. **Has the app initialized the database yet?**
+   Mobile apps frequently create the SQLite database file on first read/write. If you just launched a brand new installation, navigate to a screen in your app that performs a database query.
+2. **Check SQLite location**:
+   VetroLog automatically checks:
+   - `/data/data/<package>/databases/`
+   - `/data/data/<package>/app_flutter/`
+3. Click the **Refresh (⟳)** icon in the VetroLog header to force a rescan.
+
+---
+
+## 4. macOS Gatekeeper: "App cannot be opened"
+
+### Symptom:
+
+macOS displays an alert saying the developer cannot be verified or app is from an unidentified developer.
+
+### Solution:
+
+- **Option A**: Right-click (or Control-click) `VetroLog.app` in your `/Applications` folder and select **Open**. Click **Open** again in the confirmation dialog.
+- **Option B**: Run this command in terminal to remove the quarantine attribute:
+  ```bash
+  xattr -d com.apple.quarantine /Applications/VetroLog.app
+  ```
+
+---
+
+## 5. ADB Server Conflicts (`daemon not running`)
+
+### Symptom:
+
+ADB hangs or reports port `5037` is already in use by another tool.
+
+### Solution:
+
+Restart the ADB server:
+
+```bash
+adb kill-server
+adb start-server
+```
+
+---
+
+## 6. Gemini AI Model Not Found Error
+
+### Symptom:
+
+`models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent`.
+
+### Solution:
+
+Google deprecated older 1.5 model aliases on `v1beta`.
+
+- VetroLog v1.2.0 defaults to **`gemini-2.5-flash`**.
+- Open **AI Settings (⚙️)** in the Natural Language bar.
+- Click **Test & Detect** to validate your key and select `gemini-2.5-flash` from the dropdown.
+
+---
+
+## Next Steps
+
+- Still have questions? Browse the **[FAQ](https://frozenlab.dev/docs/vetrolog/troubleshooting/faq)**.
+- Need to report a bug? Open an issue on **[GitHub](https://github.com/Tanvirul-swe/vetrolog/issues)**.
+
+---
+
+### Frequently Asked Questions (FAQ)
+Canonical URL: https://frozenlab.dev/docs/vetrolog/troubleshooting/faq
+Description: Frequently asked questions about VetroLog architecture, security, and mobile platforms.
+
+Frequently asked questions about VetroLog, mobile database inspection, and privacy.
+
+---
+
+### Q1: Does VetroLog require any third-party SDK or code in my mobile app?
+
+**No.** VetroLog requires **zero dependencies** and **zero lines of code** in your Flutter, Android, or React Native application. It communicates through the Android Debug Bridge (ADB) using the native `run-as` mechanism.
+
+---
+
+### Q2: Can VetroLog inspect production / release builds of an app?
+
+**No.** Android's operating system strictly enforces sandboxing on release builds (`android:debuggable="false"`). Without root access, no tool can read another application's private files in production. VetroLog is designed for **development, testing, and QA environments**.
+
+---
+
+### Q3: What database engines and storage formats are supported?
+
+VetroLog supports:
+
+- **SQLite 3**: Standard `.db`, `.sqlite`, `.sqlite3` files.
+- **SQLite WAL & SHM**: Write-Ahead Logging (`.db-wal` and `.db-shm`) with real-time live sync.
+- **Android SharedPreferences**: XML files in `shared_prefs/` parsed as structured key-value tables.
+- **Flutter sqflite & Drift**: Both default and custom storage paths (`app_flutter/`).
+
+---
+
+### Q4: Can I use VetroLog 100% offline without an internet connection?
+
+**Yes.** All core features—ADB inspection, table browsing, live WAL sync, data editing, visual query plans, and index advisor—run 100% locally on your machine.
+
+- For Natural Language to SQL, you can use the **Offline Rule Engine** or **Local Ollama** (`codellama`, `llama3`) for a completely private, offline experience.
+
+---
+
+### Q5: How does VetroLog handle very large tables with 100,000+ rows?
+
+VetroLog is engineered for speed:
+
+- Tables are paginated by default (50, 100, or 250 rows).
+- The SQL Playground automatically applies a safe `LIMIT 100` to prevent memory spikes, with an optional **Fetch 10k** button.
+- The frontend uses virtualized list rendering to maintain smooth 60 FPS scrolling.
+
+---
+
+### Q6: Does VetroLog support wireless ADB?
+
+**Yes.** If your phone and computer are on the same Wi-Fi network:
+
+1. Connect via USB initially and enable wireless ADB:
+   ```bash
+   adb tcpip 5555
+   ```
+2. Unplug the USB cable and connect wirelessly:
+   ```bash
+   adb connect <phone-ip-address>:5555
+   ```
+3. VetroLog will detect the wireless device automatically.
+
+---
+
+### Q7: Are my API keys (Gemini / OpenAI) safe?
+
+**Yes.** All API keys are stored strictly inside your local browser storage (`localStorage`). They are never sent to VetroLog servers. When you generate a query, requests are sent directly from your computer to the AI provider's official endpoint.
+
+---
+
+## Have More Questions?
+
+Join our community and contribute:
+
+- **[GitHub Discussions](https://github.com/Tanvirul-swe/vetrolog/discussions)**
+- **[Issue Tracker](https://github.com/Tanvirul-swe/vetrolog/issues)**
+- **[Sponsor & Support](https://buymeacoffee.com/tanvir_swe)**: Support ongoing open-source development via Buy Me a Coffee.
+
+---
+
+## Engineering Blog Corpus
+
+### Introducing FrozenLab: Engineering Tools for People Who Build
+Canonical URL: https://frozenlab.dev/blog/introducing-frozenlab
+Published: Wed Jan 15 2025 06:00:00 GMT+0600 (Bangladesh Standard Time)
+Description: The philosophy, motivation, and vision behind the FrozenLab open-source developer tools initiative.
+
+# Introducing FrozenLab: Engineering Tools for People Who Build
+
+In modern software engineering, developer tooling often swings between two extremes: heavyweight enterprise suites with massive runtime footprints, or fragmented, abandoned scripts that solve one problem poorly.
+
+**FrozenLab** was initiated to chart a different path.
+
+## The Mission
+
+FrozenLab is an independent open-source engineering initiative dedicated to building focused, reliable developer tools and reusable libraries. We believe that tools should:
+
+- Do one thing with precision and predictable performance.
+- Avoid introducing transitive dependency bloat.
+- Run deterministically across local developer machines and continuous integration environments.
+- Provide transparent, clear documentation that respects the developer's time.
+
+## Initial Project Lineup
+
+We are launching our initial development efforts across three focus areas:
+
+1. **VetroLog**: Structured observability and contextual logging designed for zero allocation paths in high-throughput workloads.
+2. **Image Quality Guard**: Automated visual asset validation preventing unoptimized dimensions and format regressions before they ship.
+3. **UI Guard**: Lightweight component regression verification without the infrastructure overhead of full browser virtualization.
+
+## Transparent Development
+
+All FrozenLab code is developed openly on GitHub under permissive open-source licenses. We invite architects, systems engineers, and open-source contributors to join our discussions, submit RFCs, and help build tooling that engineers can trust.
+
+Explore our repositories on [GitHub](https://github.com/frozenlabx) or browse the [Documentation](/docs).
+
+---
+
+### Building Maintainable Developer Tools Without Dependency Bloat
+Canonical URL: https://frozenlab.dev/blog/open-source-developer-tooling
+Published: Sat Feb 01 2025 06:00:00 GMT+0600 (Bangladesh Standard Time)
+Description: Practical architectural patterns for authoring lean, production-grade CLI tools and reusable libraries.
+
+# Building Maintainable Developer Tools Without Dependency Bloat
+
+When inspecting the `node_modules` directory of a modern web application or CLI tool, it is not uncommon to find thousands of packages brought in for tasks as simple as string padding or basic file traversal.
+
+At FrozenLab, we prioritize dependency minimalism. Here is how we approach tool development across our projects.
+
+## 1. Zero Runtime Dependencies Where Practical
+
+Modern JavaScript and Node.js runtimes provide robust standard library primitives that were previously absent:
+
+- Built-in test runners (`node:test`)
+- High-performance cryptographic operations (`node:crypto`)
+- Native file-system recursion and streaming utilities (`node:fs/promises`, `node:stream`)
+- Web standards compliance (`fetch`, `Headers`, `ReadableStream`)
+
+By leveraging standard library features rather than pulling in external micro-packages, tools remain resilient to supply-chain attacks and install in seconds rather than minutes.
+
+## 2. Deterministic Testing and CI Verification
+
+Every utility we release adheres to strict automated validation:
+
+- Type-checking with TypeScript in strict mode.
+- Formatting and static analysis enforced via CI pipelines.
+- Unit and integration tests executing across matrix platforms.
+
+## 3. Clear Documentation as a Core Feature
+
+A developer tool is only as effective as its documentation. When code APIs change, documentation must evolve in lockstep. By housing multi-project documentation inside a unified static platform, contributors can submit documentation revisions directly through Git pull requests.
+
+Join the discussion in our [GitHub discussions](https://github.com/frozenlabx).
+
+---

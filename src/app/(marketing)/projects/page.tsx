@@ -1,19 +1,57 @@
 import type { Metadata } from 'next';
 import { getAllProjects } from '@/config/projects';
 import { ProjectGrid } from '@/components/projects/project-grid';
+import { JsonLd } from '@/components/seo/json-ld';
+import { siteConfig } from '@/config/site';
+import {
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildPageMetadata,
+  buildSoftwareApplicationSchema,
+} from '@/lib/seo';
 import { Layers } from 'lucide-react';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Open-Source Projects',
   description:
-    'Explore FrozenLab developer tools, observability libraries, and automated quality guardrails.',
-};
+    'Explore FrozenLab open-source developer tools: VetroLog, Flutter-Kick, Image Quality Guard, and UI Guard. 100% free and MIT licensed.',
+  pathname: '/projects',
+});
 
 export default function ProjectsPage() {
   const projects = getAllProjects();
 
   return (
     <div className="py-12 md:py-20">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: 'Open-Source Projects | FrozenLab',
+              url: buildCanonicalUrl('/projects'),
+              description:
+                'Registry of 100% free, open-source developer tools built by FrozenLab.',
+              publisher: {
+                '@id': `${siteConfig.url}/#organization`,
+              },
+            },
+            {
+              '@type': 'ItemList',
+              itemListElement: projects.map((project, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                item: buildSoftwareApplicationSchema(project),
+              })),
+            },
+            buildBreadcrumbSchema([
+              { name: 'Home', url: buildCanonicalUrl('/') },
+              { name: 'Projects', url: buildCanonicalUrl('/projects') },
+            ]),
+          ],
+        }}
+      />
       <div className="container">
         {/* Header */}
         <div className="mb-12 max-w-2xl">

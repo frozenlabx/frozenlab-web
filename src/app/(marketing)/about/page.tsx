@@ -2,18 +2,42 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import { Button } from '@/components/ui/button';
+import { JsonLd } from '@/components/seo/json-ld';
+import { buildBreadcrumbSchema, buildCanonicalUrl, buildPageMetadata } from '@/lib/seo';
 import { Code2, Shield, Layers, Sparkles, GitPullRequest } from 'lucide-react';
 import { GithubIcon } from '@/components/ui/icons';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'About FrozenLab',
   description:
     "FrozenLab's mission, engineering principles, and open-source software philosophy.",
-};
+  pathname: '/about',
+});
 
 export default function AboutPage() {
   return (
     <div className="py-12 md:py-20">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'AboutPage',
+              name: 'About FrozenLab',
+              url: buildCanonicalUrl('/about'),
+              description:
+                "FrozenLab's mission, engineering principles, and open-source software philosophy.",
+              mainEntity: {
+                '@id': `${siteConfig.url}/#organization`,
+              },
+            },
+            buildBreadcrumbSchema([
+              { name: 'Home', url: buildCanonicalUrl('/') },
+              { name: 'About', url: buildCanonicalUrl('/about') },
+            ]),
+          ],
+        }}
+      />
       <div className="container max-w-4xl">
         {/* Header */}
         <div className="mb-12">
@@ -77,9 +101,9 @@ export default function AboutPage() {
                   <span>Modular Architecture</span>
                 </div>
                 <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
-                  Every project is an independent unit. You can adopt VetroLog for
-                  logging, Image Quality Guard for assets, or UI Guard for visual testing
-                  without bringing in an entire framework lock-in.
+                  Every project is an independent unit. You can adopt VetroLog for SQLite
+                  debugging, Flutter-Kick for headless toolchains, Image Quality Guard for
+                  assets, or UI Guard for visual testing without framework lock-in.
                 </p>
               </div>
 

@@ -3,6 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllBlogPosts, getBlogPostBySlug } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
+import { JsonLd } from '@/components/seo/json-ld';
+import {
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  buildCanonicalUrl,
+  buildPageMetadata,
+} from '@/lib/seo';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 
 interface BlogPostPageProps {
@@ -28,16 +35,14 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
-  return {
-    title: `${post.title} — FrozenLab Engineering Blog`,
+  return buildPageMetadata({
+    title: post.title,
     description: post.description,
-    openGraph: {
-      title: `${post.title} | FrozenLab`,
-      description: post.description,
-      type: 'article',
-      publishedTime: post.date,
-    },
-  };
+    pathname: `/blog/${post.slug}`,
+    type: 'article',
+    publishedTime: post.date,
+    tags: post.tags,
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
@@ -50,6 +55,19 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <div className="py-12 md:py-20">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            buildBlogPostingSchema(post),
+            buildBreadcrumbSchema([
+              { name: 'Home', url: buildCanonicalUrl('/') },
+              { name: 'Blog', url: buildCanonicalUrl('/blog') },
+              { name: post.title, url: buildCanonicalUrl(`/blog/${post.slug}`) },
+            ]),
+          ],
+        }}
+      />
       <div className="container max-w-3xl">
         {/* Back Link */}
         <Link

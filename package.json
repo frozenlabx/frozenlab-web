@@ -14,7 +14,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "fumadocs-mdx && next build",
+    "generate:llms": "node scripts/generate-llms.mjs",
+    "build": "node scripts/generate-llms.mjs && fumadocs-mdx && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "fumadocs-mdx && tsc --noEmit",

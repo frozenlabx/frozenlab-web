@@ -4,6 +4,9 @@ import { AppImage as Image } from '@/components/ui/image';
 import { getAllProjects } from '@/config/projects';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { JsonLd } from '@/components/seo/json-ld';
+import { siteConfig } from '@/config/site';
+import { buildBreadcrumbSchema, buildCanonicalUrl, buildPageMetadata } from '@/lib/seo';
 import {
   BookOpen,
   ArrowRight,
@@ -14,17 +17,39 @@ import {
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Documentation Portal',
   description:
-    'Comprehensive documentation, API guides, and tutorials for FrozenLab open-source developer tools.',
-};
+    'Comprehensive documentation, installation guides, CLI references, and tutorials for FrozenLab open-source developer tools.',
+  pathname: '/docs',
+});
 
 export default function DocsPortalPage() {
   const projects = getAllProjects();
 
   return (
     <div className="flex min-h-screen flex-col">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: 'Documentation Portal | FrozenLab',
+              url: buildCanonicalUrl('/docs'),
+              description:
+                'Multi-project technical documentation portal for VetroLog, Flutter-Kick, Image Quality Guard, and UI Guard.',
+              publisher: {
+                '@id': `${siteConfig.url}/#organization`,
+              },
+            },
+            buildBreadcrumbSchema([
+              { name: 'Home', url: buildCanonicalUrl('/') },
+              { name: 'Documentation', url: buildCanonicalUrl('/docs') },
+            ]),
+          ],
+        }}
+      />
       <Header />
       <main className="flex-1 py-12 md:py-20">
         <div className="container max-w-5xl">
@@ -85,7 +110,11 @@ export default function DocsPortalPage() {
                   <ul className="text-muted-foreground space-y-1.5 text-xs">
                     <li>
                       <Link
-                        href={`${project.docsUrl}/getting-started`}
+                        href={
+                          project.slug === 'flutter-kick'
+                            ? `${project.docsUrl}/quickstart`
+                            : `${project.docsUrl}/getting-started`
+                        }
                         className="hover:text-frozen-cyan inline-flex items-center gap-1 transition-colors"
                       >
                         <CheckCircle2 className="text-frozen-cyan h-3 w-3" />
