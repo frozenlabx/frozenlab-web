@@ -70,6 +70,27 @@ curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/instal
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Default
 ```
 
+> [!TIP]
+> Flutter-Kick automatically detects and reuses existing valid OpenJDK, Android SDK, and Flutter installations. To bypass detection and force clean re-downloads, append `--reinstall` (or `-Reinstall` on Windows).
+
+---
+
+## 🩺 Instant Environment Diagnostics
+
+Verify toolchain health on any machine without cloning the repository:
+
+### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
 ---
 
 ## 🧪 Post-Installation Verification
@@ -111,4 +132,5 @@ Expected output:
 
 - Explore [Installation Guide](/docs/flutter-kick/installation) for platform-specific prerequisites and shell injection mechanisms.
 - Read [Toolchain Components](/docs/flutter-kick/components) to customize JDK, NDK, and Gradle targets.
+- Learn about [Diagnostic Doctor & Troubleshooting](/docs/flutter-kick/diagnostics) for automated repairs with `--fix`.
 - Review [CLI Reference](/docs/flutter-kick/cli-reference) to automate installation with flags.

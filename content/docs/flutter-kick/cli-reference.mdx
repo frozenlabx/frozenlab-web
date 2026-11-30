@@ -16,6 +16,9 @@ Below is the comparison table between Unix (`install.sh`) and Windows PowerShell
 | Flag (Unix)      | Parameter (PowerShell) | Description                                                   | Default  |
 | :--------------- | :--------------------- | :------------------------------------------------------------ | :------- |
 | `--default`      | `-Default`             | Installs recommended LTS toolchain non-interactively.         | `false`  |
+| `--reinstall`    | `-Reinstall`           | Forces fresh downloads even if valid tools are detected.      | `false`  |
+| `--doctor`       | `-Doctor`              | Inspects toolchain health, paths, and licenses.               | `false`  |
+| `--fix`          | `-Fix`                 | Automatically repairs detected environment & license issues.  | `false`  |
 | `--jdk <ver>`    | `-Jdk <ver>`           | OpenJDK version (`17` or `21`).                               | `17`     |
 | `--api <list>`   | `-Api <list>`          | Target Android API levels (comma-separated, e.g. `34,35,36`). | `36`     |
 | `--ndk <ver>`    | `-Ndk <ver>`           | Android NDK version (`28.0`, `27.2`, `26.3`, or `skip`).      | `27.2`   |
@@ -26,6 +29,32 @@ Below is the comparison table between Unix (`install.sh`) and Windows PowerShell
 | `--dry-run`      | `-DryRun`              | Simulates installation without writing any files to disk.     | `false`  |
 | `--uninstall`    | `-Uninstall`           | Removes installed SDK directories and shell markers.          | `false`  |
 | `--help`, `-h`   | `-Help`, `-h`          | Displays the help manual and options.                         | —        |
+
+---
+
+## 🩺 Diagnostic Doctor & Automated Fixes
+
+Run health checks or auto-repair detected toolchain misconfigurations:
+
+### Diagnose Health
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --doctor
+
+# Windows (PowerShell)
+.\install.ps1 -Doctor
+```
+
+### Auto-Repair Issues
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --doctor --fix
+
+# Windows (PowerShell)
+.\install.ps1 -Doctor -Fix
+```
 
 ---
 
@@ -95,7 +124,7 @@ RUN flutter doctor -v
 
 ## 🧪 Automated Test Suite
 
-The Flutter-Kick repository includes an end-to-end automated testing suite with **75 comprehensive test cases**:
+The Flutter-Kick repository includes an end-to-end automated testing suite with **80 comprehensive test cases**:
 
 ```bash
 ./tests/test_suite.sh
@@ -116,3 +145,4 @@ The test runner verifies:
 
 - Return to [Flutter-Kick Overview](/docs/flutter-kick)
 - Jump to [Quick Start](/docs/flutter-kick/quickstart)
+- Learn about [Diagnostic Doctor & Troubleshooting](/docs/flutter-kick/diagnostics)

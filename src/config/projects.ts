@@ -77,9 +77,9 @@ export const PROJECTS: Project[] = [
     },
     highlights: [
       'Headless & Fast: 4+ GB disk saved by omitting heavy Android Studio GUI packages',
-      'Concurrent downloads with live progress for JDK, cmdline-tools, Gradle, and Flutter',
-      'Smart NDK version resolution with automatic LTS revision mapping (e.g. 28.0 -> 28.0.13004108)',
-      'Idempotent, reversible shell environment injection (.zshrc, .bashrc, config.fish, and Windows Registry)',
+      'Smart Tool Detection & Reuse: Discovers and reuses existing JDK, Android SDK, and Flutter',
+      'Diagnostic Doctor & Auto-Fix: Comprehensive health diagnostics and automated self-healing (--doctor / --fix)',
+      'Concurrent downloads with live progress and smart NDK LTS revision mapping',
     ],
   },
   {

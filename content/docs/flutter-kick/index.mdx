@@ -1,19 +1,35 @@
 ---
 title: Flutter-Kick Overview
-description: Lightweight, automated bootstrapper configuring a complete headless Android SDK and Flutter toolchain without Android Studio.
+description: Open-source Flutter and Android SDK installer that automatically sets up a complete, headless Flutter development environment without Android Studio.
 ---
 
 # Flutter-Kick
 
-**Flutter-Kick** is a cross-platform, automated developer utility developed by FrozenLab that provisions a complete **headless Android SDK and Flutter toolchain** without requiring Android Studio (~4+ GB of disk space saved).
+**Flutter-Kick** is an open-source Flutter and Android SDK installer that automatically sets up a complete, headless Flutter development environment without Android Studio (~4+ GB of disk space saved).
+
+Install Flutter SDK, Android SDK command-line tools, Java JDK, Gradle, Android NDK, and CMake on Windows, macOS, or Linux using a single command.
 
 Official Repository: [github.com/frozenlabx/flutter-kick](https://github.com/frozenlabx/flutter-kick)
 
 ---
 
+## 📺 1-Minute Video Walkthrough
+
+Watch the complete feature tour in 60 seconds — smart tool detection, interactive setup, and toolchain diagnostics:
+
+[![Flutter-Kick 1-Minute Video Walkthrough](https://img.youtube.com/vi/Fv6xu2NfKRg/maxresdefault.jpg)](https://www.youtube.com/watch?v=Fv6xu2NfKRg)
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=Fv6xu2NfKRg" target="_blank" rel="noreferrer">
+    <strong>▶ Watch the 1-Minute Feature Walkthrough on YouTube</strong>
+  </a>
+</p>
+
+---
+
 ## Why Flutter-Kick?
 
-Installing Flutter and targeting Android usually involves downloading **Android Studio** — a multi-gigabyte heavy IDE containing an emulator, code inspection engines, and graphic profilers that many developers and CI/CD agents never need.
+Installing Flutter and targeting Android usually involves downloading **Android Studio** — a multi-gigabyte heavy IDE containing an emulator, code inspection engines, and graphic profilers that many developers, lightweight setups, and CI/CD agents never need.
 
 ```
 Standard Setup:       Android Studio (4+ GB) + SDK + NDK + Flutter = ~8-10 GB
@@ -23,7 +39,10 @@ Flutter-Kick Setup:   Headless SDK + NDK + Tools + Flutter         = ~2.5 GB
 Flutter-Kick streamlines this entire setup into a fast, automated command-line bootstrapper:
 
 - **Saves 4+ GB of Disk Space**: Downloads only the command-line tools, platforms, build-tools, NDK, CMake, Gradle, and Flutter SDK.
+- **Smart Tool Detection & Reuse**: Intelligently identifies existing JDK (17/21), Android SDK/cmdline-tools, Gradle, and Flutter installations — reusing them seamlessly without redundant downloads.
+- **Diagnostic Doctor & Auto-Fix**: Comprehensive diagnostic analyzer (`--doctor` / `-Doctor`) that inspects your mobile toolchain and provides automated repairs (`--fix` / `-Fix`).
 - **Concurrent Ingestion**: Downloads JDK, Android cmdline-tools, Gradle, and Flutter simultaneously with live progress bars.
+- **Smart NDK Resolution**: Supports partial versions (e.g. `28.0`, `27.2`), auto-mapping to the full LTS revision (e.g. `28.0.13004108`).
 - **Cross-Platform Support**: Works out of the box on macOS (Intel & Apple Silicon), Linux (Ubuntu, Debian, Fedora, Arch), and Windows (PowerShell 5.1 & 7+).
 - **Zero-Friction CI/CD**: Single one-liner installs your entire toolchain non-interactively in GitHub Actions, GitLab CI, or Docker containers.
 - **Idempotent Shell Environment**: Modifies `.zshrc`, `.bashrc`, `config.fish`, or Windows User Environment Variables via safe, reversible marker blocks.
@@ -50,14 +69,15 @@ irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 |
 
 ## Core Capabilities
 
-| Feature                             | Description                                                                                      |
-| :---------------------------------- | :----------------------------------------------------------------------------------------------- |
-| **Headless SDK**                    | Provisons Android Command-Line Tools, Platform APIs, and Build-Tools without GUI overhead.       |
-| **Concurrent Downloads**            | Multithreaded ingestion engine streams OpenJDK, cmdline-tools, Gradle, and Flutter concurrently. |
-| **Smart NDK Resolution**            | Converts partial versions (e.g. `28.0` or `27.2`) to full LTS release revisions automatically.   |
-| **Multi-API Platform Support**      | Provision multiple Android API levels in a single pass (e.g. `--api 34,35,36`).                  |
-| **Automated Doctor & Verification** | Runs automated self-tests (`java`, `gradle`, `adb`) and handles Android license agreements.      |
-| **Clean Reversible Uninstaller**    | Removes all installed SDK folders and cleanly deletes environment variable marker blocks.        |
+| Feature                          | Description                                                                                                |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Headless SDK**                 | Provisions Android Command-Line Tools, Platform APIs, and Build-Tools without GUI overhead.                |
+| **Smart Tool Detection**         | Detects existing valid JDK, Android SDK, Gradle, and Flutter installations to avoid redundant downloads.   |
+| **Diagnostic Doctor & Fix**      | Analyzes toolchain health and environment variables; automatically repairs misconfigurations with `--fix`. |
+| **Concurrent Downloads**         | Multithreaded ingestion engine streams OpenJDK, cmdline-tools, Gradle, and Flutter concurrently.           |
+| **Smart NDK Resolution**         | Converts partial versions (e.g. `28.0` or `27.2`) to full LTS release revisions automatically.             |
+| **Multi-API Platform Support**   | Provision multiple Android API levels in a single pass (e.g. `--api 34,35,36`).                            |
+| **Clean Reversible Uninstaller** | Removes all installed SDK folders and cleanly deletes environment variable marker blocks.                  |
 
 ---
 
@@ -68,6 +88,7 @@ Explore detailed guides and reference documentation:
 - [Quick Start](/docs/flutter-kick/quickstart) — Interactive mode, non-interactive CI/CD setups, and verification.
 - [Installation Guide](/docs/flutter-kick/installation) — Supported operating systems, package managers, and shell configuration.
 - [Toolchain Components](/docs/flutter-kick/components) — Details on OpenJDK, Android cmdline-tools, NDK, CMake, and Flutter SDK channels.
+- [Diagnostic Doctor & Troubleshooting](/docs/flutter-kick/diagnostics) — Health diagnostics, automated repair with `--fix`, and FAQ.
 - [CLI Reference](/docs/flutter-kick/cli-reference) — Complete flags reference for `install.sh` and `install.ps1`, dry-run mode, and test suite.
 
 > [!NOTE]

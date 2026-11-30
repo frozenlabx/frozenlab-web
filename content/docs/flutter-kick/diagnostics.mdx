@@ -1,0 +1,118 @@
+---
+title: Diagnostic Doctor & Troubleshooting
+description: Comprehensive toolchain analyzer, automated self-healing with --fix, and troubleshooting FAQ.
+---
+
+# Diagnostic Doctor & Troubleshooting
+
+Flutter-Kick includes a built-in diagnostic analyzer (`--doctor` / `-Doctor`) that inspects your entire development environment, verifies toolchain health, checks license status, and provides automated repairs (`--fix` / `-Fix`).
+
+---
+
+## 🩺 Diagnostic Doctor
+
+You can run toolchain diagnostics at any time on any machine, even without cloning the repository.
+
+### Run Diagnostic One-Liner (No Git Clone Required)
+
+Execute the diagnostic script directly from your terminal:
+
+#### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+### Run from a Cloned Repository
+
+If you have cloned the Flutter-Kick repository locally:
+
+#### macOS & Linux
+
+```bash
+cd flutter-kick
+./install.sh --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+cd flutter-kick
+.\install.ps1 -Doctor
+```
+
+---
+
+## 🔧 Automated Repair Mode (`--fix`)
+
+When `--doctor` detects misconfigured PATH entries, missing Android licenses, broken environment variables, or detached Flutter channels, you can pass `--fix` (or `-Fix` on Windows) to automatically repair them:
+
+### macOS & Linux
+
+```bash
+./install.sh --doctor --fix
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -Doctor -Fix
+```
+
+The self-healing engine automatically:
+
+- Fixes missing or duplicate shell PATH variables in `.zshrc`, `.bashrc`, `config.fish`, or Windows User Environment.
+- Re-accepts missing Android SDK licenses via `yes | sdkmanager --licenses`.
+- Restores active Flutter SDK branch pointers.
+- Validates binary accessibility for `java`, `gradle`, `adb`, and `flutter`.
+
+---
+
+## ❓ Frequently Asked Questions (FAQ)
+
+### Can I install Flutter without Android Studio?
+
+Yes. Flutter-Kick sets up Flutter and the official Android command-line development tools (`cmdline-tools`, `platform-tools`, `build-tools`, `platforms`) without downloading or installing the multi-gigabyte Android Studio IDE, saving over 4+ GB of disk overhead.
+
+### Does Flutter-Kick support Windows, macOS, and Linux?
+
+Yes. Flutter-Kick provides native Bash and PowerShell installers supporting macOS (Apple Silicon & Intel), Ubuntu, Debian, Fedora, Arch Linux, and Windows 10/11.
+
+### Can I install multiple Android SDK versions?
+
+Yes. Use the `--api` flag to specify multiple Android API levels in a single command, such as `--api "34,35,36"`.
+
+### Does Flutter-Kick detect and reuse existing tools?
+
+Yes. With Smart Tool Detection, Flutter-Kick automatically inspects your machine for existing JDK (17/21), Android SDK/cmdline-tools, Gradle, and Flutter installations, reusing them seamlessly to avoid redundant downloads. To force fresh downloads, pass `--reinstall`.
+
+### Can Flutter-Kick be used in CI/CD pipelines?
+
+Yes. Flutter-Kick supports non-interactive installation with `--default` and `--yes`, making it ideal for GitHub Actions, GitLab CI, and Docker containers.
+
+### How do I uninstall Flutter-Kick?
+
+Use the installer's uninstall command to cleanly remove managed SDK directories and revert all environment settings:
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --uninstall --yes
+
+# Windows (PowerShell)
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## Next Steps
+
+- Explore [CLI Reference](/docs/flutter-kick/cli-reference) for the full flags matrix.
+- Return to [Flutter-Kick Overview](/docs/flutter-kick) for architectural highlights.
