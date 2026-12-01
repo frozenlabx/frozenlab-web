@@ -1,0 +1,71 @@
+---
+title: 'Flutter-Kick 概览'
+description: '开源 Flutter 与 Android SDK 安装器，无需安装 Android Studio 即可自动构建完整的无头 Flutter 开发环境。'
+---
+
+# Flutter-Kick
+
+**Flutter-Kick** 是一款开源的 Flutter 与 Android SDK 自动化安装工具，无需下载庞大的 Android Studio 即可一键配置完整的无头 Flutter 开发环境（节省超过 4 GB 以上磁盘空间）。
+
+仅需一条命令，即可在 Windows、macOS 或 Linux 上自动配置 Flutter SDK、Android SDK 命令行工具、Java JDK、Gradle、Android NDK 与 CMake。
+
+官方代码仓库：[github.com/frozenlabx/flutter-kick](https://github.com/frozenlabx/flutter-kick)
+
+---
+
+## 📺 1 分钟视频演示
+
+观看 60 秒完整功能演示 — 智能工具检测、交互式引导与工具链健康诊断：
+
+[![Flutter-Kick 1 分钟功能演示](https://img.youtube.com/vi/Fv6xu2NfKRg/maxresdefault.jpg)](https://www.youtube.com/watch?v=Fv6xu2NfKRg)
+
+---
+
+## 为什么选择 Flutter-Kick？
+
+传统方式安装 Flutter 并构建 Android 应用通常需要下载完整的 **Android Studio** —— 包含大量面向轻量开发或 CI/CD 流水线完全多余的 IDE GUI、模拟器及分析插件：
+
+```
+标准方案:         Android Studio (4+ GB) + SDK + NDK + Flutter = 约 8-10 GB
+Flutter-Kick:     无头 SDK + NDK + 命令行工具 + Flutter         = 约 2.5 GB
+```
+
+Flutter-Kick 的核心优势：
+
+- **节省 4+ GB 磁盘空间**：仅安装命令行工具、Android Platforms、Build-Tools、NDK、CMake、Gradle 与 Flutter SDK。
+- **智能检测与复用**：自动扫描并复用本机已存在的 JDK (17/21)、Android SDK、Gradle 和 Flutter，避免重复下载。
+- **诊断博士与自动修复**：内置全面环境诊断分析器（`--doctor` / `-Doctor`），支持一键自动修复常见问题（`--fix` / `-Fix`）。
+- **并发高速下载**：多线程并发拉取 OpenJDK、cmdline-tools、Gradle 与 Flutter，并显示实时进度。
+- **智能 NDK 版本解析**：支持简写版本号（如 `28.0`、`27.2`），自动匹配最新 LTS 完整修订版本（如 `28.0.13004108`）。
+- **跨平台支持**：开箱支持 macOS（Intel & Apple Silicon）、Linux（Ubuntu、Debian、Fedora、Arch）及 Windows（PowerShell 5.1 & 7+）。
+- **零摩擦 CI/CD**：单行命令即可在 GitHub Actions、GitLab CI 或 Docker 容器内非交互式完成全套环境初始化。
+
+---
+
+## ⚡ 1 分钟快速开始
+
+在终端中运行对应平台的安装命令：
+
+### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 | iex
+```
+
+---
+
+## 文档导航
+
+浏览详细使用指南与参考文档：
+
+- [快速入门](/docs/flutter-kick/quickstart) — 交互式向导、CI/CD 无头模式与环境验证。
+- [安装指南](/docs/flutter-kick/installation) — 支持的操作系统、包管理器与 Shell 环境变量配置。
+- [工具链组件](/docs/flutter-kick/components) — OpenJDK、Android cmdline-tools、NDK、CMake 与 Flutter 频道说明。
+- [环境诊断与故障排查](/docs/flutter-kick/diagnostics) — 使用 `--doctor` 与 `--fix` 自动排查修复问题。
+- [CLI 命令行参考](/docs/flutter-kick/cli-reference) — `install.sh` 与 `install.ps1` 完整参数表与试运行模式。

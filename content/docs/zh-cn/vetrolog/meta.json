@@ -1,0 +1,14 @@
+{
+  "title": "VetroLog",
+  "description": "面向移动端开发者的零配置桌面端 SQLite 数据库检查器",
+  "root": true,
+  "pages": [
+    "index",
+    "getting-started",
+    "core-features",
+    "sql-playground",
+    "framework-guides",
+    "deployment-and-modes",
+    "troubleshooting"
+  ]
+}

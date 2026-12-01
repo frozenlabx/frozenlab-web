@@ -1,0 +1,98 @@
+---
+title: 'इंस्टॉलेशन और प्लेटफ़ॉर्म गाइड'
+description: 'विस्तृत प्लेटफ़ॉर्म संगतता, पूर्व-आवश्यकताएँ, शेल एनवायरनमेंट वेरिएबल प्रबंधन और अनइंस्टॉलेशन।'
+---
+
+# इंस्टॉलेशन और प्लेटफ़ॉर्म गाइड
+
+Flutter-Kick को शुरुआत से ही इस तरह डिज़ाइन किया गया है कि आधुनिक ऑपरेटिंग सिस्टम पर उपलब्ध मानक सिस्टम यूटिलिटीज़ के अलावा इसकी कोई बाहरी रनटाइम निर्भरता (dependency) नहीं है।
+
+---
+
+## 🖥️ समर्थित प्लेटफ़ॉर्म और पैकेज मैनेजर
+
+Flutter-Kick होस्ट प्लेटफ़ॉर्म, सिस्टम पैकेज मैनेजर और CPU आर्किटेक्चर को स्वतः पहचानता है:
+
+| प्लेटफ़ॉर्म             | परिवार (Family) | पैकेज मैनेजर             | आर्किटेक्चर                                              |
+| :------------------ | :-------------- | :------------------- | :---------------------------------------------------- |
+| **macOS**           | Darwin          | Homebrew             | `arm64` (Apple Silicon M1/M2/M3/M4), `x86_64` (Intel) |
+| **Ubuntu / Debian** | Debian          | `apt-get`            | `x86_64`, `arm64`                                     |
+| **Fedora / RHEL**   | Fedora          | `dnf`                | `x86_64`, `arm64`                                     |
+| **Arch / Manjaro**  | Arch            | `pacman`             | `x86_64`, `arm64`                                     |
+| **Windows**         | Windows 10/11   | PowerShell 5.1+ / 7+ | `x64`, `ARM64`                                        |
+
+---
+
+## स्वचालित होस्ट पूर्व-आवश्यकताएँ
+
+SDK घटक डाउनलोड करने से पहले, बूटस्ट्रैपर यह सुनिश्चित करता है कि आपकी मशीन पर बुनियादी कमांड-लाइन टूल उपलब्ध हों:
+
+- `curl` (बाइनरी डाउनलोड करने के लिए)
+- `unzip` / `tar` (आर्काइव एक्सट्रैक्ट करने के लिए)
+- `git` (Flutter रिपॉज़िटरी सिंक्रोनाइज़ करने के लिए)
+
+यदि इनमें से कोई भी यूटिलिटी मौजूद नहीं है, तो Flutter-Kick आपको अपने सिस्टम पैकेज मैनेजर (`brew`, `apt-get`, `dnf`, या `pacman`) के माध्यम से उन्हें स्वतः इंस्टॉल करने के लिए प्रॉम्प्ट करता है।
+
+---
+
+## 🐚 शेल एनवायरनमेंट इंजेक्शन
+
+Flutter-Kick आपके शेल एनवायरनमेंट को आइडम्पोटेंट (idempotent) तरीके से कॉन्फ़िगर करता है। बार-बार चलाने पर डुप्लिकेट एक्सपोर्ट पंक्तियाँ जोड़ने के बजाय, Flutter-Kick **सुरक्षित और प्रतिवर्ती मार्कर ब्लॉक (reversible marker blocks)** का उपयोग करता है:
+
+### Unix (`~/.zshrc`, `~/.bashrc`, `~/.config/fish/config.fish`)
+
+```bash
+# >>> flutter-kick environment >>>
+export ANDROID_HOME="$HOME/Android/sdk"
+export ANDROID_SDK_ROOT="$HOME/Android/sdk"
+export JAVA_HOME="$HOME/.flutter-kick/jdk17"
+export GRADLE_HOME="$HOME/.flutter-kick/gradle/gradle-8.11.1"
+
+export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$HOME/flutter/bin:$PATH"
+# <<< flutter-kick environment <<<
+```
+
+### Windows (User Environment Registry)
+
+Windows पर, Flutter-Kick सीधे `HKCU:\Environment` में लिखता है:
+
+- `JAVA_HOME`
+- `ANDROID_HOME`
+- `GRADLE_HOME`
+- यूज़र `PATH` को `cmdline-tools`, `platform-tools`, `build-tools`, `gradle\bin` और `flutter\bin` के साथ अपडेट करता है।
+
+> [!NOTE]
+> Flutter-Kick को दोबारा चलाने से कस्टम शेल कॉन्फ़िगरेशन को नुकसान पहुँचाए बिना या डुप्लिकेट PATH प्रविष्टियाँ बनाए बिना मौजूदा मार्कर ब्लॉक इन-प्लेस अपडेट हो जाता है।
+
+---
+
+## 🗑️ स्वच्छ अनइंस्टॉलेशन
+
+यदि आप कभी भी टूलचेन को हटाना चाहें, तो Flutter-Kick एक बिल्ट-इन अनइंस्टॉलर प्रदान करता है जो इंस्टॉल की गई SDK डायरेक्टरी को हटाता है और शेल मार्कर ब्लॉक को साफ़-सुथरे ढंग से निकाल देता है:
+
+### Unix (macOS / Linux)
+
+```bash
+# Interactive uninstallation
+./install.sh --uninstall
+
+# Non-interactive forced uninstallation
+./install.sh --uninstall --yes
+```
+
+### Windows (PowerShell)
+
+```powershell
+# Interactive uninstallation
+.\install.ps1 -Uninstall
+
+# Non-interactive forced uninstallation
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## अगले कदम
+
+- सभी प्रोविज़न किए गए SDK पैकेज देखने के लिए [टूलचेन घटक](/docs/flutter-kick/components) देखें।
+- पाइपलाइन ऑटोमेशन विकल्पों के लिए [CLI संदर्भ](/docs/flutter-kick/cli-reference) देखें।

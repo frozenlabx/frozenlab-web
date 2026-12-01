@@ -1,0 +1,123 @@
+---
+title: '常见问题与故障排查'
+description: '常见 ADB 连接、权限受限与数据同步问题的排查步骤与解决方案。'
+---
+
+本指南汇总了常见的环境配置问题，并提供直接有效的排查与解决方案。
+
+---
+
+## 1. 设备显示为 `unauthorized` 或 `offline`
+
+### 现象：
+
+VetroLog 持续显示 "Scanning USB Devices..."，或在终端运行 `adb devices` 时设备状态显示为 `unauthorized`：
+
+```text
+ZD222RN8B5       unauthorized
+```
+
+### 解决方案：
+
+1. 解锁您的手机屏幕。
+2. 拔下并重新插上 USB 数据线。
+3. 手机屏幕上会弹出如下授权提示框：
+   > _“允许 USB 调试吗？”（"Allow USB debugging from this computer?"）_
+4. 勾选 **“一律允许使用这台计算机进行调试”**，然后点击 **允许**。
+5. 在终端中运行 `adb devices`，确认设备状态已变更为 `device`。
+
+---
+
+## 2. 报错 "run-as: Package is not debuggable"
+
+### 现象：
+
+VetroLog 已成功连接到设备，但无法读取指定应用包名的数据库文件。
+
+### 解决方案：
+
+Android 系统执行严格的安全沙箱隔离策略。Android 原生的 `run-as` 工具严禁外部访问正式版 / Release 构建的应用数据：
+
+- 请确认您的应用是以 **Debug 模式**编译运行的（`flutter run`、`npx react-native run-android` 或 Android Studio Debug 模式启动）。
+- 在 Android 原生项目中，请检查 `build.gradle` 是否包含以下配置：
+  ```groovy
+  buildTypes {
+      debug {
+          debuggable true
+      }
+  }
+  ```
+
+---
+
+## 3. 侧边栏显示“未检测到数据库（No Databases Detected）”
+
+### 现象：
+
+已选中目标应用包名，但左侧边栏显示 `0 stores` 或提示未检测到任何数据库。
+
+### 解决方案：
+
+1. **应用是否已完成数据库初始化？**
+   移动应用通常在首次执行读写操作时才会真正创建 SQLite 数据库文件。如果您刚刚全新安装并启动应用，请先在应用内进入会触发数据库查询的页面。
+2. **确认 SQLite 存储路径：**
+   VetroLog 会自动检查以下目录：
+   - `/data/data/<package>/databases/`
+   - `/data/data/<package>/app_flutter/`
+3. 点击 VetroLog 顶部标题栏中的 **刷新（⟳）** 图标，强制执行一次重新扫描。
+
+---
+
+## 4. macOS Gatekeeper 提示：“无法打开应用”
+
+### 现象：
+
+macOS 弹出安全警告，提示“无法验证开发者”或应用来自“身份不明的开发者”。
+
+### 解决方案：
+
+- **方法 A**：在 `/Applications` 文件夹中右键点击（或按住 Control 点击）`VetroLog.app`，选择 **打开**，随后在确认弹窗中再次点击 **打开**。
+- **方法 B**：在终端中运行以下命令以移除隔离属性：
+  ```bash
+  xattr -d com.apple.quarantine /Applications/VetroLog.app
+  ```
+
+---
+
+## 5. ADB 服务端口冲突（`daemon not running`）
+
+### 现象：
+
+ADB 命令无响应卡死，或报错提示端口 `5037` 已被其他工具占用。
+
+### 解决方案：
+
+重启 ADB 守护进程服务：
+
+```bash
+adb kill-server
+adb start-server
+```
+
+---
+
+## 6. Gemini AI 报错“找不到模型”（Model Not Found）
+
+### 现象：
+
+提示错误：`models/gemini-1.5-flash is not found for API version v1beta, or is not supported for generateContent`。
+
+### 解决方案：
+
+Google 已在 `v1beta` 接口上弃用了较早的 1.5 系列模型别名。
+
+- VetroLog v1.2.0 及以上版本默认采用 **`gemini-2.5-flash`**。
+- 在自然语言输入栏中打开 **AI Settings（⚙️）**。
+- 点击 **Test & Detect** 验证您的 API Key，并在下拉列表中选择 `gemini-2.5-flash`。
+
+---
+
+## 下一步
+
+- 仍有疑问？请浏览 **[常见问题解答 (FAQ)](/docs/vetrolog/troubleshooting/faq)**。
+- 需要提交缺陷报告？欢迎在 **[GitHub](https://github.com/Tanvirul-swe/vetrolog/issues)** 提交 Issue。

@@ -1,0 +1,88 @@
+---
+title: 'Android 原生开发指南（Room 与 SQLite）'
+description: '在 Kotlin 和 Java 原生 Android 应用中检查和调试 Room 与 SQLite 数据库。'
+---
+
+对于使用 Kotlin 或 Java 的 Android 原生开发者而言，最主流的持久化框架是基于 SQLite 封装的 **Android Room**。
+
+VetroLog 为所有 Room 数据库、标准 `SQLiteOpenHelper` 实现以及 `SharedPreferences` XML 配置文件提供零配置实时检查支持。
+
+---
+
+## 📂 Android 原生应用数据存储位置
+
+Android 将应用私有数据存放在沙箱子目录中：
+
+1. **SQLite 与 Room 数据库**：
+   ```text
+   /data/data/<package_name>/databases/<database_name>.db
+   /data/data/<package_name>/databases/<database_name>.db-wal
+   /data/data/<package_name>/databases/<database_name>.db-shm
+   ```
+2. **Android SharedPreferences**：
+   ```text
+   /data/data/<package_name>/shared_prefs/<name>.xml
+   ```
+
+> [!NOTE]
+> **SharedPreferences 检查支持：**
+> VetroLog 不仅能发现 SQLite 数据库，还能自动将 `shared_prefs/` 中的 XML 文件解析为清晰可读的键值对数据表！
+
+---
+
+## 🚀 启动 Android 应用进行检查
+
+1. 在 **Android Studio** 中打开您的项目。
+2. 从设备菜单中选择已连接的手机或模拟器。
+3. 点击绿色的 **Run (▶)** 或 **Debug (🐞)** 按钮运行。
+   - 通过 Gradle 构建的 Debug 构建产物会自动在合并后的 `AndroidManifest.xml` 中包含 `android:debuggable="true"`。
+4. 打开 **VetroLog**。
+5. 从顶部栏选择您的设备，并选中您的应用包名（例如 `com.example.androidapp (Active)`）。
+6. 您的 Room 数据库及其所有实体表（Entities）将立即加载显示在左侧边栏中。
+
+![VetroLog 检查 Android 原生 Room 数据库](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🔄 Room LiveData 与 Kotlin Flow 响应式更新
+
+Android Room 使用失效追踪器（Invalidation Tracker）来监听数据表变更。当您在 DAO 中使用响应式查询时：
+
+![Android Room DataGrid 视图](/images/projects/vetrolog/images/datagrid_view.png)
+
+```kotlin
+@Dao
+interface UserDao {
+    @Query("SELECT * FROM users ORDER BY name ASC")
+    fun observeAllUsers(): Flow<List<UserEntity>>
+}
+```
+
+当您在 VetroLog 中编辑或删除记录时：
+
+1. VetroLog 通过 ADB 将修改提交至 SQLite 数据表。
+2. Room 的 SQLite 触发器与内容观察者随即触发。
+3. Kotlin `Flow` 或 `LiveData` 会自动向您的应用界面推送最新列表！
+
+---
+
+## 🛠️ 推荐的 Room 配置
+
+当使用 `Room.databaseBuilder()` 构建 Room 数据库时，若涉及跨进程或外部写入操作，建议开启多实例失效同步支持：
+
+```kotlin
+val db = Room.databaseBuilder(
+    context.applicationContext,
+    AppDatabase::class.java,
+    "app_database.db"
+)
+    .enableMultiInstanceInvalidation()
+    .build()
+```
+
+---
+
+## 下一步
+
+- 使用 **[一键索引建议](/docs/vetrolog/sql-playground/index-advisor)** 优化 Room `@Query` 的查询性能。
+- 遇到 ADB 连接问题时，可查阅 **[常见问题与排查](/docs/vetrolog/troubleshooting/common-issues)**。

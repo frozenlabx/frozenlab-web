@@ -1,0 +1,46 @@
+---
+title: 'UI Guard 快速开始'
+description: '在本地环境中初始化视觉快照基线并运行对比测试套件。'
+---
+
+# UI Guard 快速开始
+
+本指南将带您完成建立视觉基线快照以及运行对比审计的完整流程。
+
+## 核心概念
+
+1. **基线快照（Baseline Snapshot）**：孤立 UI 组件在已知正确状态下的标准参考截图。
+2. **候选快照（Candidate Snapshot）**：在 Pull Request 或测试运行期间捕获的新截图。
+3. **差异阈值（Diff Threshold）**：在触发视觉回归告警前，可配置的像素级差异容忍度。
+
+## 工作流概览
+
+```
+[目标组件] -> [无头渲染器] -> [生成候选快照]
+                                     │
+                                     ▼
+[基线图像] ──── [PixelDiff 引擎] ────┤
+                                     ▼
+                              [视觉审计报告]
+```
+
+## 生成初始基线
+
+生成初始组件快照基线：
+
+```bash
+# 采集组件基线快照
+npx @frozenlab/ui-guard capture --target "./src/components"
+```
+
+## 对比变更
+
+针对基线运行差异检查：
+
+```bash
+# 对照基线验证组件
+npx @frozenlab/ui-guard verify
+```
+
+> [!NOTE]
+> _维护者占位说明：_ 完整的配置 Schema 与框架适配器（React、Vue、Svelte）均维护于 [UI Guard 代码仓库](https://github.com/frozenlabx/ui_guard)。

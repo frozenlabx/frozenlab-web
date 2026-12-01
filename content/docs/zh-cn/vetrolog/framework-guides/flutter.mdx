@@ -1,0 +1,99 @@
+---
+title: 'Flutter 数据库指南（sqflite 与 Drift）'
+description: '在 Flutter 移动应用中检查和调试 SQLite（sqflite、drift）数据库。'
+---
+
+Flutter 是目前最受欢迎的跨平台移动开发框架之一。绝大多数 Flutter 应用使用 **`sqflite`** 或 **`drift`**（原 Moor）来持久化存储关系型数据。
+
+VetroLog 无需任何插件即可开箱即用地为 Flutter SQLite 数据库提供一流支持。
+
+---
+
+## 📂 Flutter 数据库文件的存储位置
+
+在 Flutter 中，开发者通常通过以下两种方式之一获取数据库存储路径：
+
+### 1. `getDatabasesPath()`（标准 `sqflite`）
+
+将文件存储在系统标准数据库路径中：
+
+```text
+/data/data/<package_name>/databases/my_database.db
+```
+
+### 2. `getApplicationDocumentsDirectory()`（`path_provider` 与 Drift）
+
+将文件存储在应用文档路径中：
+
+```text
+/data/data/<package_name>/app_flutter/my_database.db
+```
+
+> [!TIP]
+> **自动多目录发现：**
+> VetroLog 会同时自动扫描 `databases/` 与 `app_flutter/` 两个目录。无论您的 Flutter 应用采用哪种路径方案，所有数据库都会自动显示在左侧边栏中！
+
+---
+
+## 🚀 启动 Flutter 应用进行实时检查
+
+要检查您的 Flutter 数据库：
+
+1. 通过 USB 连接手机，或启动一个 Android 模拟器。
+2. 以 Debug 调试模式运行您的 Flutter 应用：
+   ```bash
+   flutter run
+   ```
+   _（Debug 模式会自动在 Android 清单文件中注入 `android:debuggable="true"`。）_
+3. 打开 **VetroLog**。
+4. 在顶部栏中，选择您的设备并选定应用包名（例如 `com.example.my_flutter_app (Active)`）。
+5. 由 `sqflite` 或 `drift` 创建的所有 SQLite 数据库会立即显示在左侧边栏中。
+
+![VetroLog 检查 Flutter SQLite 数据库](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🔄 配合 Drift 与 StreamBuilder 实现响应式 UI 刷新
+
+如果您的 Flutter 应用使用了响应式查询流：
+
+- **Drift**：`database.select(database.users).watch()`
+- **sqflite**：通过自定义的 `StreamController` 或 `ValueNotifier` 封装监听
+
+当您在 VetroLog 中就地编辑单元格或删除记录时：
+
+1. VetroLog 会直接将变更写入手机端的 SQLite 数据库。
+2. 文件系统会立即通知应用内的 SQLite 文件监听器。
+3. 您的 Flutter 界面将在手机屏幕上**即时自动刷新，全程无需重启应用！**
+
+![Flutter 数据库实时数据表检查](/images/projects/vetrolog/images/datagrid_view.png)
+
+---
+
+## 🛠️ Flutter 推荐的 SQLite 配置
+
+为了在 Flutter 中获得最佳读写性能与实时同步体验，请确保已启用 WAL 模式：
+
+```dart
+import 'package:sqflite/sqflite.dart';
+
+Future<Database> openMyDatabase() async {
+  return await openDatabase(
+    'my_app.db',
+    version: 1,
+    onConfigure: (db) async {
+      // Enable foreign keys
+      await db.execute('PRAGMA foreign_keys = ON;');
+      // Enable Write-Ahead Logging for high performance & live sync
+      await db.execute('PRAGMA journal_mode = WAL;');
+    },
+  );
+}
+```
+
+---
+
+## 下一步
+
+- 使用 **[实时数据网格检查器](/docs/vetrolog/core-features/live-inspector)** 实时浏览与筛选数据表。
+- 在 **[智能 SQL 演练场](/docs/vetrolog/sql-playground/overview)** 中编写并测试 SQL 查询。

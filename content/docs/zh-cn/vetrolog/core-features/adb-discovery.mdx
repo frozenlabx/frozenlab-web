@@ -1,0 +1,82 @@
+---
+title: 'ADB 设备与应用发现'
+description: '通过 ADB 自动发现并连接 Android 真机与模拟器。'
+---
+
+VetroLog 内置智能后台设备发现流水线，无需人工干预即可持续监控已连接的 Android 设备与可调试应用程序。
+
+---
+
+## 🔌 设备发现状态机
+
+当 VetroLog 启动时，其内部发现引擎会按顺序执行自动化 4 阶段流水线：
+
+```mermaid
+graph TD
+    A["扫描 USB 设备与模拟器"] -->|发现设备| B["扫描可调试应用"]
+    B -->|选定应用| C["发现 SQLite 数据库"]
+    C -->|选定数据库| D["同步表结构与行数徽章"]
+    D --> E["就绪：开启实时检查"]
+
+    A -->|未检测到设备| F["展示配置引导与重新扫描按钮"]
+    B -->|无可调试应用| G["提示启动 Debug 应用与重新扫描按钮"]
+```
+
+---
+
+## 🎬 自动发现流程演示
+
+![VetroLog 设备与应用自动发现演示](/images/projects/vetrolog/demos/quickstart_tour.webp)
+
+---
+
+### 1. 设备检测（`scanning_devices`）
+
+- VetroLog 每 3 秒在后台查询一次 `adb devices -l`。
+- 支持检测通过 USB 连接的实体手机、无线 ADB（`ip:5555`）以及本地模拟器（`emulator-5554`）。
+- 自动提取可读的设备型号名称（如 `motorola_edge_50` 或 `Pixel_7_Pro_API_34`）以及硬件传输 ID。
+
+### 2. 应用包检测（`scanning_apps`）
+
+- 自动扫描所选设备上安装的第三方应用包。
+- 严格筛选处于可调试状态的应用包（`android:debuggable="true"`）。
+- 利用 `dumpsys activity activities` 识别当前位于前台焦点的应用，并为其标记 **`(Active)`** 标签，方便一键快速选中。
+
+### 3. 数据库发现（`discovering_databases`）
+
+- 在应用私有沙箱内执行无侵入的 `run-as <package>` 命令。
+- 自动发现以下存储内容：
+  - 位于 `databases/` 目录下的标准 SQLite 数据库
+  - 位于 `app_flutter/` 目录下的 Flutter sqflite 文件
+  - 位于 `shared_prefs/` 目录下的 Android XML 偏好设置文件
+
+### 4. 表结构同步（`loading_schema`）
+
+- 拉取完整的表元数据信息：列名、SQLite 数据类型（`INTEGER`、`TEXT`、`REAL`、`BLOB`）、主键（`PK`）、外键关联以及各表记录行数。
+
+---
+
+## 📱 在多台设备间切换
+
+如果您同时连接了多台设备（例如同时连接了一台实体手机和一个模拟器）：
+
+1. 点击顶部标题栏中的 **设备选择器（Device Selector）**。
+2. 从列表中选择目标设备。
+3. VetroLog 会立即切换至新设备并重新扫描其可调试应用包，全程无需重启桌面应用。
+
+---
+
+## 🔄 优雅的热拔插与断线重连恢复
+
+如果您在检查数据库过程中拔掉了 USB 数据线：
+
+- VetroLog 会立即检测到设备断开连接。
+- 界面将切换至清晰的未连接状态，并给出明确引导提示。
+- 一旦重新插回设备，VetroLog 会自动恢复连接并重新同步您当前正在查看的数据表。
+
+---
+
+## 下一步
+
+- 了解 **[实时数据网格检查器](/docs/vetrolog/core-features/live-inspector)** 如何渲染并过滤数据库记录。
+- 了解 **[实时 WAL 同步](/docs/vetrolog/core-features/wal-realtime-sync)** 如何实时捕捉并刷新数据变更。

@@ -1,0 +1,32 @@
+name: Language Translation Proposal / Update
+description: Propose support for a new documentation language or coordinate community translations.
+title: '[Translation]: '
+labels: ['documentation', 'i18n']
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping translate FrozenLab documentation for developers worldwide!
+  - type: input
+    id: language_code
+    attributes:
+      label: Target Language & BCP-47 Code
+      description: Standard lowercase BCP-47 language tag (without digits), e.g., es, bn, ja, fr, zh-tw, ar.
+      placeholder: e.g. Spanish (es) or Bengali (bn)
+    validations:
+      required: true
+  - type: input
+    id: native_name
+    attributes:
+      label: Native Script Name
+      description: How the language appears natively in the Language Switcher.
+      placeholder: e.g. Español, বাংলা, 日本語
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Initial Translation Scope
+      description: Which UI dictionary or project documentation pages do you plan to translate?
+      placeholder: e.g. src/config/locales/es.json + content/docs/es/vetrolog/index.mdx
+    validations:
+      required: true

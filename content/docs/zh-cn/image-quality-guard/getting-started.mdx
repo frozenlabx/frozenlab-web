@@ -1,0 +1,48 @@
+---
+title: 'Image Quality Guard 快速开始'
+description: '扫描并强制执行图像质量约束的快速入门指南。'
+---
+
+# Image Quality Guard 快速开始
+
+Image Quality Guard 既可作为独立的命令行校验工具运行，也可作为自动化 CI 检查环节集成到流水线中。
+
+## 流水线架构
+
+```
+[仓库静态资源]
+       │
+       ▼
+[Image Quality Guard 分析器] ──> [格式与元数据检查]
+       │                     ──> [字节大小预算校验]
+       │                     ──> [宽高比与尺寸边界检查]
+       ▼
+[校验报告] ──> 通过（CI 成功） / 失败（非零退出码）
+```
+
+## 创建配置文件
+
+在代码仓库根目录创建 `image-guard.config.json`：
+
+```json
+{
+  "include": ["public/images/**/*", "assets/**/*"],
+  "rules": {
+    "maxFileSizeKb": 250,
+    "allowedFormats": ["webp", "avif", "svg"],
+    "maxWidth": 2560,
+    "maxHeight": 1440
+  }
+}
+```
+
+## 运行资源审计
+
+针对您的资源目录执行校验工具：
+
+```bash
+npx image-quality-guard scan
+```
+
+> [!NOTE]
+> _维护者提示：_ 具体的 CLI 参数标志与退出码详见 [使用说明](/docs/image-quality-guard/usage) 及 [项目 README](https://github.com/frozenlabx/image_quality_guard)。

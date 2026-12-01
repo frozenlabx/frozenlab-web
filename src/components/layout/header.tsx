@@ -6,13 +6,26 @@ import { usePathname } from 'next/navigation';
 import { GithubIcon, LogoMark } from '@/components/ui/icons';
 import { navigationConfig } from '@/config/navigation';
 import { siteConfig } from '@/config/site';
+import { localizeRoute, stripLocalePrefix } from '@/config/i18n';
+import { getLocalizedMainNavItem, getUiDictionary } from '@/lib/i18n-ui';
+import { usePreferredLocale } from '@/lib/locale-preference';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { MobileNav } from '@/components/layout/mobile-nav';
+import { LanguageSwitcher } from '@/components/docs/language-switcher';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export function Header() {
+interface HeaderProps {
+  locale?: string;
+}
+
+export function Header({ locale }: HeaderProps = {}) {
   const pathname = usePathname();
+  const { locale: routeLocale, canonicalPath } = stripLocalePrefix(pathname);
+  const isDocsRoute = canonicalPath === '/docs' || canonicalPath.startsWith('/docs/');
+  const preferredLocale = usePreferredLocale(routeLocale, { isDocsRoute });
+  const activeLocale = locale ?? preferredLocale;
+  const dict = getUiDictionary(activeLocale);
 
   return (
     <header className="border-border/80 bg-background/80 sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors">
@@ -20,9 +33,9 @@ export function Header() {
         {/* Brand Logo & Name */}
         <div className="flex items-center gap-6">
           <Link
-            href="/"
+            href={localizeRoute('/', activeLocale)}
             className="flex items-center space-x-2.5 transition-opacity hover:opacity-90"
-            aria-label="FrozenLab Home"
+            aria-label={dict.nav.homeAriaLabel}
           >
             <LogoMark className="text-foreground h-7 w-auto" />
             <div className="flex flex-col">
@@ -35,16 +48,18 @@ export function Header() {
           {/* Desktop Navigation */}
           <nav
             className="hidden items-center gap-1 pl-4 md:flex"
-            aria-label="Main Navigation"
+            aria-label={dict.nav.mainNavAriaLabel}
           >
             {navigationConfig.mainNav.map((item) => {
+              const targetHref = localizeRoute(item.href, activeLocale);
+              const { title } = getLocalizedMainNavItem(item, dict);
               const active =
-                pathname === item.href ||
-                (item.href !== '/' && pathname.startsWith(item.href));
+                canonicalPath === item.href ||
+                (item.href !== '/' && canonicalPath.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={targetHref}
                   className={cn(
                     'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                     active
@@ -52,7 +67,7 @@ export function Header() {
                       : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
                   )}
                 >
-                  {item.title}
+                  {title}
                 </Link>
               );
             })}
@@ -71,12 +86,14 @@ export function Header() {
               href={siteConfig.links.github}
               target="_blank"
               rel="noreferrer"
-              aria-label="FrozenLab GitHub Organization"
+              aria-label={dict.nav.githubOrgLabel}
             >
               <GithubIcon className="h-4 w-4" />
               <span>frozenlabx</span>
             </Link>
           </Button>
+
+          <LanguageSwitcher locale={activeLocale} variant="header" />
 
           <ThemeToggle />
 
@@ -86,10 +103,12 @@ export function Header() {
             size="sm"
             className="bg-primary text-primary-foreground hover:bg-primary/90 hidden h-8 px-3.5 text-xs font-semibold lg:inline-flex"
           >
-            <Link href="/docs">Docs Portal</Link>
+            <Link href={localizeRoute('/docs', activeLocale)}>
+              {dict.nav.docsPortalCta}
+            </Link>
           </Button>
 
-          <MobileNav />
+          <MobileNav locale={activeLocale} />
         </div>
       </div>
     </header>

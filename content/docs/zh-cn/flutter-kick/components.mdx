@@ -1,0 +1,70 @@
+---
+title: '工具链组件与版本矩阵'
+description: '详细组件矩阵，涵盖 JDK、Android SDK 命令行工具、NDK 智能解析、CMake、Gradle 与 Flutter SDK 频道。'
+---
+
+# 工具链组件与版本矩阵
+
+Flutter-Kick 直接从经过验证的上游官方分发源（Adoptium Eclipse Temurin、Google Android Repository、Gradle Services 以及 Flutter Engine Git）拉取并配置每个组件。
+
+---
+
+## ⚙️ 组件矩阵
+
+下表列出了**推荐 LTS（长期支持）**预设配置与可定制选项的完整对比：
+
+| 组件            | 默认值 (LTS)    | 常用可选值                        | 说明                                                                          |
+| :-------------- | :-------------- | :-------------------------------- | :---------------------------------------------------------------------------- |
+| **OpenJDK**     | `17`            | `17`, `21`                        | Gradle 与 Android Gradle Plugin (AGP) 所需的 Eclipse Temurin OpenJDK 运行时。 |
+| **Android API** | `36`            | `36`, `35`, `34`                  | Android SDK 平台版本。支持逗号分隔的列表（例如 `34,35,36`）。                 |
+| **Build-Tools** | `36.0.0`        | `36.0.0`, `35.0.0`, `34.0.0`      | 目标编译与打包实用工具（`aapt2`、`d8`、`zipalign`）。                         |
+| **Android NDK** | `27.2.12479018` | `28.0`, `27.2`, `26.3`, `skip`    | 面向 C/C++ 插件与 Rust FFI 的原生开发套件，内置智能版本解析。                 |
+| **CMake**       | `3.22.1`        | `3.22.1`, `3.28.0`, `skip`        | 兼容 AGP 的 C/C++ 构建系统。                                                  |
+| **Gradle**      | `8.11.1`        | `8.11.1`, `8.10.2`, `skip`        | 用于独立命令行任务构建的官方二进制发行版。                                    |
+| **Flutter SDK** | `stable`        | `stable`, `beta`, `master`, `fvm` | 官方 Flutter SDK 发布频道或 FVM 集成模式。                                    |
+
+---
+
+## 🧠 智能 NDK 版本解析
+
+Android NDK 版本传统上使用冗长的构建版本号进行标识（例如 `27.2.12479018`）。在 CI 配置中记忆或手写这些字符串极易出错。
+
+Flutter-Kick 引入了**智能 NDK 版本解析**：您只需指定简洁的版本号前缀，引导程序便会自动解析对应的生产级 LTS 构建修订版：
+
+```text
+输入:  --ndk 28.0  ──►  自动解析为: 28.0.13004108
+输入:  --ndk 27.2  ──►  自动解析为: 27.2.12479018
+输入:  --ndk 26.3  ──►  自动解析为: 26.3.11579264
+输入:  --ndk skip  ──►  跳过 NDK 安装（节省约 1.2 GB）
+```
+
+---
+
+## 📦 多 API 版本并行配置
+
+需要在企业级应用或测试套件中同时兼容旧版设备与最新 Android 系统？通过单条命令即可指定多个 API 级别：
+
+```bash
+./install.sh --api "34,35,36" --yes
+```
+
+Flutter-Kick 会遍历每个目标 API，通过 `sdkmanager` 下载对应的平台包，并自动安装相匹配的 Build-Tools 版本。
+
+---
+
+## 🔀 Flutter 版本管理 (FVM) 支持
+
+如果您的团队使用 [FVM (Flutter Version Management)](https://fvm.app/) 按项目维护独立的 Flutter 版本，您可以配置 Flutter-Kick 仅管理 Android SDK 工具链并与 FVM 集成：
+
+```bash
+./install.sh --flutter fvm --yes
+```
+
+在此模式下，Flutter-Kick 会跳过克隆全局 Flutter SDK，同时确保所有 Android 前置条件（`JAVA_HOME`、`ANDROID_HOME`、`cmdline-tools` 与 `adb`）配置完备，供 FVM 命令直接调用。
+
+---
+
+## 下一步
+
+- 浏览 [CLI 命令行参考](/docs/flutter-kick/cli-reference)，实现安装流程自动化。
+- 返回 [Flutter-Kick 概览](/docs/flutter-kick)，了解核心架构优势。

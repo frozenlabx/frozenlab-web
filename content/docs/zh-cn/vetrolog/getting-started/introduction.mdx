@@ -1,0 +1,60 @@
+---
+title: '什么是 VetroLog？'
+description: 'VetroLog 概览：面向移动端开发者的零配置桌面端 SQLite 数据库检查器。'
+---
+
+移动端数据库调试在历史上一直颇为棘手。传统的数据库检查方式往往迫使开发者在以下令人困扰的权衡中做出妥协：
+
+1. **第三方 SDK 侵入与开销**：诸如 Facebook Flipper 或 Chrome Stetho 等工具需要在移动应用中引入笨重的依赖、配置网络监听器，甚至带来在生产构建中意外泄漏的风险。
+2. **手动从设备拉取文件**：使用 `adb exec-out run-as <package> cat databases/... > local.db` 需要反复执行命令行脚本，一旦 WAL 文件发生变化就会失效，且无法将修改写回设备。
+3. **仅限模拟器等环境限制**：许多桌面端数据库查看器仅适用于已 Root 的模拟器或未加密的文件系统。
+
+---
+
+## 🎯 VetroLog 的设计理念：零代码，真正实时的检查体验
+
+VetroLog 专为消除这些阻碍而打造，围绕三大核心原则构建：
+
+![VetroLog 零配置移动端数据库检查器](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+```mermaid
+graph LR
+    A["移动应用：Flutter / Android / React Native"] -->|标准 Debug 构建| B("手机应用沙箱")
+    C["VetroLog 桌面端 / Web"] -->|Android 调试桥 run-as| B
+    C -->|双向实时同步| B
+```
+
+### 1. 零代码修改
+
+您无需安装任何 SDK，也无需编写一行样板代码。VetroLog 通过 ADB 利用 Android 安全的 `run-as` 机制，可直接检查任何处于可调试状态的应用（`android:debuggable="true"`）。
+
+### 2. 原生跨平台桌面端与 Web 核心
+
+VetroLog 后端基于 **Go 1.26** 构建，前端基于 **React 19 / TypeScript** 并通过 **Wails v2** 封装，作为一款超快、轻量的原生桌面应用运行于 macOS、Windows 和 Linux，同时也支持独立的无头 Web 服务模式（`./vetrolog --web`）。
+
+### 3. 主动实时预写日志（WAL）监控
+
+现代移动端 SQLite 应用默认启用 WAL 模式（生成 `-wal` 和 `-shm` 文件）。当您的移动应用在手机上执行插入或更新查询时，VetroLog 会自动检测文件时间戳变化并实时刷新桌面端视图。
+
+---
+
+## 📊 功能对比矩阵
+
+| 功能特性                              | VetroLog |       Stetho        |       Flipper       | DB Browser for SQLite |
+| :------------------------------------ | :------: | :-----------------: | :-----------------: | :-------------------: |
+| **无需修改应用代码**                  |  ✅ 是   | ❌ 否（需集成 SDK） | ❌ 否（需配置插件） |         ✅ 是         |
+| **实时 WAL 自动同步**                 |  ✅ 是   |        ❌ 否        |     ⚠️ 部分支持     |  ❌ 否（仅静态文件）  |
+| **双向就地数据编辑**                  |  ✅ 是   |    ⚠️ 以只读为主    |    ⚠️ 以只读为主    |    ❌ 仅限离线编辑    |
+| **可视化 EXPLAIN 查询计划树**         |  ✅ 是   |        ❌ 否        |        ❌ 否        |      ⚠️ 仅纯文本      |
+| **自然语言 AI (Gemini 2.5)**          |  ✅ 是   |        ❌ 否        |        ❌ 否        |         ❌ 否         |
+| **移动端 60 FPS 性能分析器**          |  ✅ 是   |        ❌ 否        |        ❌ 否        |         ❌ 否         |
+| **安全事务试运行 (Dry-Run)**          |  ✅ 是   |        ❌ 否        |        ❌ 否        |         ❌ 否         |
+| **多平台代码生成器**                  |  ✅ 是   |        ❌ 否        |        ❌ 否        |         ❌ 否         |
+| **原生支持 macOS、Win、Linux 与 Web** |  ✅ 是   |   ❌ 仅限 Chrome    |     ⚠️ Electron     |     ⚠️ 仅限桌面端     |
+
+---
+
+## 下一步
+
+- 准备安装 VetroLog？请查看 **[安装与配置指南](/docs/vetrolog/getting-started/installation)**。
+- 已经安装好 VetroLog？直接前往 **[3 分钟快速上手](/docs/vetrolog/getting-started/quickstart)**。

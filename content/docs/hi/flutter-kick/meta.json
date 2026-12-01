@@ -1,0 +1,13 @@
+{
+  "title": "Flutter-Kick",
+  "description": "Android Studio के बिना हेडलेस Android SDK और Flutter टूलचेन इंस्टॉलर",
+  "root": true,
+  "pages": [
+    "index",
+    "quickstart",
+    "installation",
+    "components",
+    "diagnostics",
+    "cli-reference"
+  ]
+}

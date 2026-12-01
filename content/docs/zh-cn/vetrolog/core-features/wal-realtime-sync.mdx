@@ -1,0 +1,71 @@
+---
+title: '实时 WAL 同步'
+description: '面向移动应用的零 SDK 实时 SQLite 预写日志同步机制。'
+---
+
+现代移动应用（Flutter `sqflite`、Android `Room`、iOS `GRDB`）默认启用 SQLite **WAL（Write-Ahead Logging，预写日志）** 模式，以获得更高的读写性能与并发能力。
+
+理解 WAL 的工作原理，正是理解为什么 VetroLog 能够实现真正实时同步而传统检查工具却常常失效的关键所在。
+
+---
+
+## 💡 传统工具在 WAL 模式下的痛点
+
+在 SQLite WAL 模式下：
+
+- 读操作与写操作可以并发执行。
+- 新增的插入、更新与删除操作**不会**立即写入主 `.db` 文件。
+- 相反，所有变更都会先写入配套的 **`-wal`（预写日志）** 文件，并由 **`-shm`（共享内存）** 文件中的索引进行协调：
+
+```text
+databases/
+├── app_user_0.db          <-- 基础数据库文件（可能数小时保持不变）
+├── app_user_0.db-wal      <-- 手机端写入的实时活跃变更日志
+└── app_user_0.db-shm      <-- 共享内存索引文件
+```
+
+如果调试工具仅读取 `app_user_0.db`，就会遗漏所有近期发生的事务变更！
+
+---
+
+## ⚡ VetroLog 如何实现实时同步
+
+VetroLog 会同时监控移动应用私有沙箱内的全部三个文件（`.db`、`.db-wal` 和 `.db-shm`）：
+
+```mermaid
+sequenceDiagram
+    participant App as 移动应用 (Flutter / Android)
+    participant Phone as 手机沙箱 (SQLite WAL)
+    participant VetroLog as VetroLog 引擎
+    participant UI as DataGrid 表格视图
+
+    App->>Phone: INSERT INTO orders VALUES (...)
+    Phone-->>Phone: 写入 app.db-wal（时间戳更新）
+    VetroLog->>Phone: 后台 WAL 状态检测（每 3 秒）
+    Phone-->>VetroLog: 检测到 WAL 变更事件
+    VetroLog->>Phone: 通过 SQLite 引擎读取最新快照
+    Phone-->>VetroLog: 返回最新数据行
+    VetroLog-->>UI: 递增表行数徽章并平滑刷新表格
+```
+
+![VetroLog 实时 WAL 同步效果](/images/projects/vetrolog/images/datagrid_view.png)
+
+1. **轻量级时间戳监控**：VetroLog 持续检查 `.db-wal` 文件的修改时间戳与字节大小。
+2. **手机端零 CPU 占用**：检测过程极其轻量，不会给移动设备带来额外 CPU 开销或电量消耗。
+3. **自动无缝刷新**：当您在手机应用中触发数据操作（例如提交表单、勾选待办事项、向购物车添加商品）时，VetroLog 会立即检测到 WAL 变更并更新当前数据表视图，**全程无需手动刷新页面**。
+
+---
+
+## ⏸️ 实时更新开关：ON 与 OFF
+
+在 DataGrid 工具栏中，您可以找到 **Live Updates（实时更新）** 开关：
+
+- **`🟢 Live Updates: ON`（默认）**：VetroLog 主动将移动设备上的每一次新变更实时同步到桌面端屏幕。
+- **`⚪ Live Updates: OFF`（暂停）**：暂停实时同步。当您需要在手机端执行高频后台写入测试的同时，稳定查看或分析某一时刻的冻结数据快照时，此模式非常实用。
+
+---
+
+## 下一步
+
+- 在 **[双向就地数据编辑](/docs/vetrolog/core-features/data-editing)** 中了解如何编辑数据并写回手机。
+- 在 **[智能 SQL 演练场](/docs/vetrolog/sql-playground/overview)** 中学习如何编写并分析 SQL 查询。

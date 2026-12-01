@@ -1,0 +1,78 @@
+---
+title: '自然语言转 SQL（Gemini 2.5 Flash 与 BYOK AI）'
+description: '使用 Gemini AI 将自然语言提示转换为经过优化的复杂 SQL 查询语句。'
+---
+
+无需死记硬背 SQL 语法或数据表列名，直接用自然语言描述即可编写复杂的 SQLite 查询语句。
+
+---
+
+![VetroLog 自然语言 AI 设置界面](/images/projects/vetrolog/images/gemini_ai_settings.png)
+
+---
+
+## 🎬 AI 生成与安全试运行演示
+
+![自然语言 AI 转 SQL 实战演示](/images/projects/vetrolog/demos/ai_and_dryrun_demo.webp)
+
+---
+
+## ⚡ 工作原理：表结构上下文注入
+
+当您输入一条自然语言查询需求时（例如 _“Show top 10 farmers in Rangpur who registered this month with their farming practices”_ / “查询本月在朗布尔注册的前 10 位农户及其耕作方式”），VetroLog 会执行以下流程：
+
+1. **提取实时表结构**：自动汇总当前激活数据库中所有表的定义、列类型、主键及外键关系。
+2. **构建系统提示词**：将数据库结构编译为标准 SQLite DDL（`CREATE TABLE ...`）并注入专为数据库工程优化的系统提示词中。
+3. **生成 SQLite 方言**：严格约束输出符合 SQLite 方言规范，生成简洁高效的 SQL 语句。
+4. **一键执行**：将生成的 SQL 自动填入编辑器，您只需点击 **Run Now** 即可立即执行。
+
+---
+
+## 🤖 支持的 AI 模型提供商
+
+点击自然语言输入框旁的 **齿轮图标（⚙️）** 即可打开 **AI Settings（AI 设置）**：
+
+### 1. Google Gemini（推荐）
+
+- **默认模型**：**`gemini-2.5-flash`**（高速且具备强推理能力的模型）。
+- **免费 API 密钥**：支持使用来自 [Google AI Studio](https://aistudio.google.com/app/apikey) 的免费 API Key。
+- **测试与检测（Test & Detect）**：点击 **"Test & Detect"** 按钮，即可立即校验密钥有效性，并自动将您 Google Cloud 账号下所有可用的模型填充到下拉列表中。
+- **自愈回退机制**：如果遇到已下线的旧模型名称，VetroLog 会自动查询 Gemini API 并无缝切换至当前活跃的生成模型。
+
+### 2. OpenAI
+
+- **支持模型**：`gpt-4o-mini`（兼顾成本与速度，推荐）、`gpt-4o`、`gpt-4-turbo`。
+- 需要来自 [platform.openai.com](https://platform.openai.com) 的 OpenAI API Key。
+
+### 3. 本地 Ollama（100% 离线与隐私安全）
+
+- **本地自托管**：连接至您的本地 Ollama 实例（默认地址：`http://localhost:11434`）。
+- **支持模型**：`codellama`、`llama3`、`deepseek-coder`、`mistral`。
+- **完全断网可用**：所有提示词与数据库表结构均严格保留在您的本地计算机上，绝不外发。
+
+### 4. 离线启发式规则引擎
+
+- 内置基于规则的查询解析器，支持处理基础查询（`SELECT`、`WHERE`、`COUNT`、`LIMIT`、`ORDER BY`），**零配置、无需任何 API Key**。
+
+---
+
+## 🔒 隐私保护与 API 密钥安全
+
+> [!TIP]
+> **本地安全存储**：所有 API Key 均严格保存在您本地浏览器的存储空间（`localStorage`）中，绝不会被 VetroLog 开发者收集，也不会经由任何中间遥测服务器中转。所有请求均直接从您的本机发送至所选的 AI 服务提供商。
+
+---
+
+## 💡 推荐尝试的提示词示例
+
+- _“Show the 5 newest farmers who registered this month”（显示本月最新注册的 5 位农户）_
+- _“Find all farming practices with plot size greater than 2 acres and join with farmer info”（查找地块面积大于 2 英亩的所有耕作记录，并关联农户信息）_
+- _“Count how many records each table has and group by district”（统计记录数量并按地区分组）_
+- _“Find duplicate phone numbers across all farmers”（查找所有农户中重复出现的手机号码）_
+
+---
+
+## 下一步
+
+- 使用 **[一键索引建议](/docs/vetrolog/sql-playground/index-advisor)** 优化 AI 生成的查询语句。
+- 在 **[60 FPS 性能分析与安全试运行](/docs/vetrolog/sql-playground/profiler-and-dryrun)** 中检查查询的帧预算表现。

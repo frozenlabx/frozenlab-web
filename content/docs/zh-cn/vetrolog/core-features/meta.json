@@ -1,0 +1,4 @@
+{
+  "title": "核心检查引擎",
+  "pages": ["adb-discovery", "wal-realtime-sync", "live-inspector", "data-editing"]
+}

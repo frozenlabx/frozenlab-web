@@ -3,9 +3,9 @@
 /**
  * FrozenLab LLM Discovery Generator (GEO / AEO)
  *
- * Reads the canonical project registry (`src/config/projects.ts`), documentation MDX files,
- * and blog posts to generate `public/llms.txt` and `public/llms-full.txt` following
- * the llms.txt standard for AI answer engines (ChatGPT, Perplexity, Gemini, Claude).
+ * Reads the canonical project registry (`src/config/projects.ts`), canonical English
+ * documentation (`content/docs/en/`), active translation dictionaries, and blog posts
+ * to generate `public/llms.txt` and `public/llms-full.txt`.
  */
 
 import fs from 'node:fs';
@@ -15,7 +15,8 @@ import matter from 'gray-matter';
 
 const ROOT_DIR = process.cwd();
 const PROJECTS_CONFIG = path.join(ROOT_DIR, 'src/config/projects.ts');
-const DOCS_DIR = path.join(ROOT_DIR, 'content/docs');
+const DOCS_EN_DIR = path.join(ROOT_DIR, 'content/docs/en');
+const LOCALES_DIR = path.join(ROOT_DIR, 'src/config/locales');
 const BLOG_DIR = path.join(ROOT_DIR, 'content/blog');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const SITE_URL = 'https://frozenlab.dev';
@@ -31,6 +32,21 @@ function loadProjectsFromRegistry() {
     throw new Error('Parsed PROJECTS value is not an array');
   }
   return projects;
+}
+
+function collectLocalePortals() {
+  if (!fs.existsSync(LOCALES_DIR)) return [];
+  return fs
+    .readdirSync(LOCALES_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((file) => {
+      const code = file.replace(/\.json$/, '');
+      const parsed = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
+      const displayName = String(parsed.displayName || code);
+      const portalUrl = code === 'en' ? `${SITE_URL}/docs` : `${SITE_URL}/${code}/docs`;
+      return { code, displayName, portalUrl };
+    });
 }
 
 function collectMdxFiles(dir, prefix = '') {
@@ -85,7 +101,7 @@ function collectBlogPosts() {
   });
 }
 
-function buildLlmsTxt(projects, docs, posts) {
+function buildLlmsTxt(projects, docs, posts, locales) {
   const lines = [];
   lines.push('# FrozenLab');
   lines.push('');
@@ -111,8 +127,17 @@ function buildLlmsTxt(projects, docs, posts) {
     );
   }
 
+  if (locales.length > 1) {
+    lines.push('');
+    lines.push('## Multilingual Documentation Portals');
+    lines.push('');
+    for (const locale of locales) {
+      lines.push(`- [${locale.displayName} (${locale.code})](${locale.portalUrl})`);
+    }
+  }
+
   lines.push('');
-  lines.push('## Documentation Pages');
+  lines.push('## Documentation Pages (Canonical English)');
   lines.push('');
 
   for (const doc of docs) {
@@ -231,12 +256,13 @@ function buildLlmsFullTxt(projects, docs, posts) {
 }
 
 const projects = loadProjectsFromRegistry();
-const docs = collectMdxFiles(DOCS_DIR);
+const docs = collectMdxFiles(DOCS_EN_DIR);
 const posts = collectBlogPosts();
+const locales = collectLocalePortals();
 
 fs.writeFileSync(
   path.join(PUBLIC_DIR, 'llms.txt'),
-  buildLlmsTxt(projects, docs, posts),
+  buildLlmsTxt(projects, docs, posts, locales),
   'utf8',
 );
 fs.writeFileSync(
@@ -246,5 +272,5 @@ fs.writeFileSync(
 );
 
 console.log(
-  `[PASS] Generated public/llms.txt and public/llms-full.txt (${projects.length} projects, ${docs.length} docs, ${posts.length} blog posts).`,
+  `[PASS] Generated public/llms.txt and public/llms-full.txt (${projects.length} projects, ${docs.length} English docs, ${posts.length} blog posts, ${locales.length} locales).`,
 );

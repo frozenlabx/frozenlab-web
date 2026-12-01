@@ -1,0 +1,81 @@
+---
+title: 'CLI रेफ़रेंस और विकल्प'
+description: 'VetroLog कमांड-लाइन टूल के लिए संपूर्ण CLI कमांड और फ़्लैग रेफ़रेंस।'
+---
+
+VetroLog रनटाइम मोड्स, पोर्ट बाइंडिंग और ब्राउज़र व्यवहार को कॉन्फ़िगर करने के लिए कमांड-लाइन फ़्लैग्स और एनवायरनमेंट वेरिएबल्स का समर्थन करता है।
+
+---
+
+## 💻 कमांड्स और सबकमांड्स
+
+### डिफ़ॉल्ट कमांड (नेटिव डेस्कटॉप विंडो)
+
+बिना किसी आर्गुमेंट के `vetrolog` चलाने पर Wails v2 के माध्यम से नेटिव डेस्कटॉप एप्लिकेशन (macOS, Windows, Linux) लॉन्च होता है:
+
+```bash
+./vetrolog
+```
+
+### `serve` सबकमांड (वेब मोड)
+
+एम्बेडेड HTTP सर्वर लॉन्च करता है:
+
+```bash
+./vetrolog serve
+```
+
+---
+
+## 🚩 कमांड-लाइन फ़्लैग्स
+
+| फ़्लैग                    |   प्रकार   | डिफ़ॉल्ट  | विवरण                                                                             |
+| :--------------------- | :-------: | :-----: | :-------------------------------------------------------------------------------- |
+| **`--web`**            | `boolean` | `false` | डेस्कटॉप विंडो खोलने के बजाय VetroLog को लोकल वेब सर्वर मोड में शुरू करता है।                 |
+| **`--port`**           | `integer` | `8787`  | वेब सर्वर मोड में चलते समय लिसनिंग HTTP पोर्ट निर्दिष्ट करता है।                            |
+| **`--no-browser`**     | `boolean` | `false` | वेब मोड शुरू होने पर VetroLog को स्वचालित रूप से डिफ़ॉल्ट सिस्टम ब्राउज़र लॉन्च करने से रोकता है। |
+| **`--help`**, **`-h`** | `boolean` | `false` | सहायता जानकारी और CLI उपयोग विकल्प प्रदर्शित करता है।                                 |
+
+---
+
+## 🌍 एनवायरनमेंट वेरिएबल्स
+
+यदि परिभाषित किए गए हों, तो VetroLog निम्नलिखित एनवायरनमेंट वेरिएबल्स का सम्मान करता है:
+
+### `ADB_PATH`
+
+डिफ़ॉल्ट रूप से, VetroLog `adb` को यहाँ खोजता है:
+
+1. सिस्टम `$PATH`
+2. Android SDK के मानक स्थान:
+   - macOS: `~/Library/Android/sdk/platform-tools/adb`
+   - Windows: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`
+   - Linux: `~/Android/Sdk/platform-tools/adb`
+
+यदि आपकी ADB बाइनरी किसी गैर-मानक स्थान पर इंस्टॉल है, तो `ADB_PATH` सेट करें:
+
+```bash
+export ADB_PATH="/opt/custom-android/platform-tools/adb"
+./vetrolog
+```
+
+---
+
+## 💡 व्यावहारिक उदाहरण
+
+```bash
+# 1. Run desktop window normally
+./vetrolog
+
+# 2. Start web server on custom port 3000 and auto-open Chrome
+./vetrolog --web --port 3000
+
+# 3. Headless server on a remote Linux runner
+./vetrolog --web --port 8787 --no-browser
+```
+
+---
+
+## अगले चरण
+
+- जानें कि **[CI/CD और रिलीज़](/docs/vetrolog/deployment-and-modes/ci-cd-releases)** में GitHub Actions बाइनरी कैसे बिल्ड करता है।

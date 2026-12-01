@@ -1,0 +1,11 @@
+{
+  "title": "इंटेलिजेंट SQL प्लेग्राउंड",
+  "pages": [
+    "overview",
+    "natural-language-ai",
+    "visual-query-plan",
+    "index-advisor",
+    "profiler-and-dryrun",
+    "code-generator"
+  ]
+}

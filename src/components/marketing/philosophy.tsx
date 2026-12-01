@@ -1,53 +1,36 @@
 import * as React from 'react';
 import { Cpu, ShieldCheck, FileCode, GitPullRequest } from 'lucide-react';
+import { DEFAULT_LOCALE } from '@/config/i18n';
+import { getUiDictionary } from '@/lib/i18n-ui';
 
-const PRINCIPLES = [
-  {
-    icon: Cpu,
-    title: 'Deterministic & Low-Overhead',
-    description:
-      'Utilities designed to run with predictable resource consumption. Zero hidden threads, minimal memory allocations, and fast execution paths.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Dependency Minimalism',
-    description:
-      'We favor runtime standard library primitives over fragile cascades of external micro-packages, defending against supply-chain risk and install bloat.',
-  },
-  {
-    icon: FileCode,
-    title: 'Documentation As Core Software',
-    description:
-      'Tooling is only as strong as its documentation. We build documentation with the same rigorous CI checks, type safety, and version control as code.',
-  },
-  {
-    icon: GitPullRequest,
-    title: 'Transparent Contribution Workflows',
-    description:
-      'Every repository is developed out in the open. External engineers can improve docs, patch defects, and discuss architectural decisions through GitHub PRs.',
-  },
-];
+const PRINCIPLE_ICONS = [Cpu, ShieldCheck, FileCode, GitPullRequest] as const;
 
-export function Philosophy() {
+interface PhilosophyProps {
+  locale?: string;
+}
+
+export function Philosophy({ locale = DEFAULT_LOCALE }: PhilosophyProps = {}) {
+  const dict = getUiDictionary(locale);
+  const copy = dict.home.philosophy;
+
   return (
     <section className="border-border/60 border-b py-16 md:py-24">
       <div className="container">
         <div className="mx-auto mb-14 max-w-2xl text-center">
           <span className="text-frozen-cyan font-mono text-xs tracking-wider uppercase">
-            Our Standard
+            {copy.eyebrow}
           </span>
           <h2 className="text-foreground mt-2 text-3xl font-bold tracking-tight">
-            Engineering Philosophy
+            {copy.title}
           </h2>
           <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-            We build open-source tools with the same discipline, architecture, and rigor
-            demanded by mission-critical systems.
+            {copy.description}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-          {PRINCIPLES.map((principle) => {
-            const Icon = principle.icon;
+          {copy.principles.map((principle, idx) => {
+            const Icon = PRINCIPLE_ICONS[idx % PRINCIPLE_ICONS.length]!;
             return (
               <div
                 key={principle.title}

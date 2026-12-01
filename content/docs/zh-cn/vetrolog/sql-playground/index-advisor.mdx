@@ -1,0 +1,65 @@
+---
+title: '一键索引建议（Index Advisor）'
+description: '自动化索引推荐，消除移动端 SQLite 中的全表扫描性能瓶颈。'
+---
+
+移动端数据库查询缓慢，通常源于高频过滤或关联列缺少索引。VetroLog 的 **索引建议器（Index Advisor）** 会实时分析您的 SQL 查询，并支持一键生成与应用最优 SQLite 索引。
+
+---
+
+## ⚡ 索引建议器工作原理
+
+```mermaid
+graph TD
+    A["用户 SQL 查询"] --> B["AST 与关键字分析：WHERE, JOIN, ORDER BY"]
+    B --> C["通过 PRAGMA index_list 获取现有索引"]
+    C --> D{"是否缺少索引？"}
+    D -->|是| E["生成 CREATE INDEX 语句"]
+    D -->|否| F["标记为已有最优索引覆盖"]
+    E --> G["计算预估性能提升（如 25x）"]
+    G --> H["一键将索引应用到手机数据库"]
+```
+
+1. **查询语句解析**：
+   - 检查 `WHERE` 条件子句（例如等值过滤 `status = 'ACTIVE'`、范围过滤 `created_at > ?`）。
+   - 检查 `JOIN` 关联条件（例如 `ON f._id = p.farmer_id`）。
+   - 检查 `ORDER BY` 排序与 `GROUP BY` 分组目标列。
+2. **元数据交叉比对**：
+   - 利用 SQLite 的 `PRAGMA index_list` 和 `PRAGMA index_info` 检查现有索引目录。
+   - 自动忽略已建立索引或已被主键覆盖的字段。
+3. **复合索引推荐**：
+   - 当查询同时按多个字段过滤时，智能推荐复合索引，并优先排列等值匹配列，再排列范围或排序列。
+
+---
+
+## 🎯 一键应用索引
+
+当检测到缺失索引时：
+
+1. 切换至底部面板中的 **Index Advisor** 标签页。
+2. 查看系统推荐的建索引语句：
+   ```sql
+   CREATE INDEX IF NOT EXISTS idx_farming_practices_farmer_id
+   ON farming_practices(farmer_id);
+   ```
+3. 查看启发式优化说明与预估性能收益（例如 `~20x - 80x speedup`）。
+4. 点击 **Apply Index（应用索引）**：
+   - VetroLog 会直接在移动设备数据库中执行该 `CREATE INDEX` 语句。
+   - 左侧边栏的数据库结构树会自动同步刷新以展示新增索引。
+   - 重新运行该查询，原本高开销的 `SCAN` 节点就会立即转变为最优的 `SEARCH ... USING INDEX` 节点！
+
+![VetroLog 索引建议推荐](/images/projects/vetrolog/images/sql_playground_editor.png)
+
+---
+
+## 💡 移动端 SQLite 索引最佳实践
+
+- **优先索引高选择性列**：为区分度高的字段（如 `uuid`、`email`、外键列）创建索引。
+- **避免过度索引**：每个索引都会占用额外存储空间并略微降低 `INSERT` 写入速度。VetroLog 仅建议创建对高频读取路径真正有益的索引。
+
+---
+
+## 下一步
+
+- 在 **[60 FPS 性能分析器](/docs/vetrolog/sql-playground/profiler-and-dryrun)** 中对照移动端帧预算验证查询延迟。
+- 使用 **[多平台代码生成器](/docs/vetrolog/sql-playground/code-generator)** 将优化后的查询导出为原生应用代码。

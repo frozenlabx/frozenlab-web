@@ -1,0 +1,118 @@
+---
+title: '多平台代码生成器'
+description: '将 SQL 查询语句与数据表模型直接导出为 Flutter、TypeScript 和 Kotlin 等多平台代码。'
+---
+
+在 VetroLog 中编写并测试好查询只是第一步，您还需要将验证无误的查询集成到移动应用代码库中。
+
+**代码生成器（Code Generator）** 可将当前 SQL 查询一键导出为适用于 5 种移动端框架与编程语言的生产级代码片段。
+
+![VetroLog 多平台代码导出](/images/projects/vetrolog/images/sql_playground_editor.png)
+
+---
+
+## 📱 支持的框架与编程语言
+
+### 1. Flutter（`sqflite` 与 `drift`）
+
+#### `sqflite`（原生 SQL 查询）
+
+```dart
+Future<List<Map<String, dynamic>>> fetchActiveFarmers(Database db) async {
+  return await db.rawQuery('''
+    SELECT f._id, f.name, p.crop_type
+    FROM general_info_table f
+    JOIN farming_practices p ON f._id = p.farmer_id
+    LIMIT 50;
+  ''');
+}
+```
+
+#### `Drift`（响应式强类型 SQL）
+
+```dart
+Stream<List<QueryRow>> watchActiveFarmers() {
+  return customSelect(
+    'SELECT f._id, f.name, p.crop_type FROM general_info_table f JOIN farming_practices p ON f._id = p.farmer_id LIMIT 50;',
+    readsFrom: {generalInfoTable, farmingPractices},
+  ).watch();
+}
+```
+
+---
+
+### 2. Android 原生（Kotlin 与 Room）
+
+#### Android Room DAO
+
+```kotlin
+@Dao
+interface FarmerDao {
+    @Query("""
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50
+    """)
+    suspend fun getActiveFarmers(): List<FarmerPracticeRecord>
+}
+```
+
+---
+
+### 3. iOS 原生（Swift 与 GRDB）
+
+#### GRDB.swift
+
+```swift
+func fetchActiveFarmers(db: Database) throws -> [Row] {
+    let sql = """
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50;
+    """
+    return try Row.fetchAll(db, sql: sql)
+}
+```
+
+---
+
+### 4. Go（`sqlx` 与后端服务）
+
+#### Go `sqlx`
+
+```go
+type FarmerResult struct {
+    ID       int64  `db:"_id"`
+    Name     string `db:"name"`
+    CropType string `db:"crop_type"`
+}
+
+func GetActiveFarmers(ctx context.Context, db *sqlx.DB) ([]FarmerResult, error) {
+    query := `
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50;
+    `
+    var list []FarmerResult
+    err := db.SelectContext(ctx, &list, query)
+    return list, err
+}
+```
+
+---
+
+## 📋 一键复制到剪贴板
+
+1. 切换至底部面板中的 **Export Code** 标签页。
+2. 选择您的目标框架（Flutter Drift、Flutter sqflite、Android Room、iOS GRDB 或 Go）。
+3. 点击 **Copy Code** 按钮。
+4. 直接粘贴到您的项目代码库中即可使用！
+
+---
+
+## 下一步
+
+- 阅读专属框架集成指南：**[Flutter 集成指南](/docs/vetrolog/framework-guides/flutter)** 或 **[Android 原生集成指南](/docs/vetrolog/framework-guides/android-native)**。

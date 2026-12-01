@@ -1,0 +1,118 @@
+---
+title: '环境诊断与故障排查'
+description: '全面的工具链健康分析器、基于 --fix 的自动化自愈修复功能以及常见问题解答 (FAQ)。'
+---
+
+# 环境诊断与故障排查
+
+Flutter-Kick 内置了诊断分析器（`--doctor` / `-Doctor`），可全面检查您的开发环境、验证工具链健康状况、核查许可协议状态，并提供自动化修复能力（`--fix` / `-Fix`）。
+
+---
+
+## 🩺 环境诊断分析器
+
+您可以随时在任意机器上运行工具链诊断，甚至无需克隆代码仓库。
+
+### 运行单行诊断命令（无需 Git 克隆）
+
+直接在终端中执行诊断脚本：
+
+#### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+### 从本地克隆的仓库运行
+
+如果您已在本地克隆了 Flutter-Kick 仓库：
+
+#### macOS & Linux
+
+```bash
+cd flutter-kick
+./install.sh --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+cd flutter-kick
+.\install.ps1 -Doctor
+```
+
+---
+
+## 🔧 自动修复模式 (`--fix`)
+
+当 `--doctor` 检测到错误配置的 PATH 条目、缺失的 Android 许可协议、损坏的环境变量或处于游离状态的 Flutter 频道时，可传入 `--fix`（Windows 上为 `-Fix`）自动修复这些问题：
+
+### macOS & Linux
+
+```bash
+./install.sh --doctor --fix
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -Doctor -Fix
+```
+
+自愈修复引擎将自动执行以下操作：
+
+- 修复 `.zshrc`、`.bashrc`、`config.fish` 或 Windows 用户环境变量中缺失或重复的 Shell PATH 变量。
+- 通过 `yes | sdkmanager --licenses` 重新接受缺失的 Android SDK 许可协议。
+- 恢复处于激活状态的 Flutter SDK 分支指针。
+- 验证 `java`、`gradle`、`adb` 与 `flutter` 二进制命令的可用性。
+
+---
+
+## ❓ 常见问题解答 (FAQ)
+
+### 可以不安装 Android Studio 就安装 Flutter 吗？
+
+可以。Flutter-Kick 会直接配置 Flutter 及官方 Android 命令行开发工具（`cmdline-tools`、`platform-tools`、`build-tools`、`platforms`），无需下载或安装数 GB 体积的 Android Studio IDE，从而节省超过 4+ GB 磁盘空间。
+
+### Flutter-Kick 是否支持 Windows、macOS 和 Linux？
+
+支持。Flutter-Kick 提供原生的 Bash 和 PowerShell 安装脚本，全面支持 macOS（Apple Silicon 与 Intel）、Ubuntu、Debian、Fedora、Arch Linux 以及 Windows 10/11。
+
+### 可以同时安装多个版本的 Android SDK 吗？
+
+可以。使用 `--api` 参数即可在单条命令中指定多个 Android API 级别，例如 `--api "34,35,36"`。
+
+### Flutter-Kick 会自动检测并复用本机已有的工具吗？
+
+会的。借助智能工具检测，Flutter-Kick 会自动扫描本机已存在的 JDK (17/21)、Android SDK/cmdline-tools、Gradle 与 Flutter 安装并进行无缝复用，避免重复下载。如需强制全新下载，可传入 `--reinstall`。
+
+### Flutter-Kick 可以在 CI/CD 流水线中使用吗？
+
+可以。Flutter-Kick 支持使用 `--default` 和 `--yes` 进行非交互式安装，非常适合 GitHub Actions、GitLab CI 以及 Docker 容器环境。
+
+### 如何卸载 Flutter-Kick？
+
+使用安装器的卸载命令即可干净地移除由其管理的 SDK 目录并还原所有环境变量设置：
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --uninstall --yes
+
+# Windows (PowerShell)
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## 下一步
+
+- 浏览 [CLI 命令行参考](/docs/flutter-kick/cli-reference)，查看完整的参数选项矩阵。
+- 返回 [Flutter-Kick 概览](/docs/flutter-kick)，了解核心架构亮点。

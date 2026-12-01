@@ -1,0 +1,118 @@
+---
+title: 'डायग्नोस्टिक डॉक्टर और समस्या निवारण'
+description: 'संपूर्ण टूलचेन विश्लेषक, --fix के साथ स्वचालित सेल्फ़-हीलिंग, और समस्या निवारण FAQ।'
+---
+
+# डायग्नोस्टिक डॉक्टर और समस्या निवारण
+
+Flutter-Kick में एक बिल्ट-इन डायग्नोस्टिक विश्लेषक (`--doctor` / `-Doctor`) शामिल है जो आपके संपूर्ण डेवलपमेंट एनवायरनमेंट का निरीक्षण करता है, टूलचेन स्वास्थ्य की जांच करता है, लाइसेंस स्थिति सत्यापित करता है, और स्वचालित सुधार (`--fix` / `-Fix`) प्रदान करता है।
+
+---
+
+## 🩺 डायग्नोस्टिक डॉक्टर
+
+आप किसी भी मशीन पर, यहाँ तक कि रिपॉज़िटरी को क्लोन किए बिना भी, किसी भी समय टूलचेन डायग्नोस्टिक्स चला सकते हैं।
+
+### डायग्नोस्टिक वन-लाइनर चलाएँ (Git क्लोन की आवश्यकता नहीं)
+
+अपने टर्मिनल से सीधे डायग्नोस्टिक स्क्रिप्ट चलाएँ:
+
+#### macOS और Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+### क्लोन की गई रिपॉज़िटरी से चलाएँ
+
+यदि आपने Flutter-Kick रिपॉज़िटरी को लोकली क्लोन किया है:
+
+#### macOS और Linux
+
+```bash
+cd flutter-kick
+./install.sh --doctor
+```
+
+#### Windows (PowerShell)
+
+```powershell
+cd flutter-kick
+.\install.ps1 -Doctor
+```
+
+---
+
+## 🔧 स्वचालित सुधार मोड (`--fix`)
+
+जब `--doctor` गलत कॉन्फ़िगर किए गए PATH एंट्रीज़, छूटे हुए Android लाइसेंस, टूटे हुए एनवायरनमेंट वेरिएबल्स या डिटैच्ड Flutter चैनलों का पता लगाता है, तो आप उन्हें स्वतः ठीक करने के लिए `--fix` (या Windows पर `-Fix`) पास कर सकते हैं:
+
+### macOS और Linux
+
+```bash
+./install.sh --doctor --fix
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -Doctor -Fix
+```
+
+सेल्फ़-हीलिंग इंजन स्वतः:
+
+- `.zshrc`, `.bashrc`, `config.fish`, या Windows User Environment में छूटे हुए या डुप्लिकेट शेल PATH वेरिएबल्स को ठीक करता है।
+- `yes | sdkmanager --licenses` के माध्यम से छूटे हुए Android SDK लाइसेंस को पुनः स्वीकार करता है।
+- सक्रिय Flutter SDK ब्रांच पॉइंटर्स को बहाल करता है।
+- `java`, `gradle`, `adb`, और `flutter` के लिए बाइनरी एक्सेसिबिलिटी सत्यापित करता है।
+
+---
+
+## ❓ अक्सर पूछे जाने वाले प्रश्न (FAQ)
+
+### क्या मैं Android Studio के बिना Flutter इंस्टॉल कर सकता हूँ?
+
+हाँ। Flutter-Kick बिना कई गीगाबाइट वाले Android Studio IDE को डाउनलोड या इंस्टॉल किए Flutter और आधिकारिक Android कमांड-लाइन डेवलपमेंट टूल्स (`cmdline-tools`, `platform-tools`, `build-tools`, `platforms`) सेटअप करता है, जिससे 4+ GB से अधिक डिस्क स्पेस की बचत होती है।
+
+### क्या Flutter-Kick Windows, macOS और Linux को सपोर्ट करता है?
+
+हाँ। Flutter-Kick नेटिव Bash और PowerShell इंस्टॉलर प्रदान करता है जो macOS (Apple Silicon और Intel), Ubuntu, Debian, Fedora, Arch Linux, और Windows 10/11 को सपोर्ट करते हैं।
+
+### क्या मैं एक से अधिक Android SDK वर्ज़न इंस्टॉल कर सकता हूँ?
+
+हाँ। एक ही कमांड में एकाधिक Android API स्तर निर्दिष्ट करने के लिए `--api` फ़्लैग का उपयोग करें, जैसे `--api "34,35,36"`।
+
+### क्या Flutter-Kick पहले से मौजूद टूल्स को पहचानकर पुनः उपयोग करता है?
+
+हाँ। स्मार्ट टूल डिटेक्शन (Smart Tool Detection) के साथ, Flutter-Kick पहले से मौजूद JDK (17/21), Android SDK/cmdline-tools, Gradle, और Flutter इंस्टॉलेशन के लिए आपकी मशीन का स्वतः निरीक्षण करता है और अनावश्यक डाउनलोड से बचने के लिए उनका निर्बाध रूप से पुनः उपयोग करता है। नए सिरे से डाउनलोड करने के लिए, `--reinstall` पास करें।
+
+### क्या Flutter-Kick को CI/CD पाइपलाइनों में उपयोग किया जा सकता है?
+
+हाँ। Flutter-Kick `--default` और `--yes` के साथ गैर-इंटरैक्टिव इंस्टॉलेशन को सपोर्ट करता है, जो इसे GitHub Actions, GitLab CI, और Docker कंटेनरों के लिए आदर्श बनाता है।
+
+### मैं Flutter-Kick को अनइंस्टॉल कैसे करूँ?
+
+प्रबंधित SDK डायरेक्टरी को साफ़-सुथरे ढंग से हटाने और सभी एनवायरनमेंट सेटिंग्स को वापस पूर्ववत करने के लिए इंस्टॉलर के अनइंस्टॉल कमांड का उपयोग करें:
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --uninstall --yes
+
+# Windows (PowerShell)
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## अगले कदम
+
+- फ़्लैग्स की संपूर्ण सूची के लिए [CLI संदर्भ](/docs/flutter-kick/cli-reference) देखें।
+- आर्किटेक्चरल प्रमुख विशेषताओं के लिए [Flutter-Kick परिचय](/docs/flutter-kick) पर लौटें।

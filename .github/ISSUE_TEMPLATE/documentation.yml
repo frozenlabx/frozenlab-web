@@ -11,7 +11,7 @@ body:
     attributes:
       label: Page URL or File Path
       description: Provide the link or filesystem path to the documentation page.
-      placeholder: e.g. /docs/vetrolog/getting-started or content/docs/vetrolog/getting-started.mdx
+      placeholder: e.g. /docs/vetrolog/getting-started/quickstart or content/docs/en/vetrolog/getting-started/quickstart.mdx
     validations:
       required: true
   - type: textarea

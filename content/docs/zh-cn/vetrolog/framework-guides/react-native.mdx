@@ -1,0 +1,62 @@
+---
+title: 'React Native 数据库指南'
+description: '在 React Native 和 Expo 应用中检查和调试 SQLite 数据库。'
+---
+
+React Native 应用通常采用 SQLite 实现高性能离线数据持久化，常见主流库包括 **`react-native-sqlite-storage`**、**`op-sqlite`**、**`expo-sqlite`** 以及基于 SQLite 底层构建的 **`WatermelonDB`**。
+
+VetroLog 无需任何原生配置，即可在 Android 平台上无缝支持上述所有 React Native SQLite 库。
+
+---
+
+## 📂 React Native SQLite 存储路径
+
+React Native 的 SQLite 库均将数据库存放在标准的 Android 应用沙箱路径中：
+
+```text
+/data/data/<package_name>/databases/<database_name>.db
+/data/data/<package_name>/databases/<database_name>.db-wal
+```
+
+无论您是通过 `SQLite.openDatabase({ name: 'my.db', location: 'default' })` 创建数据库，还是使用 `op-sqlite` 的原生 JSI 引擎，VetroLog 都能自动定位并持续追踪该数据库文件。
+
+---
+
+## 🚀 运行 React Native 应用
+
+1. 确保您的 Android 设备或模拟器已开启 USB 调试。
+2. 以 Debug 调试模式启动 React Native 应用：
+
+### 标准 React Native CLI：
+
+```bash
+npx react-native run-android
+```
+
+### Expo（Prebuild / Dev Client）：
+
+```bash
+npx expo run:android
+```
+
+3. 打开 **VetroLog**。
+4. 在顶部栏中选择已连接的设备，并选定您的 React Native 应用包名（例如 `com.myawesomeapp (Active)`）。
+5. 您的 React Native 组件所创建的全部 SQLite 数据表都会立即加载到左侧边栏中。
+
+![VetroLog 检查 React Native SQLite 数据库](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ 配合 WatermelonDB 使用
+
+**WatermelonDB** 是 React Native 生态中广受欢迎的响应式数据库框架，其底层基于 SQLite 存储引擎。
+
+- **检查数据集合（Collections）**：WatermelonDB 会将模型集合直接映射为 SQLite 数据表，您可以在 VetroLog 的 DataGrid 中直观查看所有模型实例及其关联关系。
+- **排查同步状态（Sync State）**：WatermelonDB 内部维护了同步队列和已删除记录表。在排查离线同步异常时，VetroLog 可以帮您轻松检视待同步的变更记录。
+
+---
+
+## 下一步
+
+- 在 **[SQL 演练场概览](/docs/vetrolog/sql-playground/overview)** 中掌握多标签页查询执行技巧。
+- 了解 **[一键索引建议](/docs/vetrolog/sql-playground/index-advisor)** 如何加速加载缓慢的列表视图。

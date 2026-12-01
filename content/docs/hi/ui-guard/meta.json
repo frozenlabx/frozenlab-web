@@ -1,0 +1,6 @@
+{
+  "title": "UI Guard",
+  "description": "हल्का विज़ुअल रिग्रेशन और इंटरफ़ेस कंसिस्टेंसी टेस्टिंग टूल",
+  "root": true,
+  "pages": ["index", "getting-started"]
+}

@@ -1,0 +1,136 @@
+---
+title: 'क्विक स्टार्ट'
+description: 'इंटरैक्टिव और गैर-इंटरैक्टिव इंस्टॉलेशन वर्कफ़्लो के साथ दो मिनट से कम समय में Flutter-Kick शुरू करें।'
+---
+
+# क्विक स्टार्ट
+
+बिना किसी रिपॉज़िटरी को क्लोन किए या Android Studio डाउनलोड किए, अपनी मशीन पर पूरी तरह कार्यशील हेडलेस Android SDK और Flutter टूलचेन प्राप्त करें।
+
+---
+
+## ⚡ 1-क्लिक इंटरैक्टिव इंस्टॉलेशन
+
+अपना टर्मिनल या PowerShell कंसोल खोलें और नीचे दिया गया उपयुक्त कमांड पेस्ट करें:
+
+### macOS और Linux (Bash / Zsh)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 | iex
+```
+
+> [!TIP]
+> Windows पर, यदि आपको एक्सीक्यूशन पॉलिसी (execution policy) प्रतिबंधों का सामना करना पड़ता है, तो वर्तमान प्रोसेस के लिए स्क्रिप्ट चलाने की अनुमति दें:
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
+
+---
+
+## 🛠️ इंटरैक्टिव मेनू वॉकथ्रू
+
+इंटरैक्टिव मोड में चलते समय, Flutter-Kick एक इंटरैक्टिव विकल्प प्रस्तुत करने से पहले आपके ऑपरेटिंग सिस्टम, आर्किटेक्चर और पहले से मौजूद निर्भरताओं (dependencies) का निरीक्षण करता है:
+
+```text
+=====================================================
+            FLUTTER-KICK BOOTSTRAPPER
+=====================================================
+[1] Recommended LTS (Android API 36, JDK 17, NDK 27, Gradle 8.11, Flutter Stable)
+[2] Custom Setup (Configure individual component versions)
+[3] Uninstall Toolchain & Restore Shell Profile
+[4] Exit
+```
+
+- **[1] Recommended LTS**: परीक्षित और लॉन्ग-टर्म-सपोर्टेड (LTS) डिफ़ॉल्ट्स इंस्टॉल करता है, जो 95% Flutter मोबाइल प्रोजेक्ट्स के लिए उपयुक्त हैं।
+- **[2] Custom Setup**: विशिष्ट JDK वर्ज़न, एकाधिक Android API (जैसे `34,35,36`), कस्टम NDK रिविज़न, CMake, और Flutter चैनल (`stable`, `beta`, `master`, या `fvm`) चुनने की अनुमति देता है।
+- **[3] Uninstall**: सभी एनवायरनमेंट वेरिएबल इंजेक्शन को वापस हटाता है और SDK डायरेक्टरी को हटा देता है।
+
+---
+
+## 🚀 गैर-इंटरैक्टिव LTS मोड (CI/CD)
+
+स्वचालित सर्वर प्रोविज़निंग, हेडलेस वर्चुअल मशीन या CI/CD पाइपलाइनों के लिए, गैर-इंटरैक्टिव इंस्टॉलेशन वन-लाइनर चलाएँ:
+
+### Unix (macOS / Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Default
+```
+
+> [!TIP]
+> Flutter-Kick पहले से मौजूद वैध OpenJDK, Android SDK और Flutter इंस्टॉलेशन को स्वतः पहचानता है और उनका पुनः उपयोग करता है। डिटेक्शन को बायपास करने और फिर से स्वच्छ डाउनलोड करने के लिए, `--reinstall` (या Windows पर `-Reinstall`) जोड़ें।
+
+---
+
+## 🩺 तुरंत एनवायरनमेंट डायग्नोस्टिक्स
+
+रिपॉज़िटरी को क्लोन किए बिना किसी भी मशीन पर टूलचेन की स्थिति सत्यापित करें:
+
+### macOS और Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+## 🧪 इंस्टॉलेशन के बाद सत्यापन
+
+बूटस्ट्रैपर पूरा होने के बाद, अपने सक्रिय शेल सेशन को रीफ़्रेश करें:
+
+### macOS और Linux
+
+```bash
+# Reload your shell configuration
+source ~/.zshrc   # or source ~/.bashrc
+
+# Verify Flutter and Android licenses
+flutter doctor -v
+```
+
+### Windows (PowerShell)
+
+एक नई PowerShell टर्मिनल विंडो खोलें और सत्यापित करें:
+
+```powershell
+flutter doctor -v
+```
+
+अपेक्षित आउटपुट:
+
+```text
+[✓] Flutter (Channel stable, 3.x.x, on macOS, locale en-US)
+[✓] Android toolchain - develop for Android devices (Android SDK version 36.0.0)
+[✓] Connected device (1 available)
+[✓] Network resources
+
+• No issues found!
+```
+
+---
+
+## अगले कदम
+
+- प्लेटफ़ॉर्म-विशिष्ट पूर्व-आवश्यकताओं और शेल इंजेक्शन मैकेनिज़्म के लिए [इंस्टॉलेशन गाइड](/docs/flutter-kick/installation) देखें।
+- JDK, NDK और Gradle लक्ष्यों को कस्टमाइज़ करने के लिए [टूलचेन घटक](/docs/flutter-kick/components) पढ़ें।
+- `--fix` के साथ स्वचालित सुधार के लिए [डायग्नोस्टिक डॉक्टर और समस्या निवारण](/docs/flutter-kick/diagnostics) के बारे में जानें।
+- फ़्लैग्स के साथ इंस्टॉलेशन को स्वचालित करने के लिए [CLI संदर्भ](/docs/flutter-kick/cli-reference) देखें।

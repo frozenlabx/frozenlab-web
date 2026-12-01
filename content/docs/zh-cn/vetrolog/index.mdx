@@ -1,0 +1,80 @@
+---
+title: 'VetroLog 概览'
+description: '面向移动端开发者（Flutter、Android、React Native）的零配置桌面端 SQLite 数据库检查器。'
+---
+
+# VetroLog
+
+**VetroLog** 是一款专为移动开发者打造的高性能开源桌面端 SQLite 数据库检查器。通过 Android 调试桥（ADB），它无需向应用集成任何 SDK 代码即可调试 **Flutter**、**Android 原生（Kotlin/Java）** 与 **React Native** 应用内的本地数据库，并提供实时 WAL 同步、可视化查询计划以及自然语言 AI 查询辅助功能。
+
+官方代码仓库：[github.com/frozenlabx/vetrolog](https://github.com/frozenlabx/vetrolog)
+
+![VetroLog 实时数据库检查器](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ 直接下载与安装
+
+根据您的操作系统选择预编译安装包：
+
+### 🧩 官方 Visual Studio Code 扩展
+
+- **[从 VS Code 应用商店安装](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)**
+- **[直接在 VS Code 中打开](vscode:extension/vetrolog.vetrolog)**
+- **[阅读扩展使用指南](/docs/vetrolog/deployment-and-modes/vscode-extension)**
+
+可在 Visual Studio Code 内直接通过 ADB 检查移动端 SQLite、连接远程数据库（PostgreSQL、MySQL、SQLite、MSSQL、Redis），或双击工作区 `.db` 文件。
+
+### 🍎 macOS（Apple Silicon M1/M2/M3/M4 与 Intel）
+
+- **[下载通用 DMG 安装包 (.dmg)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.dmg)**
+- **[下载 .zip 压缩包](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.zip)**
+- Homebrew Cask: `brew install tanvirul-swe/tap/vetrolog`
+
+👉 _请参阅 **[安装指南](/docs/vetrolog/getting-started/installation)** 了解 macOS 首次启动的 Gatekeeper 说明。_
+
+### 🪟 Windows（10 / 11 64 位）
+
+- **[下载绿色便携版 (.zip)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Windows-x64-Portable.zip)**
+- **[所有发行版本与安装包](https://github.com/Tanvirul-swe/vetrolog/releases/latest)**
+- Windows 包管理器：`winget install Hifzio.VetroLog`
+
+免安装便携压缩包，解压后直接运行 `vetrolog.exe` 即可。
+
+👉 _请参阅 **[安装指南](/docs/vetrolog/getting-started/installation)** 了解包管理器与详细配置。_
+
+### 🐧 Linux（amd64 / x86_64）
+
+- **[下载 Debian / Ubuntu 安装包 (.deb)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-amd64.deb)**
+- **[下载 Tarball 压缩包 (.tar.gz)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-x64.tar.gz)**
+- Snap: `snap install vetrolog`
+- Arch Linux AUR: `yay -S vetrolog-bin`
+
+基于 GTK3 + WebKit2GTK 构建。可通过 `sudo dpkg -i VetroLog-Linux-amd64.deb` 安装或解压独立压缩包运行。
+
+👉 _请参阅 **[安装指南](/docs/vetrolog/getting-started/installation)** 了解 Snap 与 AUR 安装详情。_
+
+---
+
+## ⚡ 为什么移动端开发者选择 VetroLog
+
+- **官方 VS Code 扩展**：直接在编辑器内检查移动端 SQLite、远程数据库（Postgres、MySQL、MariaDB、MSSQL、Redis）以及工作区 `.db` 文件。
+- **零 SDK 样板代码**：无需安装 SDK 或开启网络监听，通过 Android 调试桥（`run-as`）安全读取应用数据库。
+- **实时 WAL 自动同步**：实时监听 SQLite 预写日志（`-wal`）与共享内存（`-shm`）文件变更，写入发生时桌面端数据表即时刷新。
+- **智能 SQL 控制台**：支持多标签页查询、点语法列名自动补全、表结构感知与执行耗时分析。
+- **可视化查询计划与 60 FPS 性能分析**：直观展示 `EXPLAIN QUERY PLAN`，高亮全表扫描瓶颈，并对照移动端 16.6ms 渲染帧预算评估查询延迟。
+- **自然语言 AI 辅助**：使用 Google Gemini 2.5 Flash、OpenAI 或本地 Ollama 模型将自然语言描述转换为优化后的 SQLite 查询。
+- **跨平台与无头 Web 模式**：支持 macOS、Windows 和 Linux 原生桌面应用，并支持独立无头 Web 服务模式（`./vetrolog --web`）。
+
+---
+
+## 🧭 浏览文档目录
+
+| 章节                                                                       | 核心指南                                                                                                                                                                                                                                                                                                                                                                      |
+| :------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[快速开始](/docs/vetrolog/getting-started/introduction)**                | • [什么是 VetroLog？](/docs/vetrolog/getting-started/introduction)<br />• [3 分钟快速上手](/docs/vetrolog/getting-started/quickstart)<br />• [安装指南](/docs/vetrolog/getting-started/installation)                                                                                                                                                                          |
+| **[核心检查引擎](/docs/vetrolog/core-features/adb-discovery)**             | • [ADB 设备与应用发现](/docs/vetrolog/core-features/adb-discovery)<br />• [实时 WAL 同步](/docs/vetrolog/core-features/wal-realtime-sync)<br />• [实时数据网格检查器](/docs/vetrolog/core-features/live-inspector)<br />• [就地数据编辑](/docs/vetrolog/core-features/data-editing)                                                                                           |
+| **[智能 SQL 演练场](/docs/vetrolog/sql-playground/overview)**              | • [演练场概览](/docs/vetrolog/sql-playground/overview)<br />• [自然语言 AI (Gemini)](/docs/vetrolog/sql-playground/natural-language-ai)<br />• [可视化查询计划](/docs/vetrolog/sql-playground/visual-query-plan)<br />• [自动化索引建议](/docs/vetrolog/sql-playground/index-advisor)<br />• [60 FPS 性能分析与安全试运行](/docs/vetrolog/sql-playground/profiler-and-dryrun) |
+| **[框架集成指南](/docs/vetrolog/framework-guides/flutter)**                | • [Flutter (sqflite & Drift)](/docs/vetrolog/framework-guides/flutter)<br />• [React Native & Expo](/docs/vetrolog/framework-guides/react-native)<br />• [Android 原生 (Room & SQLite)](/docs/vetrolog/framework-guides/android-native)                                                                                                                                       |
+| **[部署与运行模式](/docs/vetrolog/deployment-and-modes/vscode-extension)** | • [VS Code 扩展](/docs/vetrolog/deployment-and-modes/vscode-extension)<br />• [无头 Web 服务模式](/docs/vetrolog/deployment-and-modes/web-server-mode)<br />• [CLI 命令与参数](/docs/vetrolog/deployment-and-modes/cli-reference)<br />• [CI/CD 架构发布](/docs/vetrolog/deployment-and-modes/ci-cd-releases)                                                                 |
+| **[故障排查与支持](/docs/vetrolog/troubleshooting/common-issues)**         | • [常见问题与 ADB 修复](/docs/vetrolog/troubleshooting/common-issues)<br />• [常见问题解答 (FAQ)](/docs/vetrolog/troubleshooting/faq)                                                                                                                                                                                                                                         |

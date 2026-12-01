@@ -1,0 +1,46 @@
+---
+title: 'Image Quality Guard उपयोग निर्देश'
+description: 'CLI कमांड्स, कॉन्फ़िगरेशन विकल्प और GitHub Actions वर्कफ़्लो एकीकरण।'
+---
+
+# Image Quality Guard उपयोग निर्देश
+
+सीखें कि सत्यापन नियम कैसे कॉन्फ़िगर करें और Image Quality Guard को अपने पुल रिक्वेस्ट रिव्यू वर्कफ़्लो में कैसे एकीकृत करें।
+
+## नियम परिभाषाएँ
+
+अपनी टीम के विज़ुअल एसेट बजट के अनुसार `image-guard.config.json` के अंदर नियम सेट कॉन्फ़िगर करें:
+
+| विकल्प                | प्रकार      | डिफ़ॉल्ट            | विवरण                                                  |
+| :------------------- | :--------- | :---------------- | :----------------------------------------------------- |
+| `maxFileSizeKb`      | `number`   | `500`             | किलोबाइट्स में प्रति एसेट फ़ाइल की अधिकतम अनुमत साइज।         |
+| `allowedFormats`     | `string[]` | `["webp", "svg"]` | अनुमत (whitelisted) इमेज एक्सटेंशन।                         |
+| `enforceCompression` | `boolean`  | `true`            | यदि अनकम्प्रेस्ड बिटमैप फ़ॉर्मेट मिलते हैं तो विफल होता है।        |
+| `failOnWarning`      | `boolean`  | `false`           | सलाहकारी चेतावनियों को पाइपलाइन विफलता त्रुटियों में बदलता है। |
+
+## GitHub Actions CI एकीकरण
+
+पुल रिक्वेस्ट में रिग्रेशन को रोकने के लिए अपने कंटीन्यूअस इंटीग्रेशन वर्कफ़्लो में Image Quality Guard जोड़ें:
+
+```yaml
+# .github/workflows/image-guard.yml
+name: Image Asset Guard
+on:
+  pull_request:
+    paths:
+      - 'public/images/**'
+      - 'assets/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx @frozenlab/image-quality-guard scan
+```
+
+> [!NOTE]
+> _मेंटेनर प्लेसहोल्डर:_ रिपोर्टिंग हुक्स (जैसे बाइट बचत का सारांश देने वाले PR कमेंट्स) के लिए, [इश्यूज़ बैकलॉग](https://github.com/frozenlabx/image_quality_guard/issues) में खुले फ़ीचर प्रस्ताव देखें।

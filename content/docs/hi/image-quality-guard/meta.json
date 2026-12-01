@@ -1,0 +1,6 @@
+{
+  "title": "Image Quality Guard",
+  "description": "स्वचालित इमेज सत्यापन और गुणवत्ता जांच सुरक्षा प्रणाली",
+  "root": true,
+  "pages": ["index", "getting-started", "installation", "usage"]
+}

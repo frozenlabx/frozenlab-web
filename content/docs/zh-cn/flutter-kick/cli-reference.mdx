@@ -1,0 +1,148 @@
+---
+title: 'CLI 命令行参考与自动化'
+description: 'install.sh 与 install.ps1 的完整命令行参数参考、试运行模式（Dry-Run）及 CI/CD 流水线示例。'
+---
+
+# CLI 命令行参考与自动化
+
+Flutter-Kick 专为自动化而生。每一个交互式提示都可以通过显式传入命令行参数来跳过。
+
+---
+
+## 🚩 命令行参数表
+
+下表对比了 Unix（`install.sh`）与 Windows PowerShell（`install.ps1`）的所有可用参数：
+
+| 参数 (Unix)      | 参数 (PowerShell) | 说明                                                        | 默认值   |
+| :--------------- | :---------------- | :---------------------------------------------------------- | :------- |
+| `--default`      | `-Default`        | 以非交互模式安装推荐的 LTS 工具链。                         | `false`  |
+| `--reinstall`    | `-Reinstall`      | 即使检测到有效工具也强制重新下载安装。                      | `false`  |
+| `--doctor`       | `-Doctor`         | 检查工具链健康状态、环境变量路径及许可协议。                | `false`  |
+| `--fix`          | `-Fix`            | 自动修复检测到的环境变量与许可协议问题。                    | `false`  |
+| `--jdk <ver>`    | `-Jdk <ver>`      | 指定 OpenJDK 版本（`17` 或 `21`）。                         | `17`     |
+| `--api <list>`   | `-Api <list>`     | 目标 Android API 级别（逗号分隔，例如 `34,35,36`）。        | `36`     |
+| `--ndk <ver>`    | `-Ndk <ver>`      | 指定 Android NDK 版本（`28.0`、`27.2`、`26.3` 或 `skip`）。 | `27.2`   |
+| `--cmake <ver>`  | `-Cmake <ver>`    | 指定 CMake 版本（`3.22.1`、`3.28.0` 或 `skip`）。           | `3.22.1` |
+| `--gradle <ver>` | `-Gradle <ver>`   | 独立 Gradle 发行版版本（`8.11.1` 或 `skip`）。              | `8.11.1` |
+| `--flutter <ch>` | `-Flutter <ch>`   | Flutter SDK 频道（`stable`、`beta`、`master` 或 `fvm`）。   | `stable` |
+| `--yes`, `-y`    | `-Yes`, `-y`      | 自动确认所有交互提示与许可协议。                            | `false`  |
+| `--dry-run`      | `-DryRun`         | 模拟安装过程，不向磁盘写入任何文件。                        | `false`  |
+| `--uninstall`    | `-Uninstall`      | 移除已安装的 SDK 目录与 Shell 标记配置。                    | `false`  |
+| `--help`, `-h`   | `-Help`, `-h`     | 显示帮助手册与参数选项。                                    | —        |
+
+---
+
+## 🩺 环境诊断与自动修复
+
+运行健康检查或自动修复检测到的工具链错误配置：
+
+### 健康状况诊断
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --doctor
+
+# Windows (PowerShell)
+.\install.ps1 -Doctor
+```
+
+### 自动修复问题
+
+```bash
+# Unix (macOS / Linux)
+./install.sh --doctor --fix
+
+# Windows (PowerShell)
+.\install.ps1 -Doctor -Fix
+```
+
+---
+
+## 🔍 试运行模拟模式 (Dry-Run)
+
+在生产系统上正式运行安装器之前，如需确认将会改动哪些目录与环境变量，请执行 `--dry-run`：
+
+### Unix
+
+```bash
+./install.sh --dry-run --default
+```
+
+### Windows (PowerShell)
+
+```powershell
+.\install.ps1 -DryRun -Default
+```
+
+---
+
+## 🤖 CI/CD 集成示例
+
+### GitHub Actions 工作流
+
+```yaml
+name: Build Flutter Android APK
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Install Android & Flutter Toolchain via Flutter-Kick
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+
+      - name: Build Android Release APK
+        run: |
+          source ~/.bashrc
+          flutter pub get
+          flutter build apk --release
+```
+
+### Docker Containerfile
+
+```dockerfile
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y curl git unzip bash && rm -rf /var/lib/apt/lists/*
+
+# 非交互式运行 Flutter-Kick
+RUN curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+
+ENV PATH="/root/flutter/bin:/root/Android/sdk/cmdline-tools/latest/bin:/root/Android/sdk/platform-tools:${PATH}"
+RUN flutter doctor -v
+```
+
+---
+
+## 🧪 自动化测试套件
+
+Flutter-Kick 仓库包含一套涵盖 **80 个全面测试用例** 的端到端自动化测试套件：
+
+```bash
+./tests/test_suite.sh
+```
+
+测试运行器会验证以下内容：
+
+- 正确的默认值与参数解析
+- 宿主机操作系统与 CPU 架构检测
+- 安全的环境标记代码块替换与幂等性
+- 智能 NDK 版本映射与回退机制
+- 非交互式许可协议自动确认
+- 安装后二进制工具链可用性验证
+
+---
+
+## 下一步
+
+- 返回 [Flutter-Kick 概览](/docs/flutter-kick)
+- 前往 [快速入门](/docs/flutter-kick/quickstart)
+- 了解 [环境诊断与故障排查](/docs/flutter-kick/diagnostics)
