@@ -1,0 +1,101 @@
+---
+title: 'Visual Studio Code 扩展'
+description: '直接在 VS Code 内通过 ADB 检查移动端 SQLite 数据库、远程数据库引擎与工作区 SQLite 文件。'
+---
+
+**VetroLog VS Code 扩展**将高性能数据库检查、实时数据同步与交互式表结构建模能力直接集成至 Visual Studio Code 中。
+
+[在 VS Code 应用商店查看](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog) · [直接在 VS Code 中打开](vscode:extension/vetrolog.vetrolog)
+
+`官方扩展` `零 SDK 侵入` `macOS · Windows · Linux`
+
+---
+
+## ⚡ 核心功能
+
+### 工作区 SQLite 检查器
+
+在 VS Code 资源管理器中直接双击 SQLite 文件（`.db`、`.sqlite`、`.sqlite3`、`.db3` 或 `.wal`），即可享受高速流畅的数据网格浏览体验。
+
+### 通过 ADB 检查移动端 SQLite
+
+实时检查 Flutter（`sqflite`、`drift`）、React Native 与 Android 原生 Room 数据库，支持实时 WAL 变更检测。
+
+### 远程数据库支持套件
+
+支持连接 **PostgreSQL**、**MySQL**、**MariaDB**、**MSSQL** 与 **Redis**，提供 SSL 加密连接、已保存连接配置与延迟检测功能。
+
+### 交互式 ER 关系图
+
+自动生成可视化实体关系图（ER Diagram），支持有向关联关系展示，并支持导出为 **DBML**、**Mermaid ER**、**SQL DDL** 与 **SVG** 等多种格式。
+
+### 智能 SQL 演练场
+
+多标签页查询控制台，内置语法高亮、智能自动补全、执行耗时指标以及非破坏性事务试运行模拟。
+
+### 主题自动同步
+
+实时无缝适配您当前启用的 VS Code 配色主题（支持现代浅色与深色主题，启动零闪烁）。
+
+---
+
+## 📥 安装方式
+
+### 在 VS Code 内一键安装
+
+1. 打开扩展侧边栏（Windows/Linux 为 `Ctrl+Shift+X`，macOS 为 `Cmd+Shift+X`）。
+2. 在搜索栏中输入 **`VetroLog`**。
+3. 找到由 **`vetrolog`** 发布的官方扩展，点击 **安装（Install）**。
+
+### 命令行安装
+
+```bash
+code --install-extension vetrolog.vetrolog
+```
+
+---
+
+## 🚀 使用指南
+
+### 1. 启动 Database Studio
+
+- 点击左侧活动栏（Activity Bar）中的 **VetroLog** 图标。
+- 使用 **Quick Actions** 树形视图打开完整的数据库工作室、扫描 ADB 设备或生成 ER 关系图。
+- 按下 `Ctrl+Shift+P`（或 `Cmd+Shift+P`）并选择命令 **`VetroLog: Open Database Studio`**。
+- 点击右下角状态栏中的 **`$(database) VetroLog`** 快捷按钮。
+
+### 2. 检查工作区中的 SQLite 文件
+
+直接在 VS Code 文件树中双击任意 `.db`、`.sqlite` 或 `.sqlite3` 文件。VetroLog 将作为原生自定义编辑器打开，提供完整的数据网格分页、排序与单元格过滤功能。
+
+### 3. 通过 ADB 检查运行中的移动应用
+
+1. 通过 USB 连接您的 Android 设备或启动已开启 **USB 调试**的模拟器。
+2. 以 Debug 模式运行应用（`flutter run` 或通过 Android Studio 启动）。
+3. 在 VetroLog 活动栏或命令面板中运行 **`VetroLog: Scan ADB Devices & Mobile Apps`**。
+4. 选择您的应用包名，无需修改任何移动端代码即可实时检查数据表及 WAL 变更！
+
+---
+
+## ⚙️ 配置选项
+
+您可以通过 **VS Code 设置**（`Ctrl+,` 或 `Cmd+,` → 搜索 `vetrolog`）自定义扩展行为：
+
+| 设置项                      | 类型      | 默认值 | 说明                                                           |
+| :-------------------------- | :-------- | :----- | :------------------------------------------------------------- |
+| `vetrolog.serverPort`       | `number`  | `8787` | 本地后台数据库守护进程监听的端口号。                           |
+| `vetrolog.autoStartServer`  | `boolean` | `true` | 启动 VS Code 时是否自动拉起本地后台守护进程。                  |
+| `vetrolog.customBinaryPath` | `string`  | `""`   | 可选的自定义 `vetrolog` CLI 二进制文件路径，默认自动检测发现。 |
+| `vetrolog.themeSync`        | `boolean` | `true` | 自动将 Webview 界面外观与当前激活的 VS Code 主题保持同步。     |
+
+---
+
+## 🛠️ CLI 守护进程生命周期
+
+该扩展会自动管理 VetroLog 后台守护进程。如果您本机已安装独立的 VetroLog 桌面应用或 CLI 工具，扩展会自动从系统 `PATH`、Homebrew、Snap 或工作区构建目录中查找并复用它。
+
+您也可以随时手动启动、停止或重启守护进程：
+
+- **重启本地守护进程**：执行 `VetroLog: Restart Local Daemon`
+- **停止本地守护进程**：执行 `VetroLog: Stop Local Daemon`
+- **查看输出日志**：在输出面板（`Ctrl+Shift+U` / `Cmd+Shift+U`）中切换至 `VetroLog Daemon` 标签页，即可查看运行日志与连接状态。

@@ -1,0 +1,226 @@
+---
+title: 'इंस्टॉलेशन और सेटअप गाइड'
+description: 'macOS, Windows और Linux पर VetroLog डाउनलोड और सेटअप करें।'
+---
+
+VetroLog **macOS**, **Windows** और **Linux** के लिए एक मुफ़्त, प्री-कंपाइल्ड स्टैंडअलोन एप्लिकेशन के रूप में उपलब्ध है। किसी जटिल इंस्टॉलेशन स्क्रिप्ट या क्लाउड लॉगिन की आवश्यकता नहीं है।
+
+![VetroLog डेस्कटॉप एप्लिकेशन इंटरफ़ेस](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ प्लेटफ़ॉर्म के अनुसार डायरेक्ट डाउनलोड
+
+तुरंत डाउनलोड शुरू करने के लिए नीचे अपना ऑपरेटिंग सिस्टम चुनें:
+
+### VS Code एक्सटेंशन
+
+#### 🧩 आधिकारिक Visual Studio Code एक्सटेंशन
+
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog) से सीधे Visual Studio Code के अंदर VetroLog इंस्टॉल करें:
+
+- [Marketplace से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)
+- [VS Code में खोलें](vscode:extension/vetrolog.vetrolog)
+- [एक्सटेंशन गाइड पढ़ें](/docs/vetrolog/deployment-and-modes/vscode-extension)
+
+`Marketplace Verified` · `macOS · Windows · Linux` · `v1.6.0`
+
+#### VS Code के अंदर 1-क्लिक इंस्टॉल:
+
+1. **Extensions** पैनल खोलने के लिए `Ctrl+Shift+X` (या macOS पर `Cmd+Shift+X`) दबाएँ।
+2. **`VetroLog`** खोजें।
+3. **Install** पर क्लिक करें।
+
+#### CLI इंस्टॉल:
+
+```bash
+code --install-extension vetrolog.vetrolog
+```
+
+### macOS
+
+#### 🍺 तरीका A: Homebrew Cask (अनुशंसित)
+
+आधिकारिक टैप का उपयोग करके सीधे VetroLog इंस्टॉल करें:
+
+```bash
+brew install tanvirul-swe/tap/vetrolog
+```
+
+या पहले टैप जोड़ें और फिर इंस्टॉल करें:
+
+```bash
+brew tap tanvirul-swe/tap
+brew install --cask vetrolog
+```
+
+---
+
+#### 📦 तरीका B: डायरेक्ट DMG डाउनलोड
+
+- [macOS DMG (Universal) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.dmg)
+- [.zip आर्काइव डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.zip)
+
+`Apple Silicon (M1/M2/M3/M4)` · `Intel Mac (x86_64)` · `Universal 64-bit`
+
+1. **इंस्टॉलर डाउनलोड करें**: ऊपर दिए गए **macOS DMG (Universal) डाउनलोड करें** लिंक पर क्लिक करें।
+2. **डिस्क इमेज माउंट करें**: डाउनलोड की गई `VetroLog-macOS-Universal.dmg` फ़ाइल पर डबल-क्लिक करें।
+3. **Applications में इंस्टॉल करें**: **VetroLog.app** आइकन को अपने **Applications** फ़ोल्डर में ड्रैग करें।
+4. **VetroLog लॉन्च करें**: अपने Applications फ़ोल्डर, Launchpad या Spotlight (`Cmd + Space` → `VetroLog`) से VetroLog खोलें।
+
+> [!WARNING] macOS Gatekeeper पहली बार लॉन्च प्रॉम्प्ट
+> चूँकि VetroLog ओपन-सोर्स है और Apple के पेड डेवलपर नोटराइज़ेशन प्रोग्राम के बिना सीधे वितरित किया जाता है, इसलिए macOS एक Gatekeeper डायलॉग दिखा सकता है (_"VetroLog cannot be opened because the developer cannot be verified"_)।
+>
+> **1 क्लिक में खोलने के लिए:**
+>
+> - `/Applications` में `VetroLog.app` पर राइट-क्लिक (या Control-क्लिक) करें और **Open** चुनें, फिर डायलॉग में **Open** पर क्लिक करें।
+> - या अपने Terminal में यह कमांड चलाएँ:
+>   ```bash
+>   xattr -d com.apple.quarantine /Applications/VetroLog.app
+>   ```
+
+### Windows
+
+#### 🪟 तरीका A: WinGet (आधिकारिक Windows पैकेज मैनेजर)
+
+Windows 10 और Windows 11 में डिफ़ॉल्ट रूप से अंतर्निहित:
+
+```powershell
+winget install Hifzio.VetroLog
+```
+
+---
+
+#### 🍨 तरीका B: Scoop
+
+कमांड-लाइन डेवलपर्स और पावर यूज़र्स के बीच लोकप्रिय:
+
+```powershell
+scoop install https://raw.githubusercontent.com/Tanvirul-swe/vetrolog/main/distribution/scoop/vetrolog.json
+```
+
+---
+
+#### 📦 तरीका C: पोर्टेबल ज़ीरो-इंस्टॉल ZIP
+
+- [पोर्टेबल ZIP (.zip) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Windows-x64-Portable.zip)
+
+1. `VetroLog-Windows-x64-Portable.zip` डाउनलोड करें।
+2. आर्काइव को किसी भी फ़ोल्डर में एक्सट्रैक्ट करें (जैसे `C:\Tools\VetroLog`)।
+3. बिना एडमिन अधिकार के तुरंत चलाने के लिए `vetrolog.exe` पर डबल-क्लिक करें।
+
+### Linux
+
+#### 🛍️ तरीका A: Snap Store / Ubuntu App Center
+
+Ubuntu, Debian, Fedora और openSUSE पर उपलब्ध:
+
+```bash
+sudo snap install vetrolog
+```
+
+---
+
+#### 🏹 तरीका B: Arch User Repository (AUR)
+
+Arch Linux, Manjaro और EndeavourOS के लिए:
+
+```bash
+yay -S vetrolog-bin
+```
+
+---
+
+#### 📦 तरीका C: Debian / Ubuntu पैकेज (`.deb`)
+
+- [Debian / Ubuntu (.deb) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-amd64.deb)
+- [Tarball (.tar.gz) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-x64.tar.gz)
+
+1. **पैकेज डाउनलोड करें**: ऊपर **Debian / Ubuntu (.deb) डाउनलोड करें** पर क्लिक करें।
+2. **टर्मिनल के माध्यम से इंस्टॉल करें**:
+   ```bash
+   sudo dpkg -i VetroLog-Linux-amd64.deb
+   # यदि कोई डिपेंडेंसी अनुपस्थित हो, तो इससे ऑटो-रिज़ॉल्व करें:
+   sudo apt-get install -f
+   ```
+3. **लॉन्च करें**: अपने एप्लिकेशन ड्रॉअर से खोलें या टर्मिनल में `vetrolog` चलाएँ।
+
+---
+
+#### 📦 तरीका D: स्टैंडअलोन Tarball (सभी Linux डिस्ट्रीब्यूशन)
+
+1. `VetroLog-Linux-x64.tar.gz` डाउनलोड और एक्सट्रैक्ट करें:
+   ```bash
+   tar -xvf VetroLog-Linux-x64.tar.gz
+   cd VetroLog-Linux-x64
+   ./vetrolog
+   ```
+
+> [!NOTE] Linux के लिए सिस्टम डिपेंडेंसीज़
+> VetroLog नेटिव GTK3 और WebKit इंजन का उपयोग करता है। सुनिश्चित करें कि आपके डिस्ट्रीब्यूशन में आवश्यक रनटाइम लाइब्रेरीज़ मौजूद हैं:
+>
+> - **Debian / Ubuntu**: `sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37` (या `libwebkit2gtk-4.1-0`)
+> - **Fedora**: `sudo dnf install gtk3 webkit2gtk4.1`
+> - **Arch**: `sudo pacman -S gtk3 webkit2gtk-4.1`
+
+---
+
+## 🌐 हेडलेस वेब सर्वर मोड (Docker और रिमोट मशीनें)
+
+यदि आप किसी हेडलेस Linux VM, रिमोट सर्वर या Docker कंटेनर में डेवलपमेंट कर रहे हैं जहाँ कोई डेस्कटॉप डिस्प्ले उपलब्ध नहीं है, तो VetroLog में एक अंतर्निहित हेडलेस वेब सर्वर मोड शामिल है:
+
+```bash
+# Launch VetroLog as a local web server (default: http://localhost:8787)
+./vetrolog --web
+
+# Or specify a custom port
+./vetrolog --web --port 9090
+
+# Or prevent auto-opening the browser on startup
+./vetrolog --web --no-browser
+```
+
+बस अपने पसंदीदा ब्राउज़र (Google Chrome, Safari, Firefox, Edge) में **`http://localhost:8787`** खोलें।
+
+---
+
+## 🛠️ सोर्स से बिल्ड करना
+
+यदि आप योगदान देना चाहते हैं या सोर्स कोड से VetroLog बिल्ड करना चाहते हैं:
+
+### पूर्व-आवश्यकताएँ (Prerequisites)
+
+- **Go 1.22+**: [golang.org](https://go.dev/)
+- **Node.js 20+** और **npm**: [nodejs.org](https://nodejs.org/)
+- **Wails v2 CLI**:
+  ```bash
+  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  ```
+
+### बिल्ड निर्देश
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/Tanvirul-swe/vetrolog.git
+cd vetrolog
+
+# 2. Install frontend dependencies
+cd frontend && npm install && cd ..
+
+# 3. Run in live hot-reload development mode
+wails dev
+
+# 4. Or compile a production release binary
+wails build
+```
+
+कंपाइल की गई नेटिव एग्ज़ीक्यूटेबल फ़ाइल `build/bin/` फ़ोल्डर में मौजूद होगी।
+
+---
+
+## 🚀 अगले चरण
+
+VetroLog इंस्टॉल और ओपन हो जाने के बाद:
+
+- अपने पहले डेटाबेस की जांच करने के लिए **[3-मिनट क्विक स्टार्ट ट्यूटोरियल](/docs/vetrolog/getting-started/quickstart)** का पालन करें।
+- कनेक्टेड फ़ोन और एमुलेटर के लिए **[ऑटोमैटिक ADB डिस्कवरी](/docs/vetrolog/core-features/adb-discovery)** के बारे में जानें।

@@ -1,0 +1,324 @@
+{
+  "displayName": "简体中文",
+  "fumadocs": {
+    "search": "搜索文档",
+    "searchNoResult": "未找到相关内容",
+    "toc": "本页目录",
+    "tocNoHeadings": "暂无标题",
+    "lastUpdate": "最后更新于",
+    "chooseLanguage": "选择语言",
+    "nextPage": "下一页",
+    "previousPage": "上一页",
+    "chooseTheme": "主题",
+    "editOnGithub": "在 GitHub 上编辑"
+  },
+  "nav": {
+    "home": "首页",
+    "projects": "开源项目",
+    "documentation": "技术文档",
+    "blog": "工程博客",
+    "about": "关于我们",
+    "descriptions": {
+      "home": "FrozenLab 首页与开源开发工具概览。",
+      "projects": "浏览开源开发者工具、CLI 与高质量基础库。",
+      "documentation": "完整的技术指南、命令行参考与快速入门教程。",
+      "blog": "架构决策复盘、工程实践笔记与版本发布动态。",
+      "about": "了解我们的工程理念、愿景与开源协作原则。"
+    },
+    "docsPortalCta": "文档中心",
+    "exploreDocsCta": "浏览技术文档",
+    "githubOrgLabel": "GitHub 组织",
+    "homeAriaLabel": "FrozenLab 首页",
+    "mainNavAriaLabel": "主导航",
+    "toggleMenuAriaLabel": "切换导航菜单",
+    "footerCategories": {
+      "Projects": "开源项目",
+      "Documentation": "技术文档",
+      "Initiative": "开源计划",
+      "Community": "社区共建"
+    },
+    "footerItems": {
+      "VetroLog": "VetroLog",
+      "Flutter-Kick": "Flutter-Kick",
+      "Image Quality Guard": "Image Quality Guard",
+      "UI Guard": "UI Guard",
+      "All Projects": "全部项目",
+      "Docs Portal": "文档中心",
+      "VetroLog Guide": "VetroLog 指南",
+      "Flutter-Kick Guide": "Flutter-Kick 指南",
+      "Image Guard Guide": "Image Guard 指南",
+      "UI Guard Guide": "UI Guard 指南",
+      "About FrozenLab": "关于 FrozenLab",
+      "Engineering Blog": "工程博客",
+      "GitHub Organization": "GitHub 组织",
+      "Sponsor FrozenLab": "赞助支持",
+      "Contributing Guide": "贡献指南",
+      "Code of Conduct": "行为准则",
+      "Issue Tracker": "问题反馈",
+      "License (MIT)": "MIT 开源协议"
+    }
+  },
+  "footer": {
+    "tagline": "独立开源开发者工具与工程基础设施计划。致力于构建可靠的工具、可复用组件与务实的工程解决方案。",
+    "licensePrefix": "FrozenLab 开源计划 · 基于",
+    "licenseName": "MIT 许可证发布",
+    "languageNavAriaLabel": "切换站点语言",
+    "staticBadge": "纯静态构建 · 零后端运行时"
+  },
+  "docs": {
+    "scopeLabel": "文档项目范围",
+    "selectProjectAriaLabel": "选择文档所属项目",
+    "languageLabel": "语言",
+    "selectLanguageAriaLabel": "切换网站语言",
+    "editOnGithub": "在 GitHub 上编辑此页",
+    "editEnglishOnGithub": "编辑英文原文",
+    "translateOnGithub": "在 GitHub 上翻译此页",
+    "reportIssue": "反馈文档问题",
+    "translatedBadge": "已翻译",
+    "fallbackBadge": "英文原文",
+    "fallbackBannerTitle": "此页面尚未翻译为{language}",
+    "fallbackBannerDescription": "当前为您展示权威英文原版文档。FrozenLab 是开源社区项目，欢迎通过 GitHub Pull Request 贡献{language}翻译。",
+    "viewCanonicalEnglish": "查看英文原版页面",
+    "navSubtitle": "/ 文档"
+  },
+  "portal": {
+    "metaTitle": "多语言文档中心",
+    "metaDescription": "FrozenLab 开源开发者工具的全面技术文档、安装指南、命令行参考与实践教程。",
+    "eyebrow": "多项目文档",
+    "title": "文档中心",
+    "subtitle": "FrozenLab 所有开源工程工具的集中式、类型安全技术文档集合。选择下方任意项目即可浏览指南、安装步骤与配置参考。",
+    "quickLinksLabel": "快速入口",
+    "gettingStarted": "快速开始",
+    "docsHome": "文档首页",
+    "exploreProject": "浏览 {project} 文档",
+    "translationProgress": "已翻译 {translated}/{total} 页",
+    "languagesHeading": "支持的文档语言",
+    "contributorEyebrow": "文档即代码 · 开放翻译协作",
+    "contributorTitle": "发现错漏或想参与多语言翻译？",
+    "contributorDescription": "所有文档均直接基于 Git 仓库中的 Markdown 与 MDX 文件构建。社区开发者可通过 GitHub Pull Request 修复错别字或提交任意语言的本地化翻译。",
+    "contributorCta": "阅读贡献指南",
+    "projectDescriptions": {
+      "vetrolog": "面向移动端开发者（Flutter、Android、React Native）的零配置桌面端 SQLite 数据库检查器。",
+      "flutter-kick": "轻量级自动化引导工具，无需安装 Android Studio 即可配置无头 Android SDK 与 Flutter 工具链。",
+      "image-quality-guard": "面向现代资源构建流水线的确定性图像校验与质量保障工具。",
+      "ui-guard": "面向现代前端工作流的轻量级视觉回归与组件一致性测试工具。"
+    }
+  },
+  "home": {
+    "metaTitle": "FrozenLab — 100% 免费的开源开发者工具与可观测性组件",
+    "metaDescription": "FrozenLab 致力于打造 100% 免费且开源的开发者工具、调试可观测性工具与工程软件库，助力现代软件开发工作流。",
+    "ogAlt": "FrozenLab — 为构建者打造的工程工具。",
+    "hero": {
+      "badge": "独立开源工程计划 · 永久 100% 免费",
+      "headlineLine1": "为真正构建软件的人",
+      "headlineAccent": "打造的实用工程工具。",
+      "subtextPrefix": "面向现代软件研发流程打造的高性能开发者工具、调试可观测性工具与开源工程库。FrozenLab 旗下每一款工具都承诺",
+      "subtextHighlight": "永久 100% 免费与完全开源",
+      "subtextSuffix": "——无订阅收费、无功能付费墙，确保完整的数据本地隐私安全。",
+      "pillars": [
+        "100% 免费且遵循 MIT 协议",
+        "零付费墙与会员分级限制",
+        "100% 离线运行与隐私安全",
+        "社区协作与开源赞助驱动"
+      ],
+      "ctaExploreProjects": "浏览免费开源项目",
+      "ctaSponsor": "赞助本计划",
+      "ctaGithub": "GitHub"
+    },
+    "featuredProjects": {
+      "eyebrow": "模块化工具矩阵",
+      "title": "精选开源项目",
+      "description": "面向真实生产技术栈打造的独立、专注型工程工具与开发库。",
+      "viewAllCta": "查看全部项目 ({count})"
+    },
+    "philosophy": {
+      "eyebrow": "我们的标准",
+      "title": "工程设计理念",
+      "description": "我们以关键核心系统同等级别的工程纪律、架构设计与严谨度打造每一款开源工具。",
+      "principles": [
+        {
+          "title": "确定性与极低开销",
+          "description": "围绕可预测的资源占用设计。无隐藏后台线程，极低内存分配，保持快速稳定的执行路径。"
+        },
+        {
+          "title": "最小依赖原则",
+          "description": "优先使用语言与运行时标准库原语，避免脆弱的外部微包依赖链，从根源降低供应链风险与安装膨胀。"
+        },
+        {
+          "title": "文档即核心软件",
+          "description": "工具的可靠程度取决于文档质量。我们用与代码同标准的 CI 校验、类型安全与版本控制维护全部文档。"
+        },
+        {
+          "title": "透明开放的协作流程",
+          "description": "每个仓库均完全公开开发。社区开发者可通过 GitHub PR 随时完善文档、修复缺陷并参与架构讨论。"
+        }
+      ]
+    },
+    "faq": {
+      "eyebrow": "常见问题",
+      "title": "常见问题解答",
+      "description": "关于 FrozenLab 开源协议、离线隐私机制以及本地与 CI 集成方式的直接解答。",
+      "items": [
+        {
+          "question": "FrozenLab 的所有开发者工具都是免费使用的吗？",
+          "answer": "是的。FrozenLab 旗下的每一款工具——包括 VetroLog、Flutter-Kick、UI Guard 和 Image Quality Guard——均基于宽松开源协议（以 MIT 为主）100% 免费开源，绝不设任何付费墙、功能阉割或云端遥测。"
+        },
+        {
+          "question": "VetroLog 如何在不集成 SDK 的情况下检查移动端 SQLite 数据库？",
+          "answer": "VetroLog 通过 Android Debug Bridge (ADB) 结合 Android run-as 直接与可调试应用通信，可将 SQLite 数据库及实时 Write-Ahead Log（-wal 与 -shm）变更同步镜像到桌面端，无需在 Flutter、Android 或 React Native 代码中添加任何第三方依赖。"
+        },
+        {
+          "question": "如何在不安装 Android Studio 的情况下配置 Flutter 和 Android SDK？",
+          "answer": "Flutter-Kick 通过一条 Bash 或 PowerShell 命令即可自动配置 OpenJDK、Android 命令行工具、build-tools、NDK、CMake、Gradle 与 Flutter SDK；相比完整的 Android Studio 安装可节省 4 GB 以上磁盘空间。"
+        },
+        {
+          "question": "FrozenLab 工具会收集分析数据或要求登录云端账号吗？",
+          "answer": "绝对不会。FrozenLab 的所有工具均严格在您的本地计算机或 CI 构建节点上运行，无任何云端遥测、无后台数据上报，也无需注册任何账号。"
+        }
+      ]
+    },
+    "contributeCta": {
+      "eyebrow": "欢迎开源贡献与社区赞助",
+      "title": "与 FrozenLab 共建未来",
+      "description": "无论是完善多语言技术文档、提交复现测试用例、赞助基础设施建设，还是提出新的开发者工具构想，FrozenLab 都热忱欢迎全球开发者的建设性参与。",
+      "guideCta": "阅读贡献指南",
+      "portalCta": "浏览文档中心",
+      "sponsorCta": "赞助支持",
+      "githubCta": "GitHub"
+    }
+  },
+  "projectsPage": {
+    "metaTitle": "开源项目目录",
+    "metaDescription": "探索 FrozenLab 开源开发者工具：VetroLog、Flutter-Kick、Image Quality Guard 与 UI Guard。100% 免费且遵循 MIT 开源协议。",
+    "eyebrow": "项目注册表",
+    "title": "开源项目列表",
+    "subtitle": "FrozenLab 组织下的每一款工具都作为独立、可复用的工程方案设计。您可以浏览项目详情、在 GitHub 上查阅源码，或直接阅读配套技术文档。",
+    "collectionDescription": "FrozenLab 构建的 100% 免费开源开发者工具名录。",
+    "searchPlaceholder": "按名称、标签或主题筛选...",
+    "allCategoriesLabel": "全部分类",
+    "emptyState": "未找到符合筛选条件的项目。",
+    "cardDocs": "文档",
+    "cardRepo": "源码",
+    "cardDetails": "详情",
+    "backToAllProjects": "返回全部项目",
+    "documentationCta": "查看文档",
+    "githubRepoCta": "GitHub 仓库",
+    "overviewHeading": "项目概览",
+    "highlightsHeading": "核心架构特性",
+    "tagsHeading": "技术栈与标签",
+    "readyHeading": "准备好集成 {project} 了吗？",
+    "readyDescription": "查阅完整的安装前置条件、代码示例与配置说明指南。",
+    "openDocsCta": "打开文档",
+    "detailTitleSuffix": "免费开源工具",
+    "statusLabels": {
+      "stable": "稳定版",
+      "beta": "测试版",
+      "alpha": "早期版本",
+      "planning": "规划中"
+    },
+    "categories": {
+      "Database & Mobile Tooling": "数据库与移动开发工具",
+      "Developer Tooling": "开发者工具链",
+      "Asset Processing": "资源处理与流水线",
+      "Testing & UI": "测试与界面一致性"
+    },
+    "projectCopy": {
+      "vetrolog": {
+        "category": "数据库与移动开发工具",
+        "description": "面向移动端开发者（Flutter、Android、React Native）的零配置桌面端 SQLite 数据库检查器。",
+        "summary": "高性能桌面端 SQLite 数据库可视化检查工具，具备零 SDK 代码入侵、实时 WAL 日志同步、可视化查询规划与自然语言 AI 辅助能力。",
+        "highlights": [
+          "无需集成 SDK：通过 ADB run-as 直接实时检查可调试应用的 SQLite 数据库，零代码修改",
+          "实时预写日志（WAL）自动增量同步，DataGrid 毫秒级刷新最新变更",
+          "内置智能 SQL 控制台，集成 60 FPS 移动端帧预算分析器与自然语言查询辅助"
+        ]
+      },
+      "flutter-kick": {
+        "category": "开发者工具链",
+        "description": "轻量级自动化引导工具，无需安装 Android Studio 即可配置无头 Android SDK 与 Flutter 工具链。",
+        "summary": "面向 Linux、macOS 与 Windows 的自动化 CLI 引导工具，一键部署完整无头 Android SDK（JDK、cmdline-tools、NDK、CMake、Gradle）及 Flutter 工具链，节省 4+ GB 磁盘空间。",
+        "highlights": [
+          "轻量无头：跳过庞大的 Android Studio 桌面套件，轻松节省 4 GB 以上磁盘空间",
+          "智能工具复用：自动探测并接管机器上已安装的 JDK、Android SDK 与 Flutter 实例",
+          "诊断与自愈医生：内置全面环境健康体检与自动修复参数（--doctor / --fix）",
+          "高并发下载引擎，支持实时进度展示与智能 NDK LTS 版本映射"
+        ]
+      },
+      "image-quality-guard": {
+        "category": "资源处理与流水线",
+        "description": "面向现代资源构建流水线的确定性图像校验与质量保障防护工具。",
+        "summary": "在图像上线生产前捕获尺寸未优化、格式回退以及感知质量退化的确定性静态资源检查工具。",
+        "highlights": [
+          "支持在 Git Pre-commit 与 CI 阶段验证图像字节上限与压缩率",
+          "感知图像格式特性，完整支持 WebP、AVIF、PNG 与 JPEG 格式校验",
+          "支持可配置阈值与非阻塞警告输出模式，平滑融入研发流程"
+        ]
+      },
+      "ui-guard": {
+        "category": "测试与界面一致性",
+        "description": "面向现代前端工作流的轻量级视觉回归与组件一致性测试工具。",
+        "summary": "UI Guard 无需复杂重型的浏览器虚拟化基础设施，即可隔离并验证 UI 组件的视觉一致性状态。",
+        "highlights": [
+          "专为无头自动化测试流水线定制的高精准像素与结构差异检测",
+          "确定性视口模拟能力与结构化布局偏移报告输出",
+          "与开源 UI 组件库及常规前端框架无缝轻量化集成"
+        ]
+      }
+    }
+  },
+  "aboutPage": {
+    "metaTitle": "关于 FrozenLab",
+    "metaDescription": "了解 FrozenLab 开源工程计划的使命、核心研发准则以及开放协作哲学。",
+    "eyebrow": "开源计划介绍",
+    "title": "关于 FrozenLab",
+    "lead": "一个专注于打造高可靠性开发者工具、可复用基础设施库与确定性软件质量护栏的独立开源工程组织。",
+    "missionHeading": "我们的使命",
+    "missionParagraphs": [
+      "现代软件工程正变得日益复杂。研发与交付流水线常常被脆弱的胶水脚本、臃肿的依赖关系图以及不可预测的运行时行为拖慢脚步。",
+      "FrozenLab 致力于提供轻量而坚实的解法：打造专注解决具体工程痛点的实用工具。我们的目标是编写让工程师能够放心依赖的软件——无需担心意外回归、破坏性上游升级或商业授权限制。"
+    ],
+    "tenetsHeading": "核心工程准则",
+    "tenets": [
+      {
+        "title": "最小依赖原则",
+        "description": "充分依托语言与运行时的标准库能力。更少的外部代码意味着更低的安全漏洞面、更快的安装速度与更从容的长期维护。"
+      },
+      {
+        "title": "模块化架构设计",
+        "description": "每个项目都是独立可插拔的单元。您可以单独选用 VetroLog 调试数据库、用 Flutter-Kick 配置工具链、用 Image Quality Guard 或 UI Guard，绝无框架绑定。"
+      },
+      {
+        "title": "公开透明的开发流程",
+        "description": "从架构决策记录到代码评审与文档修订，所有工作都在公开的 GitHub 仓库中通过透明规范的工作流推进。"
+      },
+      {
+        "title": "严苛的文档质量要求",
+        "description": "我们认为残缺过时的文档同样属于工程缺陷。所有技术文档均通过自动化断链检测、前置元数据校验与持续集成验证。"
+      }
+    ],
+    "communityTitle": "开源许可与社区精神",
+    "communityDescription": "FrozenLab 旗下所有项目均采用宽松开源许可证（主要为 MIT）发布。我们不将核心能力隐藏在付费企业版之后，也绝不植入遥测后门。",
+    "communityGithubCta": "访问 GitHub 组织",
+    "communityProjectsCta": "探索开源项目"
+  },
+  "blogPage": {
+    "metaTitle": "工程博客",
+    "metaDescription": "来自 FrozenLab 的技术深度分析、架构设计决策复盘与项目发布动态。",
+    "eyebrow": "FrozenLab 技术专栏",
+    "title": "工程博客",
+    "subtitle": "深入探讨数据库检查性能优化、确定性 CLI 工具架构以及务实的开发者体验设计。",
+    "readArticle": "阅读全文",
+    "backToAll": "返回全部文章",
+    "fallbackNoticeTitle": "本文目前提供英文原版",
+    "fallbackNoticeDescription": "该篇工程技术博客暂未翻译为{language}，当前为您展示英文原文内容。"
+  },
+  "notFound": {
+    "eyebrow": "错误 404",
+    "title": "页面未找到",
+    "description": "您访问的文档页面、项目资产或路由地址不存在，或已被移动至其他路径。",
+    "returnHome": "返回首页",
+    "docsPortal": "文档中心",
+    "allProjects": "全部项目",
+    "engineeringBlog": "工程博客"
+  }
+}

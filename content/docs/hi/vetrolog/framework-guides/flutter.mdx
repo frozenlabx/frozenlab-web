@@ -1,0 +1,99 @@
+---
+title: 'Flutter डेटाबेस गाइड (sqflite और Drift)'
+description: 'Flutter मोबाइल एप्लिकेशन में SQLite (sqflite, drift) डेटाबेस की जांच और डिबगिंग करें।'
+---
+
+Flutter सबसे लोकप्रिय मोबाइल फ़्रेमवर्क में से एक है। अधिकांश Flutter एप्लिकेशन रिलेशनल डेटा को सहेजने के लिए **`sqflite`** या **`drift`** (पूर्व में Moor) का उपयोग करते हैं।
+
+VetroLog बिना किसी प्लगइन के सीधे Flutter SQLite डेटाबेस के लिए प्रथम श्रेणी का समर्थन प्रदान करता है।
+
+---
+
+## 📂 Flutter डेटाबेस फ़ाइलें कहाँ संग्रहीत करता है
+
+Flutter में, डेवलपर्स आमतौर पर दो तरीकों में से किसी एक से डेटाबेस पाथ प्राप्त करते हैं:
+
+### 1. `getDatabasesPath()` (मानक `sqflite`)
+
+फ़ाइलों को सिस्टम डेटाबेस पाथ में संग्रहीत करता है:
+
+```
+/data/data/<package_name>/databases/my_database.db
+```
+
+### 2. `getApplicationDocumentsDirectory()` (`path_provider` और Drift)
+
+फ़ाइलों को एप्लिकेशन डॉक्यूमेंट्स पाथ के अंदर संग्रहीत करता है:
+
+```
+/data/data/<package_name>/app_flutter/my_database.db
+```
+
+> [!TIP]
+> **स्वचालित मल्टी-डायरेक्टरी डिस्कवरी**:
+> VetroLog स्वचालित रूप से एक साथ `databases/` और `app_flutter/` दोनों को स्कैन करता है। चाहे आपका Flutter ऐप किसी भी तरीके का उपयोग करे, आपके डेटाबेस अपने आप साइडबार में दिखाई देंगे!
+
+---
+
+## 🚀 इंस्पेक्शन के लिए अपना Flutter ऐप चलाना
+
+अपने Flutter डेटाबेस की जांच करने के लिए:
+
+1. USB के माध्यम से अपना फ़ोन कनेक्ट करें या एमुलेटर शुरू करें।
+2. अपने Flutter ऐप को डिबग मोड में लॉन्च करें:
+   ```bash
+   flutter run
+   ```
+   _(डिबग मोड स्वचालित रूप से Android मेनिफ़ेस्ट में `android:debuggable="true"` सेट कर देता है)।_
+3. **VetroLog** खोलें।
+4. ऊपर वाले बार में, अपना डिवाइस चुनें और अपने ऐप का पैकेज नाम चुनें (उदा. `com.example.my_flutter_app (Active)`)।
+5. `sqflite` या `drift` द्वारा बनाए गए सभी SQLite डेटाबेस तुरंत साइडबार में दिखाई देंगे।
+
+![VetroLog Flutter SQLite डेटाबेस का निरीक्षण करते हुए](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🔄 Drift और StreamBuilder के साथ रिएक्टिव UI अपडेट्स
+
+यदि आपका Flutter ऐप रिएक्टिव क्वेरीज़ का उपयोग करता है:
+
+- **Drift**: `database.select(database.users).watch()`
+- **sqflite**: कस्टम `StreamController` या `ValueNotifier` में रैप किया गया
+
+जब आप VetroLog में किसी सेल को एडिट करते हैं या किसी रो को डिलीट करते हैं:
+
+1. VetroLog बदलाव को सीधे फ़ोन के SQLite डेटाबेस में लिखता है।
+2. फ़ाइल सिस्टम SQLite फ़ाइल वॉचर को सूचित करता है।
+3. आपका Flutter UI **ऐप को रीस्टार्ट किए बिना फ़ोन स्क्रीन पर तुरंत** अपडेट हो जाता है!
+
+![Flutter डेटाबेस का लाइव टेबल इंस्पेक्शन](/images/projects/vetrolog/images/datagrid_view.png)
+
+---
+
+## 🛠️ Flutter में अनुशंसित SQLite कॉन्फ़िगरेशन
+
+Flutter में इष्टतम प्रदर्शन और रीयल-टाइम सिंक्रोनाइज़ेशन पाने के लिए, सुनिश्चित करें कि WAL मोड सक्षम है:
+
+```dart
+import 'package:sqflite/sqflite.dart';
+
+Future<Database> openMyDatabase() async {
+  return await openDatabase(
+    'my_app.db',
+    version: 1,
+    onConfigure: (db) async {
+      // Enable foreign keys
+      await db.execute('PRAGMA foreign_keys = ON;');
+      // Enable Write-Ahead Logging for high performance & live sync
+      await db.execute('PRAGMA journal_mode = WAL;');
+    },
+  );
+}
+```
+
+---
+
+## अगले चरण
+
+- **[लाइव टेबल इंस्पेक्टर](/docs/vetrolog/core-features/live-inspector)** के साथ टेबल्स का लाइव निरीक्षण करें।
+- **[SQL प्लेग्राउंड](/docs/vetrolog/sql-playground/overview)** में क्वेरीज़ जनरेट और टेस्ट करें।

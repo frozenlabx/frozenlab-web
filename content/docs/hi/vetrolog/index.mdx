@@ -1,0 +1,77 @@
+---
+title: 'VetroLog परिचय'
+description: 'मोबाइल डेवलपर्स (Flutter, Android, React Native) के लिए ज़ीरो-कॉन्फ़िग डेस्कटॉप SQLite डेटाबेस इंस्पेक्टर।'
+---
+
+# VetroLog
+
+**VetroLog** मोबाइल डेवलपर्स के लिए बनाया गया एक ओपन-सोर्स, उच्च-प्रदर्शन डेस्कटॉप SQLite डेटाबेस इंस्पेक्टर है। यह Android Debug Bridge (ADB) के माध्यम से **Flutter**, **Android Native (Kotlin/Java)** और **React Native** ऐप्स में बिना किसी SDK कोड बदलाव के लाइव डेटाबेस डिबगिंग, रीयल-टाइम WAL सिंक्रोनाइज़ेशन, विज़ुअल क्वेरी प्लानर और नेचुरल लैंग्वेज AI क्वेरी सहायता प्रदान करता है।
+
+आधिकारिक रिपॉज़िटरी: [github.com/frozenlabx/vetrolog](https://github.com/frozenlabx/vetrolog)
+
+![VetroLog लाइव डेटाबेस इंस्पेक्टर](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ डायरेक्ट डाउनलोड और इंस्टॉलेशन
+
+अपने ऑपरेटिंग सिस्टम के लिए प्री-कंपाइल्ड इंस्टॉलर चुनें:
+
+### 🧩 आधिकारिक Visual Studio Code एक्सटेंशन
+
+- **[VS Code Marketplace से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)**
+- **[सीधे VS Code में खोलें](vscode:extension/vetrolog.vetrolog)**
+- **[एक्सटेंशन गाइड पढ़ें](/docs/vetrolog/deployment-and-modes/vscode-extension)**
+
+VS Code के अंदर से ही ADB पर मोबाइल SQLite, रिमोट डेटाबेस (PostgreSQL, MySQL, SQLite, MSSQL, Redis) और `.db` फ़ाइलों की सीधे जांच करें।
+
+### 🍎 macOS (Apple Silicon M1/M2/M3/M4 और Intel)
+
+- **[यूनिवर्सल DMG (.dmg) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.dmg)**
+- **[.zip आर्काइव डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.zip)**
+- Homebrew Cask: `brew install tanvirul-swe/tap/vetrolog`
+
+👉 _macOS पहली बार खोलने के निर्देशों के लिए **[इंस्टॉलेशन गाइड](/docs/vetrolog/getting-started/installation)** देखें।_
+
+### 🪟 Windows (10 / 11 64-bit)
+
+- **[पोर्टेबल (.zip) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Windows-x64-Portable.zip)**
+- **[सभी रिलीज़ देखें](https://github.com/Tanvirul-swe/vetrolog/releases/latest)**
+- Windows पैकेज मैनेजर: `winget install Hifzio.VetroLog`
+
+बिना इंस्टॉलेशन वाला पोर्टेबल पैकेज — अनज़िप करें और सीधे `vetrolog.exe` चलाएँ।
+
+👉 _पैकेज मैनेजर विवरण के लिए **[इंस्टॉलेशन गाइड](/docs/vetrolog/getting-started/installation)** देखें।_
+
+### 🐧 Linux (amd64 / x86_64)
+
+- **[Debian / Ubuntu (.deb) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-amd64.deb)**
+- **[Tarball (.tar.gz) डाउनलोड करें](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-x64.tar.gz)**
+- Snap: `snap install vetrolog`
+- Arch Linux AUR: `yay -S vetrolog-bin`
+
+GTK3 + WebKit2GTK पर आधारित। `sudo dpkg -i VetroLog-Linux-amd64.deb` से इंस्टॉल करें।
+
+---
+
+## ⚡ मोबाइल डेवलपर्स VetroLog क्यों चुनते हैं?
+
+- **आधिकारिक VS Code एक्सटेंशन**: अपने एडिटर से बाहर निकले बिना मोबाइल SQLite व रिमोट डेटाबेस (Postgres, MySQL, MariaDB, MSSQL, Redis) का निरीक्षण करें।
+- **ज़ीरो SDK कोड**: ऐप में किसी अतिरिक्त लाइब्रेरी या नेटवर्क लिसनर की आवश्यकता नहीं; ADB `run-as` से सुरक्षित एक्सेस।
+- **रीयल-टाइम WAL ऑटो-सिंक**: SQLite Write-Ahead Logging (`-wal`) और Shared Memory (`-shm`) बदलावों को तुरंत डेस्कटॉप पर अपडेट करता है।
+- **इंटेलिजेंट SQL कंसोल**: मल्टी-टैब क्वेरी एडिटर, कॉलम ऑटोकम्प्लीट और निष्पादन समय विश्लेषण।
+- **विज़ुअल क्वेरी प्लान और 60 FPS प्रोफ़ाइलर**: `EXPLAIN QUERY PLAN` विज़ुअलाइज़ेशन और मोबाइल 16.6ms फ़्रेम बजट के विरुद्ध लेटेंसी जांच।
+- **नेचुरल लैंग्वेज AI**: Google Gemini 2.5 Flash, OpenAI या लोकल Ollama मॉडल के साथ सामान्य भाषा को SQL क्वेरी में बदलें।
+
+---
+
+## 🧭 डॉक्यूमेंटेशन अनुभाग
+
+| अनुभाग                                                                       | मुख्य गाइड                                                                                                                                                                                                                                  |
+| :-------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **[शुरुआत करें](/docs/vetrolog/getting-started/introduction)**                  | • [VetroLog क्या है?](/docs/vetrolog/getting-started/introduction)<br />• [3-मिनट क्विक स्टार्ट](/docs/vetrolog/getting-started/quickstart)<br />• [इंस्टॉलेशन गाइड](/docs/vetrolog/getting-started/installation)                                 |
+| **[कोर इंस्पेक्शन इंजन](/docs/vetrolog/core-features/adb-discovery)**            | • [ADB डिवाइस डिस्कवरी](/docs/vetrolog/core-features/adb-discovery)<br />• [रीयल-टाइम WAL सिंक](/docs/vetrolog/core-features/wal-realtime-sync)<br />• [लाइव DataGrid इंस्पेक्टर](/docs/vetrolog/core-features/live-inspector)                  |
+| **[SQL प्लेग्राउंड](/docs/vetrolog/sql-playground/overview)**                   | • [प्लेग्राउंड परिचय](/docs/vetrolog/sql-playground/overview)<br />• [नेचुरल लैंग्वेज AI](/docs/vetrolog/sql-playground/natural-language-ai)<br />• [विज़ुअल क्वेरी प्लान](/docs/vetrolog/sql-playground/visual-query-plan)                              |
+| **[फ़्रेमवर्क गाइड](/docs/vetrolog/framework-guides/flutter)**                  | • [Flutter (sqflite & Drift)](/docs/vetrolog/framework-guides/flutter)<br />• [React Native & Expo](/docs/vetrolog/framework-guides/react-native)<br />• [Android Native (Room & SQLite)](/docs/vetrolog/framework-guides/android-native) |
+| **[डिप्लॉयमेंट व मोड्स](/docs/vetrolog/deployment-and-modes/vscode-extension)** | • [VS Code एक्सटेंशन](/docs/vetrolog/deployment-and-modes/vscode-extension)<br />• [वेब सर्वर मोड](/docs/vetrolog/deployment-and-modes/web-server-mode)<br />• [CLI रेफ़रेंस](/docs/vetrolog/deployment-and-modes/cli-reference)                   |
+| **[समस्या निवारण](/docs/vetrolog/troubleshooting/common-issues)**            | • [सामान्य समस्याएँ व ADB समाधान](/docs/vetrolog/troubleshooting/common-issues)<br />• [अक्सर पूछे जाने वाले प्रश्न (FAQ)](/docs/vetrolog/troubleshooting/faq)                                                                                      |

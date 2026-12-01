@@ -1,0 +1,98 @@
+---
+title: '安装指南与平台说明'
+description: '详细的平台兼容性、前置依赖、Shell 环境变量管理以及卸载指南。'
+---
+
+# 安装指南与平台说明
+
+Flutter-Kick 从零构建，除了现代操作系统自带的标准系统实用工具外，没有任何额外的外部运行时依赖。
+
+---
+
+## 🖥️ 支持的平台与包管理器
+
+Flutter-Kick 会自动检测宿主机平台、系统包管理器以及 CPU 架构：
+
+| 平台                | 系统家族      | 包管理器             | 支持架构                                              |
+| :------------------ | :------------ | :------------------- | :---------------------------------------------------- |
+| **macOS**           | Darwin        | Homebrew             | `arm64` (Apple Silicon M1/M2/M3/M4), `x86_64` (Intel) |
+| **Ubuntu / Debian** | Debian        | `apt-get`            | `x86_64`, `arm64`                                     |
+| **Fedora / RHEL**   | Fedora        | `dnf`                | `x86_64`, `arm64`                                     |
+| **Arch / Manjaro**  | Arch          | `pacman`             | `x86_64`, `arm64`                                     |
+| **Windows**         | Windows 10/11 | PowerShell 5.1+ / 7+ | `x64`, `ARM64`                                        |
+
+---
+
+## 自动化宿主机前置检查
+
+在下载 SDK 组件之前，引导安装器会确保您的机器上已具备以下基础命令行工具：
+
+- `curl`（用于下载二进制文件）
+- `unzip` / `tar`（用于解压归档包）
+- `git`（用于同步 Flutter 代码仓库）
+
+如果缺少上述任意工具，Flutter-Kick 会提示您通过系统包管理器（`brew`、`apt-get`、`dnf` 或 `pacman`）自动安装。
+
+---
+
+## 🐚 Shell 环境变量注入
+
+Flutter-Kick 以幂等方式配置您的 Shell 环境。它不会杂乱地追加 export 语句导致多次运行产生重复条目，而是采用**安全、可逆的标记代码块**：
+
+### Unix (`~/.zshrc`, `~/.bashrc`, `~/.config/fish/config.fish`)
+
+```bash
+# >>> flutter-kick environment >>>
+export ANDROID_HOME="$HOME/Android/sdk"
+export ANDROID_SDK_ROOT="$HOME/Android/sdk"
+export JAVA_HOME="$HOME/.flutter-kick/jdk17"
+export GRADLE_HOME="$HOME/.flutter-kick/gradle/gradle-8.11.1"
+
+export PATH="$JAVA_HOME/bin:$GRADLE_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$HOME/flutter/bin:$PATH"
+# <<< flutter-kick environment <<<
+```
+
+### Windows（用户环境变量注册表）
+
+在 Windows 上，Flutter-Kick 会直接写入 `HKCU:\Environment`：
+
+- `JAVA_HOME`
+- `ANDROID_HOME`
+- `GRADLE_HOME`
+- 将 `cmdline-tools`、`platform-tools`、`build-tools`、`gradle\bin` 与 `flutter\bin` 更新到用户级 `PATH`。
+
+> [!NOTE]
+> 重复运行 Flutter-Kick 会就地更新现有的标记代码块，不会破坏您的自定义 Shell 配置，也不会产生重复的 PATH 条目。
+
+---
+
+## 🗑️ 彻底卸载
+
+如果您需要移除工具链，Flutter-Kick 提供了内置卸载程序，可删除已安装的 SDK 目录并干净地移除 Shell 标记代码块：
+
+### Unix (macOS / Linux)
+
+```bash
+# 交互式卸载
+./install.sh --uninstall
+
+# 非交互式强制卸载
+./install.sh --uninstall --yes
+```
+
+### Windows (PowerShell)
+
+```powershell
+# 交互式卸载
+.\install.ps1 -Uninstall
+
+# 非交互式强制卸载
+.\install.ps1 -Uninstall -Yes
+```
+
+---
+
+## 下一步
+
+- 查看 [工具链组件](/docs/flutter-kick/components)，了解所有由系统自动配置的 SDK 软件包。
+- 查看 [CLI 命令行参考](/docs/flutter-kick/cli-reference)，获取流水线自动化参数选项。

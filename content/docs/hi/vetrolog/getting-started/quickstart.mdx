@@ -1,0 +1,82 @@
+---
+title: 'क्विक स्टार्ट (3-मिनट ट्यूटोरियल)'
+description: 'VetroLog के साथ शुरुआत करें और 3 मिनट में अपने रीयल-टाइम मोबाइल डेटाबेस की जांच करें।'
+---
+
+VetroLog के साथ शुरुआत करें और 3 मिनट में अपने रीयल-टाइम मोबाइल डेटाबेस की जांच करें।
+
+---
+
+## चरण 1: अपने डिवाइस पर USB Debugging सक्षम करें
+
+VetroLog **Android Debug Bridge (ADB)** के माध्यम से Android डिवाइस से सीधे संवाद करता है।
+
+### फिज़िकल Android फ़ोन के लिए:
+
+1. अपने फ़ोन पर **Settings** खोलें।
+2. **About Phone** पर टैप करें और **Build Number** ढूँढें।
+3. **Build Number** पर 7 बार टैप करें जब तक आपको यह संदेश न दिखाई दे: _"You are now a developer!"_।
+4. **Settings > System > Developer Options** पर वापस जाएँ।
+5. **USB Debugging** टॉगल को सक्षम करें।
+6. USB केबल से अपने फ़ोन को कंप्यूटर से कनेक्ट करें।
+7. अपने फ़ोन की स्क्रीन पर आने वाले **"Allow USB debugging from this computer?"** डायलॉग को स्वीकार करें।
+
+> [!NOTE]
+> **क्या आप Android एमुलेटर का उपयोग कर रहे हैं?**
+> Android Studio के एमुलेटर में USB debugging अपने आप सक्षम होती है। बस एमुलेटर को बूट करें!
+
+यह कमांड चलाकर पुष्टि करें कि आपका डिवाइस पहचाना गया है:
+
+```bash
+adb devices
+```
+
+आपको `device` स्टेटस के साथ अपनी डिवाइस ID दिखाई देनी चाहिए:
+
+```text
+List of devices attached
+ZD222RN8B5       device
+```
+
+---
+
+## चरण 2: अपने ऐप को Debug मोड में लॉन्च करें
+
+VetroLog Android की सुरक्षित `run-as` यूटिलिटी के माध्यम से डेटाबेस फ़ाइलों को एक्सेस करता है, जो `android:debuggable="true"` के साथ कंपाइल किए गए ऐप्स के लिए सक्षम होती है:
+
+- **Flutter**:
+  ```bash
+  flutter run
+  ```
+- **React Native**:
+  ```bash
+  npx react-native run-android
+  ```
+- **नेटिव Android (Kotlin / Java)**:
+  Android Studio में **Run (▶)** बटन पर क्लिक करें।
+
+---
+
+## चरण 3: VetroLog में कनेक्ट करें और जांचें
+
+1. **VetroLog** लॉन्च करें।
+2. ऊपर वाले हेडर बार को देखें:
+   - **Device Selector**: यह आपके कनेक्ट किए गए डिवाइस को अपने आप चुन लेता है (उदा. `📱 motorola_edge_50`)।
+   - **App Package Selector**: यह आपके फ़ोन पर मौजूद डिबग करने योग्य ऐप्स को अपने आप हाइलाइट करता है (उदा. `📦 aunkur (Active)`)।
+
+![VetroLog डिवाइस और ऐप डिस्कवरी](/images/projects/vetrolog/demos/quickstart_tour.webp)
+
+3. बाएँ साइडबार में, किसी भी डेटाबेस की टेबल्स देखने के लिए उस पर क्लिक करें।
+4. DataGrid में लाइव रिकॉर्ड्स देखने के लिए किसी भी टेबल (जैसे `general_info_table`) पर क्लिक करें:
+
+![VetroLog DataGrid व्यू](/images/projects/vetrolog/images/datagrid_view.png)
+
+> [!TIP]
+> **बधाई हो!** अब आप बिना किसी SDK कोड के एक लाइव मोबाइल डेटाबेस की जांच कर रहे हैं।
+
+---
+
+## अगले चरण
+
+- जानें कि जब फ़ोन डेटाबेस में कुछ लिखता है तो **[रीयल-टाइम WAL सिंक](/docs/vetrolog/core-features/wal-realtime-sync)** आपके डेटा को अपने आप कैसे अपडेट करता है।
+- मल्टी-टैब क्वेरी चलाने और AI के साथ निष्पादन को ऑप्टिमाइज़ करने के लिए **[इंटेलिजेंट SQL प्लेग्राउंड](/docs/vetrolog/sql-playground/overview)** एक्सप्लोर करें।

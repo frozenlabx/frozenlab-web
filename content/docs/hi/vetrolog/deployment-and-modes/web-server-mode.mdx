@@ -1,0 +1,84 @@
+---
+title: 'वेब सर्वर मोड (हेडलेस और रिमोट इंस्पेक्शन)'
+description: 'किसी भी ब्राउज़र के माध्यम से सुलभ एक हल्के हेडलेस वेब सर्वर के रूप में VetroLog चलाएँ।'
+---
+
+यद्यपि VetroLog डिफ़ॉल्ट रूप से (Wails v2 के माध्यम से) एक नेटिव डेस्कटॉप विंडो के रूप में चलता है, लेकिन इसमें एक अंतर्निहित **HTTP वेब सर्वर मोड** भी शामिल है।
+
+यह आपको सीधे **Google Chrome, Safari, Firefox, या Edge** में मोबाइल डेटाबेस का निरीक्षण करने, या किसी रिमोट हेडलेस मशीन, Docker कंटेनर या CI/CD टेस्ट वातावरण पर VetroLog चलाने की सुविधा देता है।
+
+![वेब सर्वर मोड में चलता VetroLog (Chrome / Safari)](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🌐 वेब सर्वर मोड लॉन्च करना
+
+आप `--web` फ़्लैग या `serve` कमांड में से किसी एक का उपयोग करके वेब सर्वर मोड लॉन्च कर सकते हैं:
+
+```bash
+# Standard launch (auto-opens http://localhost:8787 in your default browser)
+./vetrolog --web
+
+# Or use the serve command
+./vetrolog serve
+```
+
+---
+
+## 🛠️ कॉन्फ़िगरेशन फ़्लैग्स
+
+### कस्टम पोर्ट
+
+डिफ़ॉल्ट रूप से, VetroLog पोर्ट `8787` से बाइंड होता है। आप लिसनिंग पोर्ट को कस्टमाइज़ कर सकते हैं:
+
+```bash
+./vetrolog --web --port 9090
+```
+
+### हेडलेस मोड (ब्राउज़र को स्वचालित रूप से खुलने से रोकें)
+
+यदि आप SSH टर्मिनल या बैकग्राउंड स्क्रिप्ट के माध्यम से VetroLog चला रहे हैं:
+
+```bash
+./vetrolog --web --no-browser
+```
+
+---
+
+## 🖥️ लोकल नेटवर्क या SSH टनल पर रिमोट इंस्पेक्शन
+
+यदि आपका Android डिवाइस किसी रिमोट ऑफ़िस मशीन या निरंतर परीक्षण वर्कस्टेशन से जुड़ा है, तो आप अपने निजी लैपटॉप से उसकी जांच कर सकते हैं:
+
+### विकल्प A: SSH पोर्ट फ़ॉरवर्डिंग
+
+```bash
+# Forward port 8787 from the remote machine to your local laptop
+ssh -L 8787:localhost:8787 developer@remote-workstation
+
+# On the remote machine:
+./vetrolog --web --no-browser
+```
+
+अब, अपने लैपटॉप पर **`http://localhost:8787`** खोलें!
+
+### विकल्प B: लोकल नेटवर्क बाइंडिंग
+
+होस्ट मशीन पर VetroLog चलाएँ और एक ही Wi-Fi / LAN पर किसी भी ब्राउज़र से `http://<host-ip>:8787` पर जाकर इसे एक्सेस करें।
+
+---
+
+## 🏗️ पर्दे के पीछे की आर्किटेक्चर
+
+वेब सर्वर मोड में:
+
+1. Go `net/http` का उपयोग करके एक एम्बेडेड HTTP सर्वर शुरू करता है।
+2. `frontend/dist` से प्री-कंपाइल्ड React 19 सिंगल-पेज एप्लिकेशन सर्व करता है।
+3. REST एंडपॉइंट्स (`/api/adb/devices`, `/api/adb/apps`, `/api/adb/databases`, `/api/adb/query`) उपलब्ध कराता है।
+4. क्लाइंट-साइड `apiBridge.ts` स्वचालित रूप से ब्राउज़र वातावरण (`isWailsApp() === false`) का पता लगाता है और Wails डेस्कटॉप IPC के बजाय पारदर्शी रूप से सभी अनुरोधों को HTTP REST API के माध्यम से रूट करता है!
+
+---
+
+## अगले चरण
+
+- **[CLI रेफ़रेंस](/docs/vetrolog/deployment-and-modes/cli-reference)** में सभी कमांड-लाइन आर्गुमेंट्स देखें।
+- जानें कि **[CI/CD और रिलीज़](/docs/vetrolog/deployment-and-modes/ci-cd-releases)** में स्वचालित बिल्ड कैसे काम करते हैं।

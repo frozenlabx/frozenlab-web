@@ -1,0 +1,46 @@
+---
+title: 'UI Guard से शुरुआत करें'
+description: 'विज़ुअल स्नैपशॉट बेसलाइन इनिशियलाइज़ करें और लोकल एनवायरनमेंट में तुलना सूट चलाएँ।'
+---
+
+# UI Guard से शुरुआत करें
+
+यह गाइड विज़ुअल बेसलाइन स्नैपशॉट स्थापित करने और तुलना ऑडिट चलाने की प्रक्रिया बताती है।
+
+## मुख्य अवधारणाएँ
+
+1. **बेसलाइन स्नैपशॉट (Baseline Snapshot)**: ज्ञात स्थिति में एक अलग UI कॉम्पोनेंट का कैननिकल संदर्भ स्क्रीनशॉट।
+2. **कैंडिडेट स्नैपशॉट (Candidate Snapshot)**: पुल रिक्वेस्ट या टेस्ट रन के दौरान कैप्चर किया गया स्क्रीनशॉट।
+3. **डिफ़ थ्रेशोल्ड (Diff Threshold)**: विज़ुअल रिग्रेशन फ़्लैग करने से पहले पिक्सेल विसंगतियों के लिए कॉन्फ़िगर करने योग्य सहनशीलता।
+
+## वर्कफ़्लो अवलोकन
+
+```
+[Target Component] -> [Headless Renderer] -> [Generate Candidate]
+                                                    │
+                                                    ▼
+[Baseline Image] ─────────── [PixelDiff Engine] ────┤
+                                                    ▼
+                                            [Visual Audit Report]
+```
+
+## प्रारंभिक बेसलाइन चलाना
+
+प्रारंभिक कॉम्पोनेंट बेसलाइन जनरेट करें:
+
+```bash
+# Capture component baselines
+npx @frozenlab/ui-guard capture --target "./src/components"
+```
+
+## बदलावों की तुलना करना
+
+बेसलाइन के विरुद्ध डिफ़ जांच चलाएँ:
+
+```bash
+# Verify components against baselines
+npx @frozenlab/ui-guard verify
+```
+
+> [!NOTE]
+> _मेंटेनर प्लेसहोल्डर:_ संपूर्ण कॉन्फ़िगरेशन स्कीमा और फ़्रेमवर्क एडेप्टर (React, Vue, Svelte) का रखरखाव [UI Guard रिपॉज़िटरी](https://github.com/frozenlabx/ui_guard) में किया जाता है।

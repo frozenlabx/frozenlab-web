@@ -1,0 +1,59 @@
+---
+title: '可视化查询计划分析器'
+description: '可视化 EXPLAIN 查询执行计划图谱与索引使用情况剖析。'
+---
+
+低效的移动端数据库查询不仅会加速电池消耗，还会引发界面掉帧卡顿。VetroLog 的 **可视化查询计划（Visual Query Plan）** 能够将晦涩难懂的 SQLite `EXPLAIN QUERY PLAN` 日志转化为直观的可视化树状图谱。
+
+---
+
+## 🔍 为什么可视化查询计划在移动端至关重要
+
+在 SQLite 中直接运行 `EXPLAIN QUERY PLAN` 只会返回难以阅读的原始表格文本：
+
+```text
+0|0|0|SCAN TABLE orders
+0|0|0|USE TEMP B-TREE FOR GROUP BY
+0|1|1|SEARCH TABLE customers USING INDEX idx_cust_id (id=?)
+```
+
+VetroLog 会将这些执行步骤解析为**层级有向无环图（DAG）**，并为每个操作节点分配明确的性能开销等级与视觉告警标识。
+
+```mermaid
+graph TD
+    A["查询执行根节点 (Query Execution Root)"] --> B["SCAN orders <br/>⚠️ 高开销全表扫描"]
+    A --> C["TEMP B-TREE FOR GROUP BY <br/>⚡ 内存临时索引"]
+    A --> D["SEARCH customers USING INDEX idx_cust_id <br/>✅ 最优索引查找"]
+```
+
+---
+
+## 🎨 可视化性能开销告警分类
+
+查询计划树中的每个节点都会使用清晰的状态指示符高亮标注：
+
+| 告警等级          | 节点类型                          | 含义与性能影响                                                                                                                  |
+| :---------------- | :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| 🔴 **高开销告警** | `SCAN <table_name>`               | **全表扫描（Full Table Scan）**：由于缺少可用索引，SQLite 正在逐行遍历整张表。在大数据量表上会导致严重卡顿！                    |
+| 🟡 **警告提示**   | `TEMP B-TREE`                     | **临时 B 树（Temporary B-Tree）**：SQLite 为满足 `ORDER BY` 或 `GROUP BY` 子句而在内存中创建了临时 B 树，会消耗额外内存与 CPU。 |
+| 🟢 **最优状态**   | `SEARCH <table_name> USING INDEX` | **索引查找（Index Lookup）**：SQLite 通过 B 树索引以 $O(\log N)$ 时间复杂度直接定位记录，性能表现理想。                         |
+| 🔵 **信息提示**   | `COMPOUND / SUBQUERY`             | 关联子查询或非关联子查询的执行分支。                                                                                            |
+
+---
+
+## 🚀 如何检查查询执行计划
+
+1. 在 **SQL 演练场**中输入您的 SQL 查询。
+2. 点击 **Explain Plan** 按钮（或切换至底部面板中的 **Visual Plan** 标签页）。
+3. VetroLog 会立即渲染出逐步执行的操作算子层级树。
+
+![可视化查询计划与 SQL 控制台](/images/projects/vetrolog/images/sql_playground_editor.png)
+
+4. 如果检测到 `SCAN` 全表扫描节点，可直接点击 **[一键索引建议](/docs/vetrolog/sql-playground/index-advisor)**，立即生成缺失的索引！
+
+---
+
+## 下一步
+
+- 使用 **[一键索引建议](/docs/vetrolog/sql-playground/index-advisor)** 创建最优索引，消除缓慢的 `SCAN` 查询。
+- 在 **[60 FPS 性能分析器](/docs/vetrolog/sql-playground/profiler-and-dryrun)** 中对照移动端 60 FPS 帧预算验证查询延迟。

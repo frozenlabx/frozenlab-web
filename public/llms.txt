@@ -15,7 +15,13 @@
 - [Image Quality Guard](https://frozenlab.dev/projects/image-quality-guard) (v0.1.0, alpha) — A deterministic asset validation tool to catch unoptimized dimensions, format regressions, and perceptual degradation before images ship to production. ([Docs](https://frozenlab.dev/docs/image-quality-guard), [GitHub](https://github.com/frozenlabx/image_quality_guard))
 - [UI Guard](https://frozenlab.dev/projects/ui-guard) (v0.1.0, alpha) — UI Guard isolates and validates component visual state without requiring complex browser virtualization infrastructure. ([Docs](https://frozenlab.dev/docs/ui-guard), [GitHub](https://github.com/frozenlabx/ui_guard))
 
-## Documentation Pages
+## Multilingual Documentation Portals
+
+- [English (en)](https://frozenlab.dev/docs)
+- [हिन्दी (hi)](https://frozenlab.dev/hi/docs)
+- [简体中文 (zh-cn)](https://frozenlab.dev/zh-cn/docs)
+
+## Documentation Pages (Canonical English)
 
 - [CLI Reference & Automation](https://frozenlab.dev/docs/flutter-kick/cli-reference): Complete command-line flag reference for install.sh and install.ps1, dry-run mode, and CI/CD pipelines.
 - [Toolchain Components & Versions](https://frozenlab.dev/docs/flutter-kick/components): Detailed component matrix including JDK, Android SDK cmdline-tools, NDK smart resolution, CMake, Gradle, and Flutter SDK channels.

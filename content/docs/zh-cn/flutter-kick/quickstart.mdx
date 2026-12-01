@@ -1,0 +1,136 @@
+---
+title: '快速入门'
+description: '通过交互式与非交互式安装流程，在两分钟内快速完成 Flutter-Kick 的部署与环境启动。'
+---
+
+# 快速入门
+
+无需克隆任何代码仓库或下载 Android Studio，即可在您的计算机上获得完整可用的无头 Android SDK 与 Flutter 工具链。
+
+---
+
+## ⚡ 一键交互式安装
+
+打开终端或 PowerShell 控制台，粘贴并执行下方对应平台的命令：
+
+### macOS & Linux (Bash / Zsh)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 | iex
+```
+
+> [!TIP]
+> 在 Windows 上，如果遇到执行策略（Execution Policy）限制，请先为当前进程允许脚本执行：
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
+
+---
+
+## 🛠️ 交互式菜单导览
+
+在交互模式下运行时，Flutter-Kick 会先检测您的操作系统、CPU 架构以及本机已安装的依赖项，随后展示交互式选择菜单：
+
+```text
+=====================================================
+            FLUTTER-KICK BOOTSTRAPPER
+=====================================================
+[1] Recommended LTS (Android API 36, JDK 17, NDK 27, Gradle 8.11, Flutter Stable)
+[2] Custom Setup (Configure individual component versions)
+[3] Uninstall Toolchain & Restore Shell Profile
+[4] Exit
+```
+
+- **[1] Recommended LTS（推荐长期支持版）**：安装经过充分验证的长期支持默认配置，适合 95% 的 Flutter 移动端项目。
+- **[2] Custom Setup（自定义安装）**：支持指定特定 JDK 版本、多个 Android API（例如 `34,35,36`）、自定义 NDK 修订版、CMake 以及 Flutter 频道（`stable`、`beta`、`master` 或 `fvm`）。
+- **[3] Uninstall（卸载）**：还原所有环境变量注入配置并删除对应的 SDK 目录。
+
+---
+
+## 🚀 非交互式 LTS 模式 (CI/CD)
+
+针对自动化服务器配置、无头虚拟机或 CI/CD 流水线，可执行以下单行非交互式安装命令：
+
+### Unix (macOS / Linux)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Default
+```
+
+> [!TIP]
+> Flutter-Kick 会自动检测并复用本机已有的有效 OpenJDK、Android SDK 与 Flutter 安装。如需跳过检测并强制全新重新下载，请追加 `--reinstall`（Windows 上为 `-Reinstall`）。
+
+---
+
+## 🩺 即时环境诊断
+
+无需克隆代码仓库，即可在任意机器上验证工具链健康状态：
+
+### macOS & Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --doctor
+```
+
+### Windows (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1))) -Doctor
+```
+
+---
+
+## 🧪 安装后验证
+
+引导程序执行完成后，请刷新您当前的 Shell 会话：
+
+### macOS & Linux
+
+```bash
+# 重新加载您的 Shell 配置文件
+source ~/.zshrc   # 或执行 source ~/.bashrc
+
+# 验证 Flutter 环境与 Android 许可协议
+flutter doctor -v
+```
+
+### Windows (PowerShell)
+
+打开一个新的 PowerShell 终端窗口并执行验证：
+
+```powershell
+flutter doctor -v
+```
+
+预期输出：
+
+```text
+[✓] Flutter (Channel stable, 3.x.x, on macOS, locale en-US)
+[✓] Android toolchain - develop for Android devices (Android SDK version 36.0.0)
+[✓] Connected device (1 available)
+[✓] Network resources
+
+• No issues found!
+```
+
+---
+
+## 下一步
+
+- 浏览 [安装指南](/docs/flutter-kick/installation)，了解各平台前置依赖与 Shell 环境变量注入机制。
+- 阅读 [工具链组件](/docs/flutter-kick/components)，按需定制 JDK、NDK 与 Gradle 目标版本。
+- 了解 [环境诊断与故障排查](/docs/flutter-kick/diagnostics)，通过 `--fix` 实现自动化修复。
+- 查阅 [CLI 命令行参考](/docs/flutter-kick/cli-reference)，使用命令行参数自动化执行安装。

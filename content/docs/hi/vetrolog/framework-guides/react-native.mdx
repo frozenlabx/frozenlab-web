@@ -1,0 +1,62 @@
+---
+title: 'React Native डेटाबेस गाइड'
+description: 'React Native और Expo एप्लिकेशन में SQLite डेटाबेस की जांच और डिबगिंग करें।'
+---
+
+React Native एप्लिकेशन उच्च-प्रदर्शन ऑफ़लाइन डेटा संग्रहण के लिए आमतौर पर SQLite का उपयोग करते हैं। लोकप्रिय लाइब्रेरीज़ में **`react-native-sqlite-storage`**, **`op-sqlite`**, **`expo-sqlite`**, और **`WatermelonDB`** (जो SQLite आधार पर चलता है) शामिल हैं।
+
+VetroLog बिना किसी नेटिव कॉन्फ़िगरेशन के Android पर सभी React Native SQLite लाइब्रेरीज़ का निर्बाध रूप से समर्थन करता है।
+
+---
+
+## 📂 React Native SQLite स्टोरेज पाथ्स
+
+React Native SQLite लाइब्रेरीज़ डेटाबेस को मानक Android ऐप सैंडबॉक्स स्थानों में संग्रहीत करती हैं:
+
+```
+/data/data/<package_name>/databases/<database_name>.db
+/data/data/<package_name>/databases/<database_name>.db-wal
+```
+
+चाहे आप अपना डेटाबेस `SQLite.openDatabase({ name: 'my.db', location: 'default' })` से बनाएँ या `op-sqlite` के नेटिव JSI इंजन के माध्यम से, VetroLog स्वचालित रूप से डेटाबेस को ढूँढता और ट्रैक करता है।
+
+---
+
+## 🚀 अपना React Native ऐप चलाना
+
+1. सुनिश्चित करें कि आपके Android डिवाइस या एमुलेटर पर USB Debugging सक्षम है।
+2. अपने React Native ऐप को डिबग मोड में लॉन्च करें:
+
+### मानक React Native CLI:
+
+```bash
+npx react-native run-android
+```
+
+### Expo (Prebuild / Dev Client):
+
+```bash
+npx expo run:android
+```
+
+3. **VetroLog** खोलें।
+4. ऊपर वाले बार में, अपना कनेक्टेड डिवाइस चुनें और अपना React Native पैकेज नाम चुनें (उदा. `com.myawesomeapp (Active)`)।
+5. आपके React Native कंपोनेंट्स द्वारा बनाई गई सभी SQLite टेबल्स साइडबार में लोड हो जाएँगी।
+
+![VetroLog React Native SQLite डेटाबेस का निरीक्षण करते हुए](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ WatermelonDB के साथ कार्य करना
+
+**WatermelonDB** React Native के लिए एक लोकप्रिय रिएक्टिव डेटाबेस है जो अपने निचले स्तर के स्टोरेज इंजन के रूप में SQLite का उपयोग करता है।
+
+- **कलेक्शंस का निरीक्षण**: WatermelonDB कलेक्शंस को सीधे SQLite टेबल्स से मैप करता है। आप VetroLog के DataGrid के अंदर सभी मॉडल इंस्टेंस और रिलेशंस की जांच कर सकते हैं।
+- **सिंक स्टेट का निरीक्षण**: WatermelonDB आंतरिक सिंक क्यू और डिलीट किए गए रिकॉर्ड की टेबल्स बनाए रखता है। ऑफ़लाइन सिंक की समस्या निवारण करते समय VetroLog लंबित सिंक बदलावों को देखना आसान बनाता है।
+
+---
+
+## अगले चरण
+
+- **[SQL प्लेग्राउंड परिचय](/docs/vetrolog/sql-playground/overview)** में मल्टी-टैब क्वेरी निष्पादन में महारत हासिल करें।
+- जानें कि **[1-क्लिक इंडेक्स एडवाइज़र](/docs/vetrolog/sql-playground/index-advisor)** धीमे लिस्ट व्यूज़ की गति कैसे बढ़ाता है।

@@ -1,0 +1,4 @@
+{
+  "title": "डिप्लॉयमेंट और संचालन",
+  "pages": ["vscode-extension", "web-server-mode", "cli-reference", "ci-cd-releases"]
+}

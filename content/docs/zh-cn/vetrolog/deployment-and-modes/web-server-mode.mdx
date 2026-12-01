@@ -1,0 +1,84 @@
+---
+title: 'Web 服务模式（无头与远程检查）'
+description: '将 VetroLog 作为可通过任意浏览器访问的轻量级无头 Web 服务器运行。'
+---
+
+虽然 VetroLog 默认以原生桌面窗口（基于 Wails v2）启动，但它也内置了完整的 **HTTP Web 服务模式**。
+
+这使得您可以直接在 **Google Chrome、Safari、Firefox 或 Edge** 浏览器中检查移动端数据库，也可以将 VetroLog 运行在无桌面环境的远程主机、Docker 容器或 CI/CD 测试环境中。
+
+![VetroLog 在 Web 服务模式下运行（Chrome / Safari）](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🌐 启动 Web 服务模式
+
+您可以使用 `--web` 参数或 `serve` 子命令启动 Web 服务模式：
+
+```bash
+# 标准启动（自动在默认浏览器中打开 http://localhost:8787）
+./vetrolog --web
+
+# 或使用 serve 子命令
+./vetrolog serve
+```
+
+---
+
+## 🛠️ 配置参数
+
+### 自定义端口
+
+默认情况下，VetroLog 绑定到 `8787` 端口。您可以自定义监听端口：
+
+```bash
+./vetrolog --web --port 9090
+```
+
+### 无头模式（禁止自动打开浏览器）
+
+如果您在 SSH 终端或后台脚本中运行 VetroLog：
+
+```bash
+./vetrolog --web --no-browser
+```
+
+---
+
+## 🖥️ 通过局域网或 SSH 隧道进行远程检查
+
+如果您的 Android 测试设备连接在远程办公室主机或持续测试工作站上，您可以通过个人笔记本电脑远程检查它：
+
+### 方式 A：SSH 端口转发
+
+```bash
+# 将远程主机上的 8787 端口转发至您的本地笔记本
+ssh -L 8787:localhost:8787 developer@remote-workstation
+
+# 在远程主机上启动服务：
+./vetrolog --web --no-browser
+```
+
+现在，在您本地笔记本电脑的浏览器中打开 **`http://localhost:8787`** 即可！
+
+### 方式 B：局域网访问
+
+在宿主机上运行 VetroLog，同一 Wi-Fi / 局域网内的任意设备均可在浏览器中访问 `http://<host-ip>:8787` 进行检查。
+
+---
+
+## 🏗️ 底层架构原理
+
+在 Web 服务模式下：
+
+1. Go 后端使用标准库 `net/http` 启动内置 HTTP 服务器。
+2. 从 `frontend/dist` 托管预编译的 React 19 单页应用静态资源。
+3. 暴露完整 REST 接口（`/api/adb/devices`、`/api/adb/apps`、`/api/adb/databases`、`/api/adb/query`）。
+4. 客户端 `apiBridge.ts` 会自动检测运行环境（`isWailsApp() === false`），并透明地将所有请求路由至 HTTP REST API，而非 Wails 桌面端 IPC 通道！
+
+---
+
+## 下一步
+
+- 在 **[CLI 命令与参数](/docs/vetrolog/deployment-and-modes/cli-reference)** 中查看全部命令行参数。
+- 在 **[CI/CD 架构发布](/docs/vetrolog/deployment-and-modes/ci-cd-releases)** 中了解自动化构建流水线的工作原理。

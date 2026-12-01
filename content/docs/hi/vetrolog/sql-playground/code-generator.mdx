@@ -1,0 +1,118 @@
+---
+title: 'मल्टी-प्लेटफ़ॉर्म कोड जनरेटर'
+description: 'SQL क्वेरी और स्कीमा मॉडल को सीधे Flutter, TypeScript और Kotlin कोड में एक्सपोर्ट करें।'
+---
+
+VetroLog में क्वेरी लिखना और परीक्षण करना केवल आधी लड़ाई है। आपको अभी भी उस परीक्षित क्वेरी को अपने मोबाइल ऐप कोड में एकीकृत करना होता है।
+
+**कोड जनरेटर** आपकी सक्रिय SQL क्वेरी को सीधे 5 मोबाइल फ़्रेमवर्क और भाषाओं में प्रोडक्शन-रेडी कोड स्निपेट के रूप में एक्सपोर्ट करता है।
+
+![VetroLog मल्टी-प्लेटफ़ॉर्म कोड एक्सपोर्ट](/images/projects/vetrolog/images/sql_playground_editor.png)
+
+---
+
+## 📱 समर्थित फ़्रेमवर्क और भाषाएँ
+
+### 1. Flutter (`sqflite` और `drift`)
+
+#### `sqflite` (रॉ क्वेरी)
+
+```dart
+Future<List<Map<String, dynamic>>> fetchActiveFarmers(Database db) async {
+  return await db.rawQuery('''
+    SELECT f._id, f.name, p.crop_type
+    FROM general_info_table f
+    JOIN farming_practices p ON f._id = p.farmer_id
+    LIMIT 50;
+  ''');
+}
+```
+
+#### `Drift` (रिएक्टिव टाइप्ड SQL)
+
+```dart
+Stream<List<QueryRow>> watchActiveFarmers() {
+  return customSelect(
+    'SELECT f._id, f.name, p.crop_type FROM general_info_table f JOIN farming_practices p ON f._id = p.farmer_id LIMIT 50;',
+    readsFrom: {generalInfoTable, farmingPractices},
+  ).watch();
+}
+```
+
+---
+
+### 2. Android नेटिव (Kotlin और Room)
+
+#### Android Room DAO
+
+```kotlin
+@Dao
+interface FarmerDao {
+    @Query("""
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50
+    """)
+    suspend fun getActiveFarmers(): List<FarmerPracticeRecord>
+}
+```
+
+---
+
+### 3. iOS नेटिव (Swift और GRDB)
+
+#### GRDB.swift
+
+```swift
+func fetchActiveFarmers(db: Database) throws -> [Row] {
+    let sql = """
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50;
+    """
+    return try Row.fetchAll(db, sql: sql)
+}
+```
+
+---
+
+### 4. Go (`sqlx` और बैकएंड)
+
+#### Go `sqlx`
+
+```go
+type FarmerResult struct {
+    ID       int64  `db:"_id"`
+    Name     string `db:"name"`
+    CropType string `db:"crop_type"`
+}
+
+func GetActiveFarmers(ctx context.Context, db *sqlx.DB) ([]FarmerResult, error) {
+    query := `
+        SELECT f._id, f.name, p.crop_type
+        FROM general_info_table f
+        JOIN farming_practices p ON f._id = p.farmer_id
+        LIMIT 50;
+    `
+    var list []FarmerResult
+    err := db.SelectContext(ctx, &list, query)
+    return list, err
+}
+```
+
+---
+
+## 📋 1-क्लिक क्लिपबोर्ड कॉपी
+
+1. निचले पैनल में **Export Code** टैब पर स्विच करें।
+2. अपना फ़्रेमवर्क चुनें (Flutter Drift, Flutter sqflite, Android Room, iOS GRDB, या Go)।
+3. **Copy Code** बटन पर क्लिक करें।
+4. स्निपेट को सीधे अपनी रिपॉज़िटरी में पेस्ट करें!
+
+---
+
+## अगले चरण
+
+- **[Flutter एकीकरण](/docs/vetrolog/framework-guides/flutter)** या **[Android एकीकरण](/docs/vetrolog/framework-guides/android-native)** में समर्पित फ़्रेमवर्क गाइड पढ़ें।

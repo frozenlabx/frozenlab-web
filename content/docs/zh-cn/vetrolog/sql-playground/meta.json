@@ -1,0 +1,11 @@
+{
+  "title": "智能 SQL 演练场",
+  "pages": [
+    "overview",
+    "natural-language-ai",
+    "visual-query-plan",
+    "index-advisor",
+    "profiler-and-dryrun",
+    "code-generator"
+  ]
+}

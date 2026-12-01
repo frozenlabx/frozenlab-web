@@ -8,7 +8,7 @@ import { Project } from '@/types/project';
  *
  * HOW TO ADD A NEW (4th) PROJECT:
  * 1. Add your project configuration to the `PROJECTS` array below.
- * 2. Create the documentation directory under `content/docs/<your-project-slug>/`
+ * 2. Create the documentation directory under `content/docs/en/<your-project-slug>/`
  *    with a `meta.json` and `index.mdx`.
  * 3. Add any relevant project logos to `public/images/projects/<your-project-slug>/`.
  * 4. Run `pnpm check` to validate navigation, frontmatter, and types.

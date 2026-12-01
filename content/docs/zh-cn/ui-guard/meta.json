@@ -1,0 +1,6 @@
+{
+  "title": "UI Guard",
+  "description": "轻量级视觉回归与界面一致性测试工具",
+  "root": true,
+  "pages": ["index", "getting-started"]
+}

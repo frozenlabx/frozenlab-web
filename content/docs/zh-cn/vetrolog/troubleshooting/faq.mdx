@@ -1,0 +1,79 @@
+---
+title: '常见问题解答 (FAQ)'
+description: '关于 VetroLog 架构原理、安全性与多移动平台支持的常见问题解答。'
+---
+
+关于 VetroLog、移动端数据库检查机制与隐私安全保护的常见问题解答。
+
+---
+
+### Q1: VetroLog 是否需要在我的移动应用中集成任何第三方 SDK 或代码？
+
+**不需要。** VetroLog 在您的 Flutter、Android 或 React Native 应用中实现**零依赖**、**零行代码侵入**。它直接通过 Android 调试桥（ADB）利用系统原生的 `run-as` 安全机制进行通信。
+
+---
+
+### Q2: VetroLog 能否检查生产环境 / Release 构建的应用？
+
+**不能。** Android 操作系统对正式发布版本（`android:debuggable="false"`）强制实施严格的沙箱隔离。在未获取 Root 权限的情况下，任何外部工具都无法读取正式版应用的私有文件。VetroLog 专为**开发、测试与 QA 调试环境**而设计。
+
+---
+
+### Q3: VetroLog 支持哪些数据库引擎与存储格式？
+
+VetroLog 原生支持以下格式：
+
+- **SQLite 3**：标准的 `.db`、`.sqlite`、`.sqlite3` 数据库文件。
+- **SQLite WAL 与 SHM**：支持预写日志模式（`.db-wal` 与 `.db-shm`）及实时自动同步。
+- **Android SharedPreferences**：自动将 `shared_prefs/` 中的 XML 文件解析为结构化的键值对数据表。
+- **Flutter sqflite 与 Drift**：同时支持默认数据库目录与文档存储路径（`app_flutter/`）。
+
+---
+
+### Q4: 我可以在完全断网的环境下 100% 离线使用 VetroLog 吗？
+
+**可以。** 所有核心功能——包括 ADB 检查、数据表浏览、实时 WAL 同步、数据编辑、可视化查询计划以及索引建议——均 100% 在您的本地电脑上运行。
+
+- 对于自然语言转 SQL 功能，您可以选择内置的**离线规则引擎**或连接**本地 Ollama**（`codellama`、`llama3`），享受完全私密、无需联网的本地 AI 体验。
+
+---
+
+### Q5: VetroLog 如何处理包含 100,000+ 行数据的超大表？
+
+VetroLog 针对大数据量场景进行了深度性能优化：
+
+- 数据表默认采用分页加载（每页 50、100 或 250 行）。
+- SQL 演练场默认自动应用安全的 `LIMIT 100` 保护机制，防止内存激增，并支持按需点击 **Fetch 10k** 拉取更多记录。
+- 前端界面采用虚拟化列表渲染技术，确保在浏览大量数据时依然保持 60 FPS 丝滑滚动。
+
+---
+
+### Q6: VetroLog 是否支持无线 ADB 调试？
+
+**支持。** 只要您的手机与电脑处于同一 Wi-Fi 局域网内：
+
+1. 首先通过 USB 数据线连接手机并开启无线 ADB：
+   ```bash
+   adb tcpip 5555
+   ```
+2. 拔掉 USB 数据线，通过无线方式连接设备：
+   ```bash
+   adb connect <phone-ip-address>:5555
+   ```
+3. VetroLog 将自动发现并连接该无线设备。
+
+---
+
+### Q7: 我的 API 密钥（Gemini / OpenAI）安全吗？
+
+**安全。** 所有 API 密钥均严格存储在您的本地浏览器存储空间（`localStorage`）中，绝不会上传至任何 VetroLog 服务器。当您生成查询时，所有请求都会直接从您的本机发送至对应 AI 提供商的官方接口。
+
+---
+
+## 还有更多问题？
+
+欢迎加入我们的社区并参与开源共建：
+
+- **[GitHub 讨论区](https://github.com/Tanvirul-swe/vetrolog/discussions)**
+- **[问题追踪 (Issue Tracker)](https://github.com/Tanvirul-swe/vetrolog/issues)**
+- **[赞助与支持](https://buymeacoffee.com/tanvir_swe)**：通过 Buy Me a Coffee 支持开源项目的持续开发。

@@ -1,0 +1,97 @@
+---
+title: 'CI/CD 与多平台发布流水线'
+description: '在 CI/CD 流水线中自动化执行移动端数据库结构校验与版本发布检查。'
+---
+
+VetroLog 使用 **GitHub Actions** 实现覆盖 macOS、Windows 与 Linux 的全自动化跨平台编译、打包与分发流程。
+
+---
+
+## 🏗️ 发布流水线架构
+
+每当向 GitHub 推送语义化版本标签（例如 `v1.2.0`）时，[`.github/workflows/release.yml`](https://github.com/Tanvirul-swe/vetrolog/blob/main/.github/workflows/release.yml) 会触发三路并行构建矩阵：
+
+```mermaid
+graph TD
+    A["git tag vX.Y.Z && git push origin vX.Y.Z"] --> B["GitHub Actions: release.yml"]
+
+    subgraph Matrix ["并行多平台构建矩阵"]
+        B --> C["macOS 运行器 (macos-latest)"]
+        B --> D["Windows 运行器 (windows-latest)"]
+        B --> E["Linux 运行器 (ubuntu-22.04)"]
+
+        C -->|wails build -platform darwin/universal| F["VetroLog-macOS-Universal.dmg <br/> VetroLog-macOS-Universal.zip"]
+        D -->|wails build -platform windows/amd64 -nsis| G["vetrolog-amd64-installer.exe <br/> VetroLog-Windows-x64-Portable.zip"]
+        E -->|wails build -platform linux/amd64| H["VetroLog-Linux-amd64.deb <br/> VetroLog-Linux-x64.tar.gz"]
+    end
+
+    F --> I["发布官方 GitHub Release"]
+    G --> I
+    H --> I
+
+    I --> J["应用内更新检查器通知用户"]
+```
+
+---
+
+## 📦 构建矩阵产物清单
+
+### 1. macOS 通用版（`macos-latest`）
+
+- **通用胖二进制（Universal Fat Binary）**：同时包含 **Apple Silicon（M1/M2/M3/M4）** 与 **Intel x86_64** 架构机器码。
+- **DMG 安装包**：使用 `create-dmg` 构建，提供直观的拖拽至“应用程序”安装体验。
+- **ZIP 压缩包**：使用 `ditto` 打包，支持解压即用。
+
+### 2. Windows x64（`windows-latest`）
+
+- **NSIS 安装程序**：`vetrolog-amd64-installer.exe`，提供图形化安装向导。
+- **便携版压缩包**：`VetroLog-Windows-x64-Portable.zip`，解压至任意位置即可运行。
+
+### 3. Linux x64（`ubuntu-22.04`）
+
+- **Debian / Ubuntu 安装包**：`VetroLog-Linux-amd64.deb`，内置 `.desktop` 桌面菜单项与 512x512 应用图标。
+- **Tarball 压缩包**：`VetroLog-Linux-x64.tar.gz`，适用于 Arch、Fedora、openSUSE 及其他 Linux 发行版。
+
+---
+
+## 🔔 应用内版本更新检查机制
+
+VetroLog 内置轻量级客户端更新检查器（`useUpdateChecker.ts`）：
+
+1. 启动应用时，前端会请求 GitHub 最新版本接口：
+   ```http
+   GET https://api.github.com/repos/Tanvirul-swe/vetrolog/releases/latest
+   ```
+2. 将最新发布的 `tag_name`（例如 `v1.2.0`）与应用内部常量 `CURRENT_VERSION` 进行比对。
+3. 若检测到新版本，顶部标题栏徽章会亮起琥珀色脉冲提示：
+   ```text
+   [ ✨ Update v1.2.0 ↗ ]
+   ```
+4. 点击该徽章即可在用户默认浏览器中打开 GitHub Releases 下载页面。
+
+---
+
+## 🚀 如何发布新版本
+
+发布 VetroLog 新版本的标准步骤：
+
+1. 更新 `frontend/src/features/updater/useUpdateChecker.ts` 中的 `CURRENT_VERSION`。
+2. 提交变更并推送至 `main` 分支：
+   ```bash
+   git add -A
+   git commit -m "chore: bump version to v1.2.0"
+   git push origin main
+   ```
+3. 创建并推送带注释的 Git 标签：
+   ```bash
+   git tag -a v1.2.0 -m "Release v1.2.0: Multi-tab Playground and Gemini 2.5 AI"
+   git push origin v1.2.0
+   ```
+4. GitHub Actions 将自动完成全部 6 个平台产物的构建并发布 Release！
+
+---
+
+## 下一步
+
+- 如果在配置过程中遇到任何问题，请查阅 **[常见问题与排查](/docs/vetrolog/troubleshooting/common-issues)**。
+- 浏览 **[常见问题解答 (FAQ)](/docs/vetrolog/troubleshooting/faq)**。

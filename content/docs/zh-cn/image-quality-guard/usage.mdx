@@ -1,0 +1,46 @@
+---
+title: 'Image Quality Guard 使用说明'
+description: 'CLI 命令、配置选项以及 GitHub Actions 工作流集成示例。'
+---
+
+# Image Quality Guard 使用说明
+
+了解如何配置校验规则，并将 Image Quality Guard 集成到您的 Pull Request 审查工作流中。
+
+## 规则定义
+
+在 `image-guard.config.json` 中配置规则集，以契合团队的视觉资源体积预算：
+
+| 选项                 | 类型       | 默认值            | 说明                                     |
+| :------------------- | :--------- | :---------------- | :--------------------------------------- |
+| `maxFileSizeKb`      | `number`   | `500`             | 单个资源文件允许的最大体积（单位：KB）。 |
+| `allowedFormats`     | `string[]` | `["webp", "svg"]` | 允许的图片扩展名白名单。                 |
+| `enforceCompression` | `boolean`  | `true`            | 当发现未压缩的位图格式时判定为失败。     |
+| `failOnWarning`      | `boolean`  | `false`           | 将建议性警告提升为导致流水线失败的错误。 |
+
+## GitHub Actions CI 集成
+
+将 Image Quality Guard 添加到您的持续集成工作流中，在 Pull Request 阶段拦截质量回退：
+
+```yaml
+# .github/workflows/image-guard.yml
+name: Image Asset Guard
+on:
+  pull_request:
+    paths:
+      - 'public/images/**'
+      - 'assets/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx @frozenlab/image-quality-guard scan
+```
+
+> [!NOTE]
+> _维护者占位说明：_ 关于报告钩子功能（例如自动发表汇总体积节省情况的 PR 评论），请查阅 [Issues 待办列表](https://github.com/frozenlabx/image_quality_guard/issues) 中的开放特性提案。

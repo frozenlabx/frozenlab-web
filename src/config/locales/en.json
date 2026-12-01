@@ -1,0 +1,272 @@
+{
+  "displayName": "English",
+  "fumadocs": {
+    "search": "Search",
+    "searchNoResult": "No results found",
+    "toc": "On this page",
+    "tocNoHeadings": "No Headings",
+    "lastUpdate": "Last updated on",
+    "chooseLanguage": "Choose a language",
+    "nextPage": "Next Page",
+    "previousPage": "Previous Page",
+    "chooseTheme": "Theme",
+    "editOnGithub": "Edit on GitHub"
+  },
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "documentation": "Documentation",
+    "blog": "Blog",
+    "about": "About",
+    "descriptions": {
+      "home": "FrozenLab homepage and developer tooling overview.",
+      "projects": "Explore open-source developer tools and libraries.",
+      "documentation": "Comprehensive guides, references, and getting-started tutorials.",
+      "blog": "Engineering notes, architecture decisions, and release updates.",
+      "about": "Our mission, engineering principles, and open-source philosophy."
+    },
+    "docsPortalCta": "Docs Portal",
+    "exploreDocsCta": "Explore Documentation",
+    "githubOrgLabel": "GitHub Organization",
+    "homeAriaLabel": "FrozenLab Home",
+    "mainNavAriaLabel": "Main Navigation",
+    "toggleMenuAriaLabel": "Toggle navigation menu",
+    "footerCategories": {
+      "Projects": "Projects",
+      "Documentation": "Documentation",
+      "Initiative": "Initiative",
+      "Community": "Community"
+    },
+    "footerItems": {
+      "VetroLog": "VetroLog",
+      "Flutter-Kick": "Flutter-Kick",
+      "Image Quality Guard": "Image Quality Guard",
+      "UI Guard": "UI Guard",
+      "All Projects": "All Projects",
+      "Docs Portal": "Docs Portal",
+      "VetroLog Guide": "VetroLog Guide",
+      "Flutter-Kick Guide": "Flutter-Kick Guide",
+      "Image Guard Guide": "Image Guard Guide",
+      "UI Guard Guide": "UI Guard Guide",
+      "About FrozenLab": "About FrozenLab",
+      "Engineering Blog": "Engineering Blog",
+      "GitHub Organization": "GitHub Organization",
+      "Sponsor FrozenLab": "Sponsor FrozenLab",
+      "Contributing Guide": "Contributing Guide",
+      "Code of Conduct": "Code of Conduct",
+      "Issue Tracker": "Issue Tracker",
+      "License (MIT)": "License (MIT)"
+    }
+  },
+  "footer": {
+    "tagline": "An open-source developer tooling & engineering initiative. Building open-source developer tools, reusable libraries, and practical engineering solutions.",
+    "licensePrefix": "FrozenLab open-source initiative. Licensed under",
+    "licenseName": "MIT License",
+    "languageNavAriaLabel": "Site languages",
+    "staticBadge": "statically generated · zero runtime server"
+  },
+  "docs": {
+    "scopeLabel": "Documentation Scope",
+    "selectProjectAriaLabel": "Select documentation project",
+    "languageLabel": "Language",
+    "selectLanguageAriaLabel": "Select documentation language",
+    "editOnGithub": "Edit this page on GitHub",
+    "editEnglishOnGithub": "Edit English source on GitHub",
+    "translateOnGithub": "Translate this page on GitHub",
+    "reportIssue": "Report a documentation issue",
+    "translatedBadge": "Translated",
+    "fallbackBadge": "English",
+    "fallbackBannerTitle": "This page has not been translated into {language} yet",
+    "fallbackBannerDescription": "Showing the canonical English documentation. Help make FrozenLab accessible in {language} by contributing a translation pull request on GitHub.",
+    "viewCanonicalEnglish": "Open English page",
+    "navSubtitle": "/ docs"
+  },
+  "portal": {
+    "metaTitle": "Documentation Portal",
+    "metaDescription": "Comprehensive documentation, installation guides, CLI references, and tutorials for FrozenLab open-source developer tools.",
+    "eyebrow": "Multi-Project Docs",
+    "title": "Documentation Portal",
+    "subtitle": "Centralized, type-checked documentation suites for all FrozenLab open-source initiatives. Select a project below to access guides, installation walkthroughs, and configuration references.",
+    "quickLinksLabel": "Quick Links",
+    "gettingStarted": "Getting Started",
+    "docsHome": "Documentation Home",
+    "exploreProject": "Explore {project} Docs",
+    "translationProgress": "{translated}/{total} pages translated",
+    "languagesHeading": "Documentation Languages",
+    "contributorEyebrow": "Documentation as Code & Open Translations",
+    "contributorTitle": "Notice an omission or want to help translate?",
+    "contributorDescription": "Every documentation page is rendered from Markdown and MDX files in Git. Contributors can fix typos or add any language via GitHub pull requests.",
+    "contributorCta": "Read Contributor Guide",
+    "projectDescriptions": {}
+  },
+  "home": {
+    "metaTitle": "FrozenLab — 100% Free Developer Tools & Observability Libraries",
+    "metaDescription": "FrozenLab develops 100% free and open-source developer tools, observability utilities, and software libraries designed for modern engineering workflows.",
+    "ogAlt": "FrozenLab — Engineering tools for people who build.",
+    "hero": {
+      "badge": "Independent Open-Source Initiative · 100% Free Forever",
+      "headlineLine1": "Engineering tools for",
+      "headlineAccent": "people who build.",
+      "subtextPrefix": "High-performance developer tools, observability utilities, and open-source engineering libraries built for modern software workflows. Every FrozenLab tool is",
+      "subtextHighlight": "100% free and open source forever",
+      "subtextSuffix": "— zero subscriptions, no feature paywalls, and complete data privacy.",
+      "pillars": [
+        "100% Free & MIT Licensed",
+        "Zero Paywalls or Gated Tiers",
+        "100% Offline & Private",
+        "Community & Sponsor Funded"
+      ],
+      "ctaExploreProjects": "Explore Free Projects",
+      "ctaSponsor": "Sponsor Initiative",
+      "ctaGithub": "GitHub"
+    },
+    "featuredProjects": {
+      "eyebrow": "Modular Tooling",
+      "title": "Featured Projects",
+      "description": "Independent tools and libraries engineered for real-world production stacks.",
+      "viewAllCta": "View All Projects ({count})"
+    },
+    "philosophy": {
+      "eyebrow": "Our Standard",
+      "title": "Engineering Philosophy",
+      "description": "We build open-source tools with the same discipline, architecture, and rigor demanded by mission-critical systems.",
+      "principles": [
+        {
+          "title": "Deterministic & Low-Overhead",
+          "description": "Utilities designed to run with predictable resource consumption. Zero hidden threads, minimal memory allocations, and fast execution paths."
+        },
+        {
+          "title": "Dependency Minimalism",
+          "description": "We favor runtime standard library primitives over fragile cascades of external micro-packages, defending against supply-chain risk and install bloat."
+        },
+        {
+          "title": "Documentation As Core Software",
+          "description": "Tooling is only as strong as its documentation. We build documentation with the same rigorous CI checks, type safety, and version control as code."
+        },
+        {
+          "title": "Transparent Contribution Workflows",
+          "description": "Every repository is developed out in the open. External engineers can improve docs, patch defects, and discuss architectural decisions through GitHub PRs."
+        }
+      ]
+    },
+    "faq": {
+      "eyebrow": "Quick Answers",
+      "title": "Frequently Asked Questions",
+      "description": "Direct answers about FrozenLab licensing, offline privacy, and how our tools work in local and CI workflows.",
+      "items": [
+        {
+          "question": "Are all FrozenLab developer tools free to use?",
+          "answer": "Yes. Every FrozenLab project—including VetroLog, Flutter-Kick, UI Guard, and Image Quality Guard—is 100% free and open source under permissive licenses (primarily MIT), with zero paywalls, feature gating, or cloud telemetry."
+        },
+        {
+          "question": "How does VetroLog inspect mobile SQLite databases without an SDK?",
+          "answer": "VetroLog communicates directly over Android Debug Bridge (ADB) using Android run-as for debuggable applications. It mirrors SQLite databases and real-time Write-Ahead Log (-wal and -shm) changes to your desktop without requiring any third-party dependency in your Flutter, Android, or React Native code."
+        },
+        {
+          "question": "How can I install Flutter and the Android SDK without Android Studio?",
+          "answer": "Flutter-Kick provisions OpenJDK, Android command-line tools, build-tools, NDK, CMake, Gradle, and the Flutter SDK via a single Bash or PowerShell command, saving more than 4 GB of disk space compared to full Android Studio installations."
+        },
+        {
+          "question": "Do FrozenLab tools collect analytics or require cloud accounts?",
+          "answer": "No. All FrozenLab utilities execute strictly locally on your machine or CI runner with zero cloud telemetry, zero tracking backchannels, and no account registration required."
+        }
+      ]
+    },
+    "contributeCta": {
+      "eyebrow": "Open for Contribution & Sponsorship",
+      "title": "Build with FrozenLab",
+      "description": "Whether you are refining documentation, filing reproduction test cases, sponsoring the infrastructure, or proposing new developer tools, FrozenLab welcomes constructive open-source participation from developers worldwide.",
+      "guideCta": "Contribution Guide",
+      "portalCta": "Documentation Portal",
+      "sponsorCta": "Sponsor",
+      "githubCta": "GitHub"
+    }
+  },
+  "projectsPage": {
+    "metaTitle": "Open-Source Projects",
+    "metaDescription": "Explore FrozenLab open-source developer tools: VetroLog, Flutter-Kick, Image Quality Guard, and UI Guard. 100% free and MIT licensed.",
+    "eyebrow": "Project Registry",
+    "title": "Open-Source Projects",
+    "subtitle": "Every tool in the FrozenLab organization is engineered as an independent, reusable software solution. Browse projects, inspect source code on GitHub, or consult dedicated documentation suites.",
+    "collectionDescription": "Registry of 100% free, open-source developer tools built by FrozenLab.",
+    "searchPlaceholder": "Filter by name, tag, or topic...",
+    "allCategoriesLabel": "All Categories",
+    "emptyState": "No projects matched your criteria.",
+    "cardDocs": "Docs",
+    "cardRepo": "Repo",
+    "cardDetails": "Details",
+    "backToAllProjects": "Back to All Projects",
+    "documentationCta": "Documentation",
+    "githubRepoCta": "GitHub Repo",
+    "overviewHeading": "Overview",
+    "highlightsHeading": "Architectural Highlights",
+    "tagsHeading": "Technologies & Tags",
+    "readyHeading": "Ready to integrate {project}?",
+    "readyDescription": "Explore installation prerequisites, code examples, and configuration guides.",
+    "openDocsCta": "Open Documentation",
+    "detailTitleSuffix": "Free Open-Source Tool",
+    "statusLabels": {
+      "stable": "stable",
+      "beta": "beta",
+      "alpha": "alpha",
+      "planning": "planning"
+    },
+    "categories": {},
+    "projectCopy": {}
+  },
+  "aboutPage": {
+    "metaTitle": "About FrozenLab",
+    "metaDescription": "FrozenLab's mission, engineering principles, and open-source software philosophy.",
+    "eyebrow": "Open Initiative",
+    "title": "About FrozenLab",
+    "lead": "An independent open-source engineering initiative dedicated to crafting high-fidelity developer tools, reusable libraries, and deterministic software guardrails.",
+    "missionHeading": "Our Mission",
+    "missionParagraphs": [
+      "Software development has become increasingly complex. Modern pipelines are frequently weighed down by fragile scripts, excessive dependency graphs, and opaque runtime behavior.",
+      "FrozenLab exists to provide a counterweight: focused developer utilities that solve concrete problems cleanly. Our goal is to author software that engineers can rely on without fearing unexpected regressions, breaking downstream changes, or license friction."
+    ],
+    "tenetsHeading": "Core Engineering Tenets",
+    "tenets": [
+      {
+        "title": "Minimal Dependencies",
+        "description": "We maximize usage of runtime standard libraries. Less external code means fewer security vulnerabilities, faster installs, and easier long-term maintenance."
+      },
+      {
+        "title": "Modular Architecture",
+        "description": "Every project is an independent unit. You can adopt VetroLog for SQLite debugging, Flutter-Kick for headless toolchains, Image Quality Guard for assets, or UI Guard for visual testing without framework lock-in."
+      },
+      {
+        "title": "Public & Open Process",
+        "description": "From architecture discussion records to code reviews and documentation fixes, all work occurs in open GitHub repositories under transparent workflows."
+      },
+      {
+        "title": "Documentation Rigor",
+        "description": "We believe incomplete documentation is an engineering defect. Our docs are validated by automated link checkers, frontmatter tests, and continuous integration."
+      }
+    ],
+    "communityTitle": "Open-Source Licensing & Community",
+    "communityDescription": "All FrozenLab projects are published under permissive open-source licenses (predominantly MIT). We do not lock features behind proprietary enterprise tiers or inject telemetry backchannels.",
+    "communityGithubCta": "View GitHub Organization",
+    "communityProjectsCta": "Explore Projects"
+  },
+  "blogPage": {
+    "metaTitle": "Engineering Blog",
+    "metaDescription": "Engineering notes, architecture decisions, and project updates from FrozenLab.",
+    "eyebrow": "FrozenLab Dispatches",
+    "title": "Engineering Blog",
+    "subtitle": "In-depth architectural post-mortems, tooling design decisions, and practical software engineering principles.",
+    "readArticle": "Read Article",
+    "backToAll": "Back to All Articles",
+    "fallbackNoticeTitle": "Article published in English",
+    "fallbackNoticeDescription": "This engineering article has not been translated into {language} yet and is shown in its original English."
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "Page Not Found",
+    "description": "The documentation page, project asset, or route you requested does not exist or may have moved.",
+    "returnHome": "Return Home",
+    "docsPortal": "Docs Portal",
+    "allProjects": "All Projects",
+    "engineeringBlog": "Engineering Blog"
+  }
+}

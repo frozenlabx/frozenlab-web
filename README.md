@@ -67,32 +67,45 @@ pnpm format:check   # Validate formatting with Prettier
 pnpm format         # Auto-format with Prettier
 pnpm lint           # Run ESLint
 pnpm typecheck      # TypeScript compilation check in strict mode
-pnpm docs:check     # Validate frontmatter, meta.json, and internal links
-pnpm build          # Generate static export into /out
+pnpm docs:check        # Validate multilingual frontmatter, meta.json, parity, and internal links
+pnpm docs:i18n-status  # Show translation completion matrix across languages & projects
+pnpm build             # Generate llms.txt + static export into /out
 ```
 
 ---
 
 ## Documentation Contribution Workflow
 
-Documentation is stored as code under `content/docs/`. External contributors do not need React or Next.js experience to improve docs:
+Documentation is stored as code under `content/docs/<locale>/` (canonical English under `content/docs/en/`). External contributors do not need React or Next.js experience to improve or translate docs:
 
-1. Locate the project folder in `content/docs/<project-slug>/`.
+1. Locate the project folder in `content/docs/en/<project-slug>/` (or `content/docs/<locale>/<project-slug>/`).
 2. Add or update `.mdx` documents.
 3. Update `meta.json` if adding new pages to navigation.
-4. Run `pnpm docs:check` to verify frontmatter and internal links.
+4. Run `pnpm docs:check` to verify frontmatter, translation parity, and internal links.
 5. Submit a pull request.
 
 Detailed instructions are available in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ---
 
+## Multilingual Documentation & Community Translations
+
+FrozenLab supports extensible multi-language documentation (`en`, `zh-cn`, `hi`, and any additional community-contributed language) with static `hreflang` alternates, automatic fallback banners, and zero-duplicate-content SEO protection:
+
+- **Translate existing pages** (`zh-cn`, `hi`, etc.) or click **"Translate this page on GitHub"** on any untranslated page.
+- **Add a brand-new language** (`es`, `bn`, `fr`, `ja`, `ar`, etc.) with zero changes to core page renderers.
+- Check live translation progress anytime with `pnpm docs:i18n-status`.
+
+👉 Read the complete step-by-step **[Translation & Localization Guide (TRANSLATIONS.md)](./TRANSLATIONS.md)** before opening a translation PR.
+
+---
+
 ## How to Register a New Project
 
 1. Add the project definition to `src/config/projects.ts` in the `PROJECTS` array.
-2. Create the documentation folder `content/docs/<slug>/` with `meta.json` and `index.mdx`.
+2. Create the documentation folder `content/docs/en/<slug>/` with `meta.json` and `index.mdx`.
 3. Add the project emblem to `public/images/projects/<slug>/logo.svg`.
-4. Run `pnpm check` to confirm everything compiles
+4. Run `pnpm check` to confirm everything compiles.
 
 ---
 

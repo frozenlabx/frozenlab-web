@@ -1,0 +1,224 @@
+---
+title: '安装与配置指南'
+description: '在 macOS、Windows 和 Linux 上下载并配置 VetroLog。'
+---
+
+VetroLog 作为免费、预编译的独立应用程序，提供 **macOS**、**Windows** 和 **Linux** 版本。无需繁琐的安装脚本或云端账号登录。
+
+![VetroLog 桌面端应用界面](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## ⚡ 按平台直接下载
+
+选择您的操作系统，立即开始下载：
+
+### VS Code 扩展
+
+#### 🧩 官方 Visual Studio Code 扩展
+
+可直接从 [Visual Studio 应用商店](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog)在 Visual Studio Code 内安装 VetroLog：
+
+[从应用商店安装](https://marketplace.visualstudio.com/items?itemName=vetrolog.vetrolog) · [在 VS Code 中打开](vscode:extension/vetrolog.vetrolog) · [阅读扩展使用指南](/docs/vetrolog/deployment-and-modes/vscode-extension)
+
+`官方商店认证` `macOS · Windows · Linux` `v1.6.0`
+
+##### 在 VS Code 内一键安装：
+
+1. 按下 `Ctrl+Shift+X`（macOS 上为 `Cmd+Shift+X`）打开 **扩展（Extensions）** 面板。
+2. 搜索 **`VetroLog`**。
+3. 点击 **安装（Install）**。
+
+##### 命令行安装：
+
+```bash
+code --install-extension vetrolog.vetrolog
+```
+
+### macOS
+
+#### 🍺 方式 A：Homebrew Cask（推荐）
+
+使用官方 Tap 直接安装 VetroLog：
+
+```bash
+brew install tanvirul-swe/tap/vetrolog
+```
+
+或者先添加 Tap 再安装：
+
+```bash
+brew tap tanvirul-swe/tap
+brew install --cask vetrolog
+```
+
+---
+
+#### 📦 方式 B：直接下载 DMG 安装包
+
+[下载 macOS DMG（通用版）](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.dmg) · [下载 .zip 压缩包](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-macOS-Universal.zip)
+
+`Apple Silicon (M1/M2/M3/M4)` `Intel Mac (x86_64)` `通用 64 位`
+
+1. **下载安装程序**：点击上方的 **下载 macOS DMG（通用版）** 按钮。
+2. **挂载磁盘映像**：双击下载的 `VetroLog-macOS-Universal.dmg` 文件。
+3. **安装到“应用程序”**：将 **VetroLog.app** 图标拖拽到 **Applications（应用程序）** 文件夹中。
+4. **启动 VetroLog**：从“应用程序”文件夹、启动台（Launchpad）或聚焦搜索（`Cmd + Space` → `VetroLog`）打开 VetroLog。
+
+> [!WARNING]
+> **macOS Gatekeeper 首次启动提示**
+> 由于 VetroLog 为开源软件且未加入 Apple 付费开发者公证计划，macOS 可能会弹出 Gatekeeper 安全提示（_“无法打开 VetroLog，因为无法验证开发者”_）。
+>
+> **一键打开方式：**
+>
+> - 在 `/Applications` 中右键点击（或按住 Control 点击）`VetroLog.app` 并选择 **打开**，然后在弹窗中再次点击 **打开**。
+> - 或在终端中运行以下命令：
+>   ```bash
+>   xattr -d com.apple.quarantine /Applications/VetroLog.app
+>   ```
+
+### Windows
+
+#### 🪟 方式 A：WinGet（Windows 官方包管理器）
+
+Windows 10 与 Windows 11 默认内置：
+
+```powershell
+winget install Hifzio.VetroLog
+```
+
+---
+
+#### 🍨 方式 B：Scoop
+
+深受命令行开发者和高级用户欢迎：
+
+```powershell
+scoop install https://raw.githubusercontent.com/Tanvirul-swe/vetrolog/main/distribution/scoop/vetrolog.json
+```
+
+---
+
+#### 📦 方式 C：免安装绿色便携版 ZIP
+
+[下载便携版 ZIP (.zip)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Windows-x64-Portable.zip)
+
+1. 下载 `VetroLog-Windows-x64-Portable.zip`。
+2. 将压缩包解压到任意文件夹（例如 `C:\Tools\VetroLog`）。
+3. 双击 `vetrolog.exe` 即可直接运行，无需管理员权限。
+
+### Linux
+
+#### 🛍️ 方式 A：Snap 商店 / Ubuntu 应用中心
+
+适用于 Ubuntu、Debian、Fedora 和 openSUSE：
+
+```bash
+sudo snap install vetrolog
+```
+
+---
+
+#### 🏹 方式 B：Arch 用户软件仓库（AUR）
+
+适用于 Arch Linux、Manjaro 和 EndeavourOS：
+
+```bash
+yay -S vetrolog-bin
+```
+
+---
+
+#### 📦 方式 C：Debian / Ubuntu 安装包（`.deb`）
+
+[下载 Debian / Ubuntu (.deb)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-amd64.deb) · [下载 Tarball (.tar.gz)](https://github.com/Tanvirul-swe/vetrolog/releases/latest/download/VetroLog-Linux-x64.tar.gz)
+
+1. **下载安装包**：点击上方的 **下载 Debian / Ubuntu (.deb)**。
+2. **通过终端安装**：
+   ```bash
+   sudo dpkg -i VetroLog-Linux-amd64.deb
+   # 如果缺少依赖项，可执行以下命令自动解决：
+   sudo apt-get install -f
+   ```
+3. **启动**：从应用抽屉打开，或在终端中运行 `vetrolog`。
+
+---
+
+#### 📦 方式 D：独立 Tarball 压缩包（适用于所有 Linux 发行版）
+
+1. 下载并解压 `VetroLog-Linux-x64.tar.gz`：
+   ```bash
+   tar -xvf VetroLog-Linux-x64.tar.gz
+   cd VetroLog-Linux-x64
+   ./vetrolog
+   ```
+
+> [!NOTE]
+> **Linux 系统依赖项**
+> VetroLog 使用原生 GTK3 和 WebKit 引擎。请确保您的发行版已安装以下运行时库：
+>
+> - **Debian / Ubuntu**：`sudo apt install libgtk-3-0 libwebkit2gtk-4.0-37`（或 `libwebkit2gtk-4.1-0`）
+> - **Fedora**：`sudo dnf install gtk3 webkit2gtk4.1`
+> - **Arch**：`sudo pacman -S gtk3 webkit2gtk-4.1`
+
+---
+
+## 🌐 无头 Web 服务模式（Docker 与远程主机）
+
+如果您正在无桌面环境的 Linux 虚拟机、远程服务器或 Docker 容器中进行开发，VetroLog 内置了无头 Web 服务模式：
+
+```bash
+# 将 VetroLog 作为本地 Web 服务器启动（默认：http://localhost:8787）
+./vetrolog --web
+
+# 或指定自定义端口
+./vetrolog --web --port 9090
+
+# 或禁止在启动时自动打开浏览器
+./vetrolog --web --no-browser
+```
+
+只需在您喜欢的浏览器（Google Chrome、Safari、Firefox、Edge）中打开 **`http://localhost:8787`** 即可使用。
+
+---
+
+## 🛠️ 从源码构建
+
+如果您希望参与贡献或从源码编译 VetroLog：
+
+### 前置依赖
+
+- **Go 1.22+**：[golang.org](https://go.dev/)
+- **Node.js 20+** 与 **npm**：[nodejs.org](https://nodejs.org/)
+- **Wails v2 CLI**：
+  ```bash
+  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  ```
+
+### 构建步骤
+
+```bash
+# 1. 克隆代码仓库
+git clone https://github.com/Tanvirul-swe/vetrolog.git
+cd vetrolog
+
+# 2. 安装前端依赖
+cd frontend && npm install && cd ..
+
+# 3. 以实时热重载开发模式运行
+wails dev
+
+# 4. 或编译生产发行版二进制文件
+wails build
+```
+
+编译生成的原生可执行文件位于 `build/bin/` 目录中。
+
+---
+
+## 🚀 下一步
+
+安装并打开 VetroLog 后：
+
+- 跟随 **[3 分钟快速上手教程](/docs/vetrolog/getting-started/quickstart)** 检查您的第一个数据库。
+- 了解面向已连接手机与模拟器的 **[自动 ADB 设备发现](/docs/vetrolog/core-features/adb-discovery)** 机制。

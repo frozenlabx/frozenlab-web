@@ -1,0 +1,14 @@
+{
+  "title": "VetroLog",
+  "description": "मोबाइल डेवलपर्स के लिए ज़ीरो-कॉन्फ़िग डेस्कटॉप SQLite डेटाबेस इंस्पेक्टर",
+  "root": true,
+  "pages": [
+    "index",
+    "getting-started",
+    "core-features",
+    "sql-playground",
+    "framework-guides",
+    "deployment-and-modes",
+    "troubleshooting"
+  ]
+}

@@ -1,11 +1,21 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { GitPullRequest, ArrowRight, BookOpen, Heart } from 'lucide-react';
+import { DocsLink } from '@/components/docs/docs-link';
 import { GithubIcon } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
+import { DEFAULT_LOCALE } from '@/config/i18n';
+import { getUiDictionary } from '@/lib/i18n-ui';
 import { siteConfig } from '@/config/site';
 
-export function ContributeCTA() {
+interface ContributeCTAProps {
+  locale?: string;
+}
+
+export function ContributeCTA({ locale = DEFAULT_LOCALE }: ContributeCTAProps = {}) {
+  const dict = getUiDictionary(locale);
+  const copy = dict.home.contributeCta;
+
   return (
     <section className="py-16 md:py-24">
       <div className="container">
@@ -19,17 +29,15 @@ export function ContributeCTA() {
           <div className="relative z-10 max-w-2xl">
             <div className="border-frozen-cyan/30 bg-frozen-cyan/10 text-frozen-cyan mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs">
               <GitPullRequest className="h-3.5 w-3.5" />
-              <span>Open for Contribution & Sponsorship</span>
+              <span>{copy.eyebrow}</span>
             </div>
 
             <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
-              Build with FrozenLab
+              {copy.title}
             </h2>
 
             <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
-              Whether you are refining documentation, filing reproduction test cases,
-              sponsoring the infrastructure, or proposing new developer tools, FrozenLab
-              welcomes constructive open-source participation from developers worldwide.
+              {copy.description}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -39,16 +47,16 @@ export function ContributeCTA() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <span>Contribution Guide</span>
+                  <span>{copy.guideCta}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
 
               <Button asChild variant="outline" size="default" className="gap-2">
-                <Link href="/docs">
+                <DocsLink href="/docs" locale={locale}>
                   <BookOpen className="text-frozen-cyan h-4 w-4" />
-                  <span>Documentation Portal</span>
-                </Link>
+                  <span>{copy.portalCta}</span>
+                </DocsLink>
               </Button>
 
               <Button
@@ -59,14 +67,14 @@ export function ContributeCTA() {
               >
                 <Link href={siteConfig.links.sponsor} target="_blank" rel="noreferrer">
                   <Heart className="h-4 w-4 fill-pink-500 text-pink-500" />
-                  <span>Sponsor</span>
+                  <span>{copy.sponsorCta}</span>
                 </Link>
               </Button>
 
               <Button asChild variant="ghost" size="default" className="gap-2">
                 <Link href={siteConfig.links.github} target="_blank" rel="noreferrer">
                   <GithubIcon className="h-4 w-4" />
-                  <span>GitHub</span>
+                  <span>{copy.githubCta}</span>
                 </Link>
               </Button>
             </div>

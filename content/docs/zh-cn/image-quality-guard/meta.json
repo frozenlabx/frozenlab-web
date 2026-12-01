@@ -1,0 +1,6 @@
+{
+  "title": "Image Quality Guard",
+  "description": "自动化图像校验与质量保障护栏",
+  "root": true,
+  "pages": ["index", "getting-started", "installation", "usage"]
+}

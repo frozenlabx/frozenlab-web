@@ -1,0 +1,48 @@
+---
+title: 'Image Quality Guard से शुरुआत करें'
+description: 'इमेज गुणवत्ता मानकों को स्कैन करने और लागू करने के लिए क्विक-स्टार्ट वॉकथ्रू।'
+---
+
+# Image Quality Guard से शुरुआत करें
+
+Image Quality Guard एक स्टैंडअलोन कमांड-लाइन सत्यापन टूल और एक स्वचालित CI जांच दोनों के रूप में कार्य करता है।
+
+## पाइपलाइन आर्किटेक्चर
+
+```
+[Repository Assets]
+       │
+       ▼
+[Image Quality Guard Analyzer] ──> [Format & Metadata Inspection]
+       │                        ──> [Byte Budget Verification]
+       │                        ──> [Aspect & Dimension Bounds]
+       ▼
+[Validation Report] ──> Pass (CI Success) / Fail (Non-zero exit code)
+```
+
+## कॉन्फ़िगरेशन फ़ाइल बनाना
+
+अपनी रिपॉज़िटरी के रूट में एक `image-guard.config.json` फ़ाइल बनाएँ:
+
+```json
+{
+  "include": ["public/images/**/*", "assets/**/*"],
+  "rules": {
+    "maxFileSizeKb": 250,
+    "allowedFormats": ["webp", "avif", "svg"],
+    "maxWidth": 2560,
+    "maxHeight": 1440
+  }
+}
+```
+
+## एसेट ऑडिट चलाना
+
+अपनी एसेट्स डायरेक्टरी पर गार्ड टूल चलाएँ:
+
+```bash
+npx image-quality-guard scan
+```
+
+> [!NOTE]
+> _मेंटेनर सूचना:_ सटीक CLI आर्गुमेंट फ़्लैग्स और एग्ज़िट कोड्स का विवरण [उपयोग निर्देश](/docs/image-quality-guard/usage) और [प्रोजेक्ट README](https://github.com/frozenlabx/image_quality_guard) में दिया गया है।

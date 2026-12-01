@@ -1,0 +1,97 @@
+---
+title: 'CI/CD और मल्टी-प्लेटफ़ॉर्म रिलीज़ पाइपलाइन'
+description: 'CI/CD पाइपलाइनों में मोबाइल डेटाबेस स्कीमा सत्यापन और रिलीज़ जांच को स्वचालित करें।'
+---
+
+VetroLog macOS, Windows और Linux पर क्रॉस-प्लेटफ़ॉर्म संकलन (compilation), पैकेजिंग और वितरण को पूरी तरह से स्वचालित करने के लिए **GitHub Actions** का उपयोग करता है।
+
+---
+
+## 🏗️ रिलीज़ पाइपलाइन आर्किटेक्चर
+
+जब भी कोई सिमेंटिक वर्ज़न टैग (उदा. `v1.2.0`) GitHub पर पुश किया जाता है, तो [`.github/workflows/release.yml`](https://github.com/Tanvirul-swe/vetrolog/blob/main/.github/workflows/release.yml) एक 3-तरफ़ा समानांतर (parallel) बिल्ड मैट्रिक्स निष्पादित करता है:
+
+```mermaid
+graph TD
+    A["git tag vX.Y.Z && git push origin vX.Y.Z"] --> B["GitHub Actions: release.yml"]
+
+    subgraph Matrix ["समानांतर मल्टी-प्लेटफ़ॉर्म मैट्रिक्स"]
+        B --> C["macOS रनर (macos-latest)"]
+        B --> D["Windows रनर (windows-latest)"]
+        B --> E["Linux रनर (ubuntu-22.04)"]
+
+        C -->|"wails build -platform darwin/universal"| F["VetroLog-macOS-Universal.dmg <br/> VetroLog-macOS-Universal.zip"]
+        D -->|"wails build -platform windows/amd64 -nsis"| G["vetrolog-amd64-installer.exe <br/> VetroLog-Windows-x64-Portable.zip"]
+        E -->|"wails build -platform linux/amd64"| H["VetroLog-Linux-amd64.deb <br/> VetroLog-Linux-x64.tar.gz"]
+    end
+
+    F --> I["आधिकारिक GitHub रिलीज़ प्रकाशित करें"]
+    G --> I
+    H --> I
+
+    I --> J["इन-ऐप अपडेट चेकर उपयोगकर्ताओं को सूचित करता है"]
+```
+
+---
+
+## 📦 बिल्ड मैट्रिक्स आर्टिफैक्ट्स
+
+### 1. macOS यूनिवर्सल (`macos-latest`)
+
+- **यूनिवर्सल फ़ैट बाइनरी**: इसमें **Apple Silicon (M1/M2/M3/M4)** और **Intel x86_64** दोनों के लिए मशीन स्लाइस शामिल हैं।
+- **DMG पैकेज**: एक सहज ड्रैग-टू-Applications इंस्टॉलर प्रदान करने के लिए `create-dmg` के साथ निर्मित।
+- **ZIP आर्काइव**: पोर्टेबल अनज़िपिंग के लिए `ditto` के साथ निर्मित।
+
+### 2. Windows x64 (`windows-latest`)
+
+- **NSIS इंस्टॉलर**: गाइडेड इंस्टॉलेशन विज़ार्ड के साथ `vetrolog-amd64-installer.exe`।
+- **पोर्टेबल आर्काइव**: कहीं भी एक्सट्रैक्ट करके चलाने के लिए तैयार `VetroLog-Windows-x64-Portable.zip`।
+
+### 3. Linux x64 (`ubuntu-22.04`)
+
+- **Debian / Ubuntu पैकेज**: `.desktop` मेनू एंट्री और 512x512 ऐप आइकन के साथ `VetroLog-Linux-amd64.deb`।
+- **Tarball**: Arch, Fedora, openSUSE और अन्य डिस्ट्रीब्यूशन के लिए `VetroLog-Linux-x64.tar.gz`।
+
+---
+
+## 🔔 इन-ऐप वर्ज़न चेकर मैकेनिक्स
+
+VetroLog में एक हल्का क्लाइंट-साइड अपडेट चेकर (`useUpdateChecker.ts`) शामिल है:
+
+1. लॉन्च होने पर, फ्रंटएंड यह क्वेरी करता है:
+   ```http
+   GET https://api.github.com/repos/Tanvirul-swe/vetrolog/releases/latest
+   ```
+2. नवीनतम प्रकाशित `tag_name` (उदा. `v1.2.0`) की तुलना ऐप के आंतरिक `CURRENT_VERSION` से करता है।
+3. यदि कोई अपडेट मिलता है, तो शीर्ष हेडर बैज एक एम्बर संकेतक के साथ पल्स करता है:
+   ```
+   [ ✨ Update v1.2.0 ↗ ]
+   ```
+4. बैज पर क्लिक करने से उपयोगकर्ता के डिफ़ॉल्ट ब्राउज़र में GitHub Releases डाउनलोड पेज खुल जाता है।
+
+---
+
+## 🚀 नई रिलीज़ कैसे प्रकाशित करें
+
+VetroLog का नया संस्करण रिलीज़ करने के लिए:
+
+1. `frontend/src/features/updater/useUpdateChecker.ts` में `CURRENT_VERSION` अपडेट करें।
+2. बदलावों को कमिट करें और `main` पर पुश करें:
+   ```bash
+   git add -A
+   git commit -m "chore: bump version to v1.2.0"
+   git push origin main
+   ```
+3. एक एनोटेटेड Git टैग बनाएँ और पुश करें:
+   ```bash
+   git tag -a v1.2.0 -m "Release v1.2.0: Multi-tab Playground and Gemini 2.5 AI"
+   git push origin v1.2.0
+   ```
+4. GitHub Actions सभी 6 प्लेटफ़ॉर्म पैकेज बिल्ड करेगा और स्वचालित रूप से रिलीज़ प्रकाशित कर देगा!
+
+---
+
+## अगले चरण
+
+- यदि आपको किसी सेटअप समस्या का सामना करना पड़ता है तो **[सामान्य समस्याएँ](/docs/vetrolog/troubleshooting/common-issues)** देखें।
+- **[अक्सर पूछे जाने वाले प्रश्न (FAQ)](/docs/vetrolog/troubleshooting/faq)** ब्राउज़ करें।

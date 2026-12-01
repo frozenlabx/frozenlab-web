@@ -5,6 +5,7 @@
 ## Type of Change
 
 - [ ] Documentation update or addition
+- [ ] Localization / translation (see `TRANSLATIONS.md`)
 - [ ] Bug fix
 - [ ] New project registration
 - [ ] Architectural improvement / refactoring

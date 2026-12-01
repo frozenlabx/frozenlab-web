@@ -1,0 +1,70 @@
+---
+title: 'Flutter-Kick परिचय'
+description: 'ओपन-सोर्स Flutter और Android SDK इंस्टॉलर जो Android Studio के बिना संपूर्ण हेडलेस Flutter डेवलपमेंट वातावरण तैयार करता है।'
+---
+
+# Flutter-Kick
+
+**Flutter-Kick** एक ओपन-सोर्स Flutter और Android SDK ऑटोमेटेड इंस्टॉलर है जो Android Studio के बिना संपूर्ण हेडलेस Flutter डेवलपमेंट एनवायरनमेंट सेटअप करता है (लगभग **4+ GB डिस्क स्पेस की बचत**)।
+
+Windows, macOS या Linux पर केवल एक कमांड से Flutter SDK, Android SDK कमांड-लाइन टूल्स, Java JDK, Gradle, Android NDK और CMake इंस्टॉल करें।
+
+आधिकारिक रिपॉज़िटरी: [github.com/frozenlabx/flutter-kick](https://github.com/frozenlabx/flutter-kick)
+
+---
+
+## 📺 1-मिनट वीडियो वॉकथ्रू
+
+60 सेकंड में संपूर्ण फ़ीचर टूर देखें — स्मार्ट टूल डिटेक्शन, इंटरैक्टिव सेटअप और टूलचेन डायग्नोस्टिक्स:
+
+[![Flutter-Kick 1-मिनट वीडियो वॉकथ्रू](https://img.youtube.com/vi/Fv6xu2NfKRg/maxresdefault.jpg)](https://www.youtube.com/watch?v=Fv6xu2NfKRg)
+
+---
+
+## Flutter-Kick क्यों उपयोग करें?
+
+Android के लिए Flutter सेटअप करने में सामान्यतः पूरा **Android Studio** डाउनलोड करना पड़ता है, जिसकी GUI व एमुलेटर फ़ाइलें CI/CD एजेंट्स और हल्के सेटअप में आवश्यक नहीं होतीं:
+
+```
+सामान्य सेटअप:       Android Studio (4+ GB) + SDK + NDK + Flutter = ~8-10 GB
+Flutter-Kick सेटअप: हेडलेस SDK + NDK + टूल्स + Flutter          = ~2.5 GB
+```
+
+मुख्य विशेषताएँ:
+
+- **4+ GB डिस्क बचत**: केवल कमांड-लाइन टूल्स, Android प्लेटफ़ॉर्म, Build-Tools, NDK, CMake, Gradle और Flutter SDK इंस्टॉल करता है।
+- **स्मार्ट टूल डिटेक्शन**: सिस्टम में पहले से मौजूद JDK (17/21), Android SDK, Gradle और Flutter को पहचानकर पुनः उपयोग करता है।
+- **डायग्नोस्टिक डॉक्टर व ऑटो-फ़िक्स**: `--doctor` से टूलचेन जांचें और `--fix` से त्रुटियाँ स्वतः ठीक करें।
+- **समानांतर डाउनलोड**: लाइव प्रोग्रेस बार के साथ तेज़ मल्टी-थ्रेडेड डाउनलोडिंग।
+- **स्मार्ट NDK रेज़ोल्यूशन**: आंशिक वर्ज़न (जैसे `28.0`) को पूर्ण LTS रिलीज़ (`28.0.13004108`) में स्वतः मैप करता है।
+- **जीरो-फ़्रिक्शन CI/CD**: GitHub Actions, GitLab CI या Docker में एक-पंक्ति गैर-इंटरैक्टिव इंस्टॉलेशन।
+
+---
+
+## ⚡ 1-मिनट क्विक स्टार्ट
+
+अपने टर्मिनल में नीचे दिया गया कमांड चलाएँ:
+
+### macOS और Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash
+```
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.ps1 | iex
+```
+
+---
+
+## डॉक्यूमेंटेशन नेविगेशन
+
+विस्तृत गाइड व संदर्भ पृष्ठ देखें:
+
+- [क्विक स्टार्ट](/docs/flutter-kick/quickstart) — इंटरैक्टिव मोड, CI/CD सेटअप और सत्यापन।
+- [इंस्टॉलेशन गाइड](/docs/flutter-kick/installation) — समर्थित OS और शेल कॉन्फ़िगरेशन।
+- [टूलचेन घटक](/docs/flutter-kick/components) — OpenJDK, cmdline-tools, NDK, CMake और Flutter चैनल विवरण।
+- [डायग्नोस्टिक्स और निवारण](/docs/flutter-kick/diagnostics) — `--doctor` और `--fix` के साथ स्वचालित सुधार।
+- [CLI संदर्भ](/docs/flutter-kick/cli-reference) — `install.sh` और `install.ps1` फ़्लैग्स की संपूर्ण सूची।

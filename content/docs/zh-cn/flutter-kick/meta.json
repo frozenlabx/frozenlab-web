@@ -1,0 +1,13 @@
+{
+  "title": "Flutter-Kick",
+  "description": "无头 Android SDK 与 Flutter 工具链自动化引导安装器",
+  "root": true,
+  "pages": [
+    "index",
+    "quickstart",
+    "installation",
+    "components",
+    "diagnostics",
+    "cli-reference"
+  ]
+}

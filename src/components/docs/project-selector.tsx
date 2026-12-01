@@ -6,16 +6,29 @@ import { AppImage as Image } from '@/components/ui/image';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Check } from 'lucide-react';
 import { getAllProjects } from '@/config/projects';
+import { localizeDocsHref, stripLocalePrefix } from '@/config/i18n';
+import { getUiDictionary } from '@/lib/i18n-ui';
 import { cn } from '@/lib/utils';
 
-export function ProjectSelector() {
+interface ProjectSelectorProps {
+  locale?: string;
+}
+
+export function ProjectSelector({ locale }: ProjectSelectorProps) {
   const [open, setOpen] = React.useState(false);
   const pathname = usePathname();
   const projects = getAllProjects();
+  const { locale: detectedLocale, canonicalPath } = stripLocalePrefix(pathname);
+  const activeLocale = locale ?? detectedLocale;
+  const dict = getUiDictionary(activeLocale);
 
-  // Determine current active project based on URL path (/docs/[project-slug]/...)
+  // Determine current active project based on canonical URL path (/docs/[project-slug]/...)
   const currentProject =
-    projects.find((p) => pathname.startsWith(`/docs/${p.slug}`)) ?? projects[0];
+    projects.find(
+      (p) =>
+        canonicalPath === `/docs/${p.slug}` ||
+        canonicalPath.startsWith(`/docs/${p.slug}/`),
+    ) ?? projects[0];
 
   React.useEffect(() => {
     setOpen(false);
@@ -24,13 +37,14 @@ export function ProjectSelector() {
   return (
     <div className="relative mb-4 w-full">
       <div className="text-muted-foreground mb-1.5 px-1 font-mono text-[11px] tracking-wider uppercase">
-        Documentation Scope
+        {dict.docs.scopeLabel}
       </div>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className="border-border bg-card/80 hover:border-frozen-cyan/50 hover:bg-frozen-secondary/50 flex w-full items-center justify-between rounded-lg border p-2.5 text-left text-sm shadow-sm transition-all"
         aria-expanded={open}
-        aria-label="Select documentation project"
+        aria-label={dict.docs.selectProjectAriaLabel}
       >
         <div className="flex items-center gap-2.5 truncate">
           {currentProject?.logo && (
@@ -48,7 +62,10 @@ export function ProjectSelector() {
               {currentProject?.name}
             </div>
             <div className="text-muted-foreground truncate text-[10px]">
-              {currentProject?.category}
+              {currentProject
+                ? (dict.projectsPage.categories[currentProject.category] ??
+                  currentProject.category)
+                : ''}
             </div>
           </div>
         </div>
@@ -73,7 +90,7 @@ export function ProjectSelector() {
               return (
                 <Link
                   key={project.id}
-                  href={project.docsUrl}
+                  href={localizeDocsHref(project.docsUrl, activeLocale)}
                   className={cn(
                     'flex items-center justify-between rounded-md p-2 text-xs transition-colors',
                     isActive
@@ -94,7 +111,8 @@ export function ProjectSelector() {
                     <div className="truncate">
                       <div className="font-medium">{project.name}</div>
                       <div className="text-muted-foreground/80 text-[10px]">
-                        {project.category}
+                        {dict.projectsPage.categories[project.category] ??
+                          project.category}
                       </div>
                     </div>
                   </div>

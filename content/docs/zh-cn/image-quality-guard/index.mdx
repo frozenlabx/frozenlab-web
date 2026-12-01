@@ -1,0 +1,31 @@
+---
+title: 'Image Quality Guard 概览'
+description: '面向现代静态资源构建流水线的确定性图像校验与质量保障工具。'
+---
+
+# Image Quality Guard
+
+**Image Quality Guard** 是由 FrozenLab 开发的开源静态资源校验工具，用于在前端代码仓库和持续集成（CI）流水线中强制执行确定性的图像体积、分辨率与压缩质量标准。
+
+官方代码仓库：[github.com/frozenlabx/image_quality_guard](https://github.com/frozenlabx/image_quality_guard)
+
+## 为什么需要 Image Quality Guard？
+
+未经压缩或尺寸失控的图片资源经常给生产 Web 应用带来严重性能回退：
+
+- 过大的图片体积显著拖慢核心网页指标（特别是 LCP）。
+- 超高分辨率图片消耗过量客户端内存。
+- 格式规范不统一（例如直接提交未压缩的 PNG 而非 WebP/AVIF）。
+
+Image Quality Guard 可作为 Pull Request 阶段的安全网，在资源合入主干前及时拦截不合规图像。
+
+## 文档索引
+
+| 章节                                                  | 说明                                      |
+| :---------------------------------------------------- | :---------------------------------------- |
+| [快速开始](/docs/image-quality-guard/getting-started) | 校验工作流概览与推荐预设规则。            |
+| [安装指南](/docs/image-quality-guard/installation)    | CLI 安装步骤与项目依赖配置。              |
+| [使用说明](/docs/image-quality-guard/usage)           | CLI 命令、配置 Schema 与 CI/CD 集成示例。 |
+
+> [!NOTE]
+> 项目当前处于 Alpha 阶段，功能规划与进展可在 [GitHub Issue Tracker](https://github.com/frozenlabx/image_quality_guard/issues) 查看。

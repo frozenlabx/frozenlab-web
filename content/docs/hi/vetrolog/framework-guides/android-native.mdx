@@ -1,0 +1,88 @@
+---
+title: 'नेटिव Android गाइड (Room और SQLite)'
+description: 'नेटिव Android Kotlin और Java ऐप्स में Room और SQLite डेटाबेस की जांच और डिबगिंग करें।'
+---
+
+Kotlin या Java का उपयोग करने वाले नेटिव Android डेवलपर्स के लिए, प्रमुख डेटा संग्रहण लाइब्रेरी **Android Room** (SQLite के ऊपर निर्मित) है।
+
+VetroLog सभी Room डेटाबेस, मानक `SQLiteOpenHelper` इम्प्लीमेंटेशन और `SharedPreferences` XML फ़ाइलों के लिए ज़ीरो-कॉन्फ़िग इंस्पेक्शन प्रदान करता है।
+
+---
+
+## 📂 नेटिव Android डेटा कहाँ संग्रहीत करता है
+
+Android ऐप-प्राइवेट डेटा को सैंडबॉक्स सबडायरेक्टरीज़ में संग्रहीत करता है:
+
+1. **SQLite और Room डेटाबेस**:
+   ```
+   /data/data/<package_name>/databases/<database_name>.db
+   /data/data/<package_name>/databases/<database_name>.db-wal
+   /data/data/<package_name>/databases/<database_name>.db-shm
+   ```
+2. **Android SharedPreferences**:
+   ```
+   /data/data/<package_name>/shared_prefs/<name>.xml
+   ```
+
+> [!NOTE]
+> **SharedPreferences इंस्पेक्शन**:
+> VetroLog न केवल SQLite डेटाबेस ढूँढता है, बल्कि XML `shared_prefs/` फ़ाइलों को भी पठनीय की-वैल्यू (key-value) टेबल्स में पार्स करता है!
+
+---
+
+## 🚀 इंस्पेक्शन के लिए अपना Android ऐप चलाना
+
+1. **Android Studio** में अपना प्रोजेक्ट खोलें।
+2. डिवाइस मेनू से कोई कनेक्टेड फ़ोन या एमुलेटर चुनें।
+3. हरे रंग के **Run (▶)** या **Debug (🐞)** बटन पर क्लिक करें।
+   - Gradle के माध्यम से बनाए गए डिबग बिल्ड्स में मर्ज किए गए `AndroidManifest.xml` के अंदर स्वचालित रूप से `android:debuggable="true"` शामिल होता है।
+4. **VetroLog** खोलें।
+5. हेडर से अपना डिवाइस चुनें और अपना एप्लिकेशन पैकेज चुनें (उदा. `com.example.androidapp (Active)`)।
+6. आपका Room डेटाबेस और उसकी एंटिटीज़ तुरंत साइडबार में लोड हो जाएँगी।
+
+![VetroLog नेटिव Android Room डेटाबेस का निरीक्षण करते हुए](/images/projects/vetrolog/images/live_inspector_hero.png)
+
+---
+
+## 🔄 Room LiveData और Kotlin Flow रिएक्टिविटी
+
+Android Room टेबल बदलावों पर नज़र रखने के लिए इनवैलिडेशन ट्रैकर्स का उपयोग करता है। जब आप अपने DAO में रिएक्टिव क्वेरीज़ का उपयोग करते हैं:
+
+![Android Room DataGrid व्यू](/images/projects/vetrolog/images/datagrid_view.png)
+
+```kotlin
+@Dao
+interface UserDao {
+    @Query("SELECT * FROM users ORDER BY name ASC")
+    fun observeAllUsers(): Flow<List<UserEntity>>
+}
+```
+
+जब आप VetroLog में रिकॉर्ड्स को एडिट या डिलीट करते हैं:
+
+1. VetroLog ADB के माध्यम से बदलाव को SQLite टेबल में कमिट करता है।
+2. Room का SQLite ट्रिगर / कंटेंट ऑब्ज़र्वर सक्रिय होता है।
+3. Kotlin `Flow` या `LiveData` स्वचालित रूप से आपके UI को नई सूची भेज देता है!
+
+---
+
+## 🛠️ अनुशंसित Room कॉन्फ़िगरेशन
+
+`Room.databaseBuilder()` के साथ अपना Room डेटाबेस बनाते समय, यदि आप एक से अधिक प्रोसेस से राइट ऑपरेशंस करते हैं तो सुनिश्चित करें कि मल्टी-इंस्टेंस इनवैलिडेशन सक्षम है:
+
+```kotlin
+val db = Room.databaseBuilder(
+    context.applicationContext,
+    AppDatabase::class.java,
+    "app_database.db"
+)
+    .enableMultiInstanceInvalidation()
+    .build()
+```
+
+---
+
+## अगले चरण
+
+- Room `@Query` प्रदर्शन को ऑप्टिमाइज़ करने के लिए **[इंडेक्स एडवाइज़र](/docs/vetrolog/sql-playground/index-advisor)** का उपयोग करें।
+- ADB समस्या निवारण के लिए **[सामान्य समस्याएँ गाइड](/docs/vetrolog/troubleshooting/common-issues)** देखें।

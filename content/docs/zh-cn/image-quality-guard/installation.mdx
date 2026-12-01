@@ -1,0 +1,36 @@
+---
+title: '安装 Image Quality Guard'
+description: '将 Image Quality Guard 作为本地开发依赖或独立 CLI 工具进行安装。'
+---
+
+# 安装 Image Quality Guard
+
+Image Quality Guard 既可集成到现有的 Node.js 代码仓库中，也可以通过包运行器按需执行。
+
+## 本地项目安装
+
+将其添加为开发依赖：
+
+```bash
+# 使用 pnpm
+pnpm add -D @frozenlab/image-quality-guard
+
+# 使用 npm
+npm install --save-dev @frozenlab/image-quality-guard
+```
+
+## 全局 / CI 执行
+
+在未启用本地依赖缓存的 CI 运行器中，可通过包运行器直接调用：
+
+```bash
+npx @frozenlab/image-quality-guard check
+```
+
+## 系统要求
+
+- Node.js >= 18.0.0
+- 操作系统：macOS、Linux、Windows（x64 / arm64）
+
+> [!NOTE]
+> _维护者提示：_ 如果从源码构建原生资源检查模块，请确保您的构建工具链中已安装标准 C++ 编译器。详情请参阅 [github.com/frozenlabx/image_quality_guard](https://github.com/frozenlabx/image_quality_guard)。

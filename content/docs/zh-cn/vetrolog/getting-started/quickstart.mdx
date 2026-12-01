@@ -1,0 +1,82 @@
+---
+title: '3 分钟快速上手'
+description: '在 3 分钟内上手 VetroLog 并实时检查您的移动端数据库。'
+---
+
+只需 3 分钟，即可上手 VetroLog 并实时检查您的移动端数据库。
+
+---
+
+## 第 1 步：在设备上启用 USB 调试
+
+VetroLog 通过 **Android 调试桥（ADB）** 直接与 Android 设备通信。
+
+### Android 实体手机：
+
+1. 打开手机上的 **设置**。
+2. 点击 **关于手机** 并找到 **版本号（Build Number）**。
+3. 连续点击 **版本号** 7 次，直到看到提示：_“您已处于开发者模式！”_（_"You are now a developer!"_）。
+4. 返回 **设置 > 系统 > 开发者选项**。
+5. 开启 **USB 调试** 开关。
+6. 使用 USB 数据线将手机连接至电脑。
+7. 在手机屏幕上点击允许 **“允许 USB 调试吗？”** 弹窗提示。
+
+> [!NOTE]
+> **正在使用 Android 模拟器？**
+> Android Studio 中的模拟器默认已开启 USB 调试。直接启动模拟器即可！
+
+通过运行以下命令确认设备已被识别：
+
+```bash
+adb devices
+```
+
+您应该会看到您的设备 ID，且状态显示为 `device`：
+
+```text
+List of devices attached
+ZD222RN8B5       device
+```
+
+---
+
+## 第 2 步：以 Debug 模式启动应用
+
+VetroLog 通过 Android 安全的 `run-as` 工具访问数据库文件，该机制仅对包含 `android:debuggable="true"` 编译标志的应用生效：
+
+- **Flutter**：
+  ```bash
+  flutter run
+  ```
+- **React Native**：
+  ```bash
+  npx react-native run-android
+  ```
+- **Android 原生（Kotlin / Java）**：
+  在 Android Studio 中点击 **Run (▶)** 按钮运行。
+
+---
+
+## 第 3 步：在 VetroLog 中连接与检查
+
+1. 启动 **VetroLog**。
+2. 查看顶部标题栏：
+   - **设备选择器（Device Selector）**：自动选中您已连接的设备（例如 `📱 motorola_edge_50`）。
+   - **应用包选择器（App Package Selector）**：自动高亮显示手机上可调试的应用（例如 `📦 aunkur (Active)`）。
+
+![VetroLog 设备与应用自动发现](/images/projects/vetrolog/demos/quickstart_tour.webp)
+
+3. 在左侧边栏中，点击任意数据库即可展开其中的数据表。
+4. 点击任意数据表（例如 `general_info_table`），即可在 DataGrid 数据网格中查看实时记录：
+
+![VetroLog DataGrid 数据网格视图](/images/projects/vetrolog/images/datagrid_view.png)
+
+> [!TIP]
+> **恭喜！** 您现在已经无需集成任何 SDK 代码即可检查实时运行中的移动端数据库。
+
+---
+
+## 下一步
+
+- 了解 **[实时 WAL 同步](/docs/vetrolog/core-features/wal-realtime-sync)** 如何在手机写入数据库时自动更新您的界面数据。
+- 探索 **[智能 SQL 演练场](/docs/vetrolog/sql-playground/overview)**，体验多标签页查询执行与 AI 查询优化。
