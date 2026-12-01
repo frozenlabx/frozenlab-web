@@ -1,0 +1,99 @@
+---
+title: Combined Guards & Policies
+description: Require roles, permissions, and runtime conditions together with CombinedGuard, and centralize reusable authorization rules with AccessPolicy and PolicyGuard.
+---
+
+# Combined Guards & Policies
+
+## 🧩 `CombinedGuard`
+
+Use `CombinedGuard` when access depends on multiple requirements. It can combine:
+
+- Roles
+- Permissions
+- Runtime conditions
+
+```dart
+CombinedGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['manager'],
+  requiredPermissions: const ['team.edit'],
+  condition: () => isInternalMode,
+  builder: (_) => const TeamEditor(),
+  fallbackBuilder: (_) => const Text('Requirements not met'),
+);
+```
+
+This is useful when a role alone is not enough to decide whether content should be available. For example, a manager may only edit the team while the organization is in internal mode:
+
+```dart
+CombinedGuard(
+  guard: guard,
+  requiredRoles: const ['manager'],
+  requiredPermissions: const ['edit_team'],
+  condition: () => organization.isInternalMode,
+  builder: (_) => const TeamEditor(),
+  fallbackBuilder: (_) => const Text('Access Restricted'),
+);
+```
+
+> [!NOTE]
+> `CombinedGuard` requires **all** listed roles by default. Use `roleMatch: RoleMatch.any` to change this. See [Role-Based Access](/docs/ui-guard/role-based-access).
+
+---
+
+## ♻️ `AccessPolicy` + `PolicyGuard`
+
+When the same authorization rule is used in multiple places, define it once as an `AccessPolicy`:
+
+```dart
+const manageUsersPolicy = AccessPolicy(
+  name: 'manage_users',
+  requiredRoles: ['admin'],
+  requiredPermissions: ['users.edit'],
+);
+```
+
+Then reuse the policy with `PolicyGuard`:
+
+```dart
+PolicyGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  policy: manageUsersPolicy,
+  builder: (_) => const Text('User manager'),
+  fallbackBuilder: (_) => const Text('No access'),
+);
+```
+
+This keeps authorization rules centralized and avoids repeating the same role and permission requirements across your application.
+
+### A second example
+
+```dart
+const editTeamPolicy = AccessPolicy(
+  name: 'edit_team',
+  requiredRoles: ['manager'],
+  requiredPermissions: ['team.edit'],
+);
+
+PolicyGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  policy: editTeamPolicy,
+  builder: (_) => const EditTeamButton(),
+  fallbackBuilder: (_) => const SizedBox.shrink(),
+);
+```
+
+### Typical policy use cases
+
+- User management
+- Payment administration
+- Moderator tools
+- Organization settings
+- Restricted reports
+- Feature management
+
+Policies also work with [`GuardedAction`](/docs/ui-guard/access-ux) when you want to show a locked control instead of hiding it.

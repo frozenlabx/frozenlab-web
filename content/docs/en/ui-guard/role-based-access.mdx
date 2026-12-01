@@ -1,0 +1,122 @@
+---
+title: Role-Based Access
+description: Guard pages and inline widgets by role with AccessGuard, RoleBasedView, and RoleGuard, choose any/all matching with RoleMatch, and enable role hierarchy and permission wildcards.
+---
+
+# Role-Based Access
+
+## 🔹 `AccessGuard`
+
+Use `AccessGuard` when you want to protect a complete widget, section, or page.
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const AdminPanel(),
+  fallbackBuilder: (_) => const Text('No access'),
+);
+```
+
+If you are using the non-reactive `Guard`, simply remove `rebuildListenable: guard`:
+
+```dart
+AccessGuard(
+  guard: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const Text('Admin Panel'),
+  fallbackBuilder: (_) => const Text('Access Denied'),
+);
+```
+
+---
+
+## 🔹 `RoleBasedView`
+
+Use `RoleBasedView` when you need to show or hide a smaller inline widget.
+
+```dart
+RoleBasedView(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['guest'],
+  child: const Text('Guest banner'),
+  fallback: const SizedBox.shrink(),
+);
+```
+
+Another example:
+
+```dart
+RoleBasedView(
+  guard: guard,
+  requiredRoles: const ['admin', 'moderator'],
+  child: const Text('Admin & Moderator Content'),
+  fallback: const Text(
+    'You do not have permission to view this content.',
+  ),
+);
+```
+
+---
+
+## 🔹 `RoleGuard` Utilities
+
+`RoleGuard` provides static helpers for role checks outside guard widgets (for example in controllers, route guards, or business logic).
+
+```dart
+RoleGuard.hasAnyRole(
+  ['admin'],
+  ['admin', 'user'],
+); // true
+```
+
+```dart
+RoleGuard.hasAllRoles(
+  ['admin', 'editor'],
+  ['admin'],
+);
+```
+
+---
+
+## 🧮 `RoleMatch` — Any vs. All _(1.3.0)_
+
+By default:
+
+| Widget / Type                                  | Default match        |
+| :--------------------------------------------- | :------------------- |
+| `AccessGuard`, `RoleBasedView`                 | **Any** listed role  |
+| `CombinedGuard`, `PolicyGuard`, `AccessPolicy` | **All** listed roles |
+
+These defaults are unchanged from earlier versions. You can now choose explicitly with `roleMatch`:
+
+```dart
+AccessGuard(
+  requiredRoles: const ['editor', 'reviewer'],
+  roleMatch: RoleMatch.all,
+  builder: (_) => const PublishButton(),
+);
+```
+
+`roleMatch` is also available on `AccessPolicy` and `GuardUtils.evaluate*`.
+
+---
+
+## 🧬 Role Hierarchy and Permission Wildcards _(1.3.0)_
+
+Set a global matcher to let higher roles inherit lower ones and to allow wildcard permissions:
+
+```dart
+GuardConfig.matcher = HierarchicalGuardMatcher(
+  roleHierarchy: {
+    'admin': ['editor'],
+    'editor': ['viewer'],
+  },
+);
+// 'admin' now satisfies 'editor' and 'viewer'.
+// 'posts:*' satisfies 'posts:edit'; '*' satisfies every permission.
+```
+
+The default matcher (`GuardMatcher.exact`) keeps plain string equality, so this behavior is strictly opt-in.

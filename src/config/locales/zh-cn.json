@@ -101,7 +101,7 @@
       "vetrolog": "面向移动端开发者（Flutter、Android、React Native）的零配置桌面端 SQLite 数据库检查器。",
       "flutter-kick": "轻量级自动化引导工具，无需安装 Android Studio 即可配置无头 Android SDK 与 Flutter 工具链。",
       "image-quality-guard": "面向现代资源构建流水线的确定性图像校验与质量保障工具。",
-      "ui-guard": "面向现代前端工作流的轻量级视觉回归与组件一致性测试工具。"
+      "ui-guard": "用于基于角色、权限、条件、策略与时间进行 UI 访问控制的 Flutter 组件库。"
     }
   },
   "home": {
@@ -220,7 +220,8 @@
       "Database & Mobile Tooling": "数据库与移动开发工具",
       "Developer Tooling": "开发者工具链",
       "Asset Processing": "资源处理与流水线",
-      "Testing & UI": "测试与界面一致性"
+      "Testing & UI": "测试与界面一致性",
+      "Flutter Access Control": "Flutter 访问控制"
     },
     "projectCopy": {
       "vetrolog": {
@@ -255,13 +256,13 @@
         ]
       },
       "ui-guard": {
-        "category": "测试与界面一致性",
-        "description": "面向现代前端工作流的轻量级视觉回归与组件一致性测试工具。",
-        "summary": "UI Guard 无需复杂重型的浏览器虚拟化基础设施，即可隔离并验证 UI 组件的视觉一致性状态。",
+        "category": "Flutter 访问控制",
+        "description": "用于基于角色、权限、条件、策略与时间进行 UI 访问控制的 Flutter 组件库——完全使用 Dart 构建。",
+        "summary": "纯 Dart 实现的 Flutter 软件包，可按角色、权限、可复用策略、运行时条件、cron 计划与设备类型保护组件和页面，支持响应式更新与访问诊断。",
         "highlights": [
-          "专为无头自动化测试流水线定制的高精准像素与结构差异检测",
-          "确定性视口模拟能力与结构化布局偏移报告输出",
-          "与开源 UI 组件库及常规前端框架无缝轻量化集成"
+          "声明式的角色、权限与策略 Guard，通过 GuardNotifier 响应式更新",
+          "基于时间窗口与 cron 计划的 UI 访问控制，可选 UTC 计算",
+          "被拒绝 UI 可禁用、加锁或模糊显示，配合 AccessDecision 诊断与 GuardInspector 实时调试浮层"
         ]
       }
     }

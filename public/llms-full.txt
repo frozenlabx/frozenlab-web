@@ -42,15 +42,15 @@ Key Highlights:
 - Format-aware analysis supporting WebP, AVIF, PNG, and JPEG formats
 - Non-blocking reporter modes with configurable failure thresholds
 
-### UI Guard (v0.1.0 - alpha)
-Category: Testing & UI
+### UI Guard (v1.3.0 - stable)
+Category: Flutter Access Control
 Repository: https://github.com/frozenlabx/ui_guard
 Documentation: https://frozenlab.dev/docs/ui-guard
-Summary: UI Guard isolates and validates component visual state without requiring complex browser virtualization infrastructure.
+Summary: A pure-Dart Flutter package that guards widgets and screens by roles, permissions, reusable policies, runtime conditions, cron schedules, and device type, with reactive updates and access diagnostics.
 Key Highlights:
-- Snapshot difference detection tailored for headless testing pipelines
-- Deterministic viewport emulation and layout drift reporting
-- Lightweight integration path for open-source component libraries
+- Declarative role, permission, and policy guards with reactive GuardNotifier updates
+- Time-window and cron-scheduled UI access with optional UTC evaluation
+- Explained denials (disable, lock, blur), AccessDecision diagnostics, and a live GuardInspector overlay
 
 ---
 
@@ -902,80 +902,1055 @@ jobs:
 
 ---
 
-### Getting Started with UI Guard
-Canonical URL: https://frozenlab.dev/docs/ui-guard/getting-started
-Description: Initialize visual snapshot baselines and run comparison suites in local environments.
+### Access UX — GuardedAction, DenyBehavior & GuardInspector
+Canonical URL: https://frozenlab.dev/docs/ui-guard/access-ux
+Description: Explain denied access instead of hiding it with GuardedAction and DenyBehavior (disable, lock, blur), and debug every guard live with the GuardInspector overlay.
 
-# Getting Started with UI Guard
+# Access UX
 
-This guide walks through establishing visual baseline snapshots and running comparison audits.
+Everything on this page was added in **1.3.0** and is **opt-in**. Existing code keeps working unchanged.
 
-## Core Concepts
+## 🔒 `GuardedAction` — Explain, Don't Just Hide
 
-1. **Baseline Snapshot**: The canonical reference screenshot of an isolated UI component in a known state.
-2. **Candidate Snapshot**: The screenshot captured during a pull request or test run.
-3. **Diff Threshold**: Configurable tolerance for pixel discrepancies before flagging a visual regression.
+Hiding a feature leaves users wondering where it went. Show it disabled, locked, or blurred instead, and turn a denied tap into an upgrade or access-request flow:
 
-## Workflow Overview
-
-```
-[Target Component] -> [Headless Renderer] -> [Generate Candidate]
-                                                    │
-                                                    ▼
-[Baseline Image] ─────────── [PixelDiff Engine] ────┤
-                                                    ▼
-                                            [Visual Audit Report]
+```dart
+GuardedAction(
+  policy: const AccessPolicy(name: 'export', requiredRoles: ['pro']),
+  deniedMessage: (_) => 'Export is a Pro feature',
+  onDenied: (decision) => showUpgradeSheet(context, decision),
+  child: ElevatedButton(onPressed: exportCsv, child: const Text('Export')),
+);
 ```
 
-## Running an Initial Baseline
+Taps on denied UI are routed to `onDenied` with the full [`AccessDecision`](https://frozenlab.dev/docs/ui-guard/diagnostics).
 
-Generate initial component baselines:
+---
 
-```bash
-# Capture component baselines
-npx @frozenlab/ui-guard capture --target "./src/components"
+## 🎭 `DenyBehavior`
+
+Every role/permission guard (`AccessGuard`, `RoleBasedView`, `CombinedGuard`, `PolicyGuard`) accepts `denyBehavior`:
+
+| `DenyBehavior` | Denied UI shows                                    |
+| :------------- | :------------------------------------------------- |
+| `fallback`     | The fallback (or nothing) — the default, as before |
+| `disable`      | The content dimmed and non-interactive             |
+| `lock`         | Like `disable`, with a lock icon                   |
+| `blur`         | The content blurred with a lock icon (teasers)     |
+
+```dart
+AccessGuard(
+  requiredRoles: const ['pro'],
+  denyBehavior: DenyBehavior.blur,
+  onDenied: (decision) => showUpgradeSheet(context, decision),
+  builder: (_) => const RevenueForecastCard(),
+);
 ```
 
-## Comparing Changes
+### Global denial message
 
-Run diff checks against the baseline:
+Set a global message used for tooltips and screen readers:
 
-```bash
-# Verify components against baselines
-npx @frozenlab/ui-guard verify
+```dart
+GuardConfig.denialMessageBuilder = (decision) => decision.explanation;
+// e.g. "Requires role: pro · Requires permission: billing:write"
+```
+
+---
+
+## 🛡️ `GuardInspector` — See Every Guard, Switch Roles Live
+
+`GuardInspector` is a debug-only overlay (a no-op in release builds). A shield button opens a panel where you can:
+
+- **Highlight guards**: green outline = allowed, red = denied. Tap a label to see its `AccessDecision`.
+- **View as**: toggle roles and permissions on your guard and watch the UI update. **Reset** restores the originals.
+- Toggle the **developer override**.
+
+```dart
+MaterialApp(
+  builder: (context, child) => GuardInspector(
+    guard: guard,
+    roles: const ['guest', 'editor', 'admin'],
+    permissions: const ['edit_team', 'billing:write'],
+    child: child!,
+  ),
+  home: const HomePage(),
+);
+```
+
+---
+
+### API Reference
+Canonical URL: https://frozenlab.dev/docs/ui-guard/api-reference
+Description: Complete list of public ui_guard exports — core classes, policies, diagnostics, and widgets — plus the example app and release notes.
+
+# API Reference
+
+All public APIs are available from a single import:
+
+```dart
+import 'package:ui_guard/ui_guard.dart';
+```
+
+## Core
+
+| API                                        | Purpose                                                                      |
+| :----------------------------------------- | :--------------------------------------------------------------------------- |
+| `Guard`                                    | Non-reactive store for the current user's roles and permissions              |
+| `GuardNotifier`                            | Reactive `Guard` that notifies listeners when roles/permissions change       |
+| `GuardConfig`                              | Global settings: developer override, matcher, denial message builder         |
+| `RoleGuard`                                | Static helpers such as `hasAnyRole` and `hasAllRoles`                        |
+| `GuardUtils`                               | Programmatic evaluation, including `evaluateAsync` / `evaluateDetailedAsync` |
+| `GuardScope`                               | Provides one guard to the widget subtree                                     |
+| `GuardMatcher`, `HierarchicalGuardMatcher` | Exact matching (default) or role hierarchy + permission wildcards            |
+| `RoleMatch`, `DenyBehavior`                | Any/all role matching and how denied UI is rendered                          |
+
+## Policies & Diagnostics
+
+| API              | Purpose                                                    |
+| :--------------- | :--------------------------------------------------------- |
+| `AccessPolicy`   | Named, reusable set of required roles and permissions      |
+| `AccessDecision` | Result of an access check, including why access was denied |
+
+## Widgets
+
+| Widget                               | Guide                                                              |
+| :----------------------------------- | :----------------------------------------------------------------- |
+| `AccessGuard`                        | [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access)              |
+| `RoleBasedView`                      | [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access)              |
+| `CombinedGuard`                      | [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies) |
+| `PolicyGuard`                        | [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies) |
+| `TimedAccessGuard`                   | [Time & Schedule Guards](https://frozenlab.dev/docs/ui-guard/time-and-schedule)         |
+| `ScheduleGuard`                      | [Time & Schedule Guards](https://frozenlab.dev/docs/ui-guard/time-and-schedule)         |
+| `GuardListenableBuilder`             | Rebuilds a subtree when a guard `Listenable` changes               |
+| `DeviceTypeGuard`                    | [Device & Async Guards](https://frozenlab.dev/docs/ui-guard/device-and-async)           |
+| `AsyncGuard`, `AsyncGuardController` | [Device & Async Guards](https://frozenlab.dev/docs/ui-guard/device-and-async)           |
+| `GuardedAction`                      | [Access UX](https://frozenlab.dev/docs/ui-guard/access-ux)                              |
+| `GuardInspector`                     | [Access UX](https://frozenlab.dev/docs/ui-guard/access-ux)                              |
+
+---
+
+## 📱 Example App
+
+A complete working example is available in the [`example/`](https://github.com/frozenlabx/ui_guard/tree/main/example) folder of the repository. It demonstrates:
+
+- `Guard` and `GuardNotifier`, with role and permission changes at runtime
+- `AccessGuard`, `RoleBasedView`, `CombinedGuard`, and `PolicyGuard` with `AccessPolicy`
+- `AccessDecision` and `onDecision` diagnostics
+- `TimedAccessGuard` and `ScheduleGuard`
+- `DeviceTypeGuard` and `AsyncGuard`
+- Developer override behavior
+- `GuardScope`, `GuardedAction`, `DenyBehavior`, and `GuardInspector` (Access UX page)
+
+---
+
+## 📝 Release Notes
+
+The full changelog is maintained in [CHANGELOG.md](https://github.com/frozenlabx/ui_guard/blob/main/CHANGELOG.md).
+
+**1.3.0** is fully backward compatible. Every new parameter is optional and defaults to the `1.2.0` behavior, and CI verifies API compatibility against the latest pub.dev release.
+
+**Planned for 2.0.0 (breaking):** `GuardConfig.ignoreOverrideInRelease` will default to `true`.
+
+---
+
+### Combined Guards & Policies
+Canonical URL: https://frozenlab.dev/docs/ui-guard/combined-and-policies
+Description: Require roles, permissions, and runtime conditions together with CombinedGuard, and centralize reusable authorization rules with AccessPolicy and PolicyGuard.
+
+# Combined Guards & Policies
+
+## 🧩 `CombinedGuard`
+
+Use `CombinedGuard` when access depends on multiple requirements. It can combine:
+
+- Roles
+- Permissions
+- Runtime conditions
+
+```dart
+CombinedGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['manager'],
+  requiredPermissions: const ['team.edit'],
+  condition: () => isInternalMode,
+  builder: (_) => const TeamEditor(),
+  fallbackBuilder: (_) => const Text('Requirements not met'),
+);
+```
+
+This is useful when a role alone is not enough to decide whether content should be available. For example, a manager may only edit the team while the organization is in internal mode:
+
+```dart
+CombinedGuard(
+  guard: guard,
+  requiredRoles: const ['manager'],
+  requiredPermissions: const ['edit_team'],
+  condition: () => organization.isInternalMode,
+  builder: (_) => const TeamEditor(),
+  fallbackBuilder: (_) => const Text('Access Restricted'),
+);
 ```
 
 > [!NOTE]
-> _Maintainer Placeholder:_ Full configuration schemas and framework adapters (React, Vue, Svelte) are maintained in the [UI Guard repository](https://github.com/frozenlabx/ui_guard).
+> `CombinedGuard` requires **all** listed roles by default. Use `roleMatch: RoleMatch.any` to change this. See [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access).
+
+---
+
+## ♻️ `AccessPolicy` + `PolicyGuard`
+
+When the same authorization rule is used in multiple places, define it once as an `AccessPolicy`:
+
+```dart
+const manageUsersPolicy = AccessPolicy(
+  name: 'manage_users',
+  requiredRoles: ['admin'],
+  requiredPermissions: ['users.edit'],
+);
+```
+
+Then reuse the policy with `PolicyGuard`:
+
+```dart
+PolicyGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  policy: manageUsersPolicy,
+  builder: (_) => const Text('User manager'),
+  fallbackBuilder: (_) => const Text('No access'),
+);
+```
+
+This keeps authorization rules centralized and avoids repeating the same role and permission requirements across your application.
+
+### A second example
+
+```dart
+const editTeamPolicy = AccessPolicy(
+  name: 'edit_team',
+  requiredRoles: ['manager'],
+  requiredPermissions: ['team.edit'],
+);
+
+PolicyGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  policy: editTeamPolicy,
+  builder: (_) => const EditTeamButton(),
+  fallbackBuilder: (_) => const SizedBox.shrink(),
+);
+```
+
+### Typical policy use cases
+
+- User management
+- Payment administration
+- Moderator tools
+- Organization settings
+- Restricted reports
+- Feature management
+
+Policies also work with [`GuardedAction`](https://frozenlab.dev/docs/ui-guard/access-ux) when you want to show a locked control instead of hiding it.
+
+---
+
+### Device & Async Guards
+Canonical URL: https://frozenlab.dev/docs/ui-guard/device-and-async
+Description: Gate UI by device type, platform, and screen breakpoints with DeviceTypeGuard, and load roles and permissions asynchronously from APIs or storage with AsyncGuard.
+
+# Device & Async Guards
+
+## 📱 `DeviceTypeGuard`
+
+`DeviceTypeGuard` shows or hides UI based on the device type and screen size the app is running on.
+
+### Benefits & use cases
+
+- 📱 Show a simplified layout on phones and an advanced one on tablets or desktops
+- 🌐 Hide features on web (e.g. camera or hardware-specific tools) or enable web-only controls
+- 📐 Conditionally render widgets based on responsive screen breakpoints
+- 💻 Platform-specific UI gating (Android, iOS, macOS, Windows, Linux, Web)
+- 🎨 Responsive design logic directly in your widget tree
+
+### Responsive layout with string device names
+
+```dart
+DeviceTypeGuard(
+  allowedDevices: ['mobile', 'tablet'],
+  builder: (_) => const MobileView(),
+  fallbackBuilder: (_) => const DesktopView(),
+);
+```
+
+### Using the `DeviceType` enum
+
+```dart
+DeviceTypeGuard(
+  allowedDevices: [DeviceType.desktop, DeviceType.web],
+  builder: (_) => const DesktopOrWebHeader(),
+  fallbackBuilder: (_) => const MobileHeader(),
+);
+```
+
+For a strictly typed list, use the `DeviceTypeGuard.types(allowedTypes: [...])` constructor _(1.3.0)_. In debug builds, an unrecognized device string prints a warning.
+
+Available `DeviceType` values: `mobile`, `tablet`, `desktop`, `web`, `android`, `ios`, `macos`, `windows`, `linux`, `fuchsia`.
+
+### Custom breakpoints
+
+```dart
+DeviceTypeGuard(
+  allowedDevices: const ['tablet', 'desktop'],
+  breakpoints: const DeviceBreakpoints(
+    mobileBreakpoint: 500,
+    tabletBreakpoint: 900,
+  ),
+  builder: (_) => const ExpandedDashboard(),
+  fallbackBuilder: (_) => const CompactDashboard(),
+);
+```
+
+Default breakpoints are `600` (mobile) and `1024` (tablet) logical pixels.
+
+---
+
+## ⚡ `AsyncGuard`
+
+`AsyncGuard` lets `ui_guard` work when roles or permissions are not available immediately, for example when fetching them from:
+
+- 🔐 Secure storage / SharedPreferences
+- 🌐 Remote REST or GraphQL APIs
+- 🔥 Firebase Auth, Supabase, or OAuth identity providers
+
+### Build with loaded roles
+
+```dart
+AsyncGuard(
+  roleFuture: loadUserRolesFromServer(),
+  builder: (context, roles) => AccessGuard(
+    guard: Guard()..setUserRoles(roles),
+    requiredRoles: const ['admin'],
+    builder: (_) => const Text('Admin Dashboard'),
+    fallbackBuilder: (_) => const Text('Access Denied'),
+  ),
+);
+```
+
+### Direct role gating with `AsyncGuard.guard`
+
+```dart
+AsyncGuard.guard(
+  roleFuture: loadUserRolesFromServer(),
+  requiredRoles: const ['admin'],
+  loadingBuilder: (_) => const Center(child: CircularProgressIndicator()),
+  builder: (_) => const AdminDashboard(),
+  fallbackBuilder: (_) => const AccessDeniedView(),
+);
+```
+
+### Async permissions, `loaderKey`, and refresh _(1.3.0)_
+
+`AsyncGuard.withGuard` loads roles and permissions together and hands you a ready-made guard:
+
+```dart
+final controller = AsyncGuardController();
+
+AsyncGuard.withGuard(
+  roleLoader: () => api.fetchRoles(userId),
+  permissionLoader: () => api.fetchPermissions(userId),
+  loaderKey: userId, // reload only when the user changes
+  controller: controller, // controller.refresh() reloads on demand
+  builder: (context, guard) => CombinedGuard(
+    guard: guard,
+    requiredPermissions: const ['billing:write'],
+    builder: (_) => const BillingPage(),
+  ),
+);
+```
+
+> [!NOTE]
+> Without `loaderKey`, an inline `roleLoader: () => ...` is a new function on every parent rebuild, so `AsyncGuard` reloads each time (the `1.2.0` behavior).
+
+Other useful options: `loading` / `loadingBuilder`, `error` / `errorBuilder`, `onError` (fires once per failed load), `onLoaded`, and `initialRoles`.
+
+### Programmatic async evaluation
+
+```dart
+final hasAccess = await GuardUtils.evaluateAsync(
+  roleFuture: fetchUserRoles(),
+  requiredRoles: const ['admin'],
+);
+```
+
+`GuardUtils.evaluateAsync` and `evaluateDetailedAsync` also accept `permissionFuture`.
+
+---
+
+### Diagnostics & Developer Override
+Canonical URL: https://frozenlab.dev/docs/ui-guard/diagnostics
+Description: Understand why access was denied with AccessDecision, onDecision, and onDecisionChanged callbacks, and bypass guards safely during development with GuardConfig.
+
+# Diagnostics & Developer Override
+
+## 🔍 `AccessDecision`
+
+Sometimes hiding a widget is not enough — you also need to understand **why** access was denied. The `onDecision` callback provides an `AccessDecision`, which includes:
+
+| Field                | Meaning                                                                 |
+| :------------------- | :---------------------------------------------------------------------- |
+| `allowed`            | Whether access was granted                                              |
+| `missingRoles`       | Required roles the user does not have                                   |
+| `missingPermissions` | Required permissions the user does not have                             |
+| `failedCondition`    | Whether a custom condition, or a device, time, or async check, failed   |
+| `reasonCode`         | Machine-readable reason, such as a policy name or `access_guard_denied` |
+| `source`             | Which guard produced the decision _(1.3.0)_                             |
+| `explanation`        | Human-readable summary of the denial _(1.3.0)_                          |
+
+`AccessDecision` also supports `copyWith`, value equality, and a readable `toString` _(1.3.0)_.
+
+```dart
+CombinedGuard(
+  guard: guard,
+  requiredRoles: const ['manager'],
+  onDecision: (decision) {
+    if (!decision.allowed) {
+      debugPrint('Missing roles: ${decision.missingRoles}');
+      debugPrint('Missing permissions: ${decision.missingPermissions}');
+      debugPrint('Failed condition: ${decision.failedCondition}');
+      debugPrint('Reason code: ${decision.reasonCode}');
+    }
+  },
+  builder: (_) => const Text('Manager area'),
+  fallbackBuilder: (_) => const Text('Denied'),
+);
+```
+
+This is especially useful for:
+
+- Debugging authorization problems
+- Analytics
+- Logging
+- Access auditing
+- Development diagnostics
+
+---
+
+## 🔔 `onDecisionChanged` _(1.3.0)_
+
+`onDecision` runs on every build. `onDecisionChanged` runs after the first build and then only when the decision changes, which makes it a good fit for analytics:
+
+```dart
+AccessGuard(
+  requiredRoles: const ['pro'],
+  onDecisionChanged: (d) => analytics.log('paywall_seen', {'allowed': d.allowed}),
+  builder: (_) => const ProDashboard(),
+);
+```
+
+---
+
+## 🧪 Developer Override Mode
+
+During development or automated/manual testing, you may temporarily bypass guard restrictions:
+
+```dart
+GuardConfig.developerOverrideEnabled = true;
+```
+
+When enabled, guard checks are bypassed. While the override is on, a one-time warning is printed in debug builds.
+
+> [!WARNING]
+> Developer override should only be used during development or testing. Make sure it is disabled before production:
+>
+> ```dart
+> GuardConfig.developerOverrideEnabled = false;
+> ```
+
+For an extra safety net, make release builds ignore the override entirely (this will become the default in `2.0.0`):
+
+```dart
+GuardConfig.ignoreOverrideInRelease = true;
+```
+
+You can also toggle the override at runtime from the [`GuardInspector`](https://frozenlab.dev/docs/ui-guard/access-ux) debug overlay.
+
+---
+
+### Getting Started with UI Guard
+Canonical URL: https://frozenlab.dev/docs/ui-guard/getting-started
+Description: Create guard state with Guard or GuardNotifier, protect your first widget, and provide one guard app-wide with GuardScope.
+
+# Getting Started with UI Guard
+
+This guide covers the minimum you need to guard your first widget: define the current user's roles and permissions, then wrap UI in a guard widget.
+
+## 🚀 Quick Start
+
+Use `GuardNotifier` when you want the UI to rebuild automatically after role or permission updates.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:ui_guard/ui_guard.dart';
+
+final guard = GuardNotifier()
+  ..setUserRoles(['guest'])
+  ..setUserPermissions([]);
+
+class ExampleView extends StatelessWidget {
+  const ExampleView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AccessGuard(
+      guard: guard,
+      rebuildListenable: guard,
+      requiredRoles: const ['admin'],
+      builder: (_) => const Text('Admin content'),
+      fallbackBuilder: (_) => const Text('Access denied'),
+    );
+  }
+}
+```
+
+When the roles or permissions inside `GuardNotifier` change, widgets that pass `rebuildListenable: guard` rebuild automatically.
+
+---
+
+## 🔹 Define Access State
+
+`ui_guard` provides both non-reactive and reactive guard state.
+
+### Basic — `Guard`
+
+Use `Guard` when automatic UI rebuilding is not required.
+
+```dart
+final guard = Guard();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+```
+
+You can read the current roles at any time:
+
+```dart
+print(guard.currentRoles);
+```
+
+### Reactive — `GuardNotifier`
+
+For Flutter UI, `GuardNotifier` is recommended when roles or permissions can change while the application is running (login, logout, subscription upgrade, and so on).
+
+```dart
+final guard = GuardNotifier();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+```
+
+Pass it as `rebuildListenable` so the guard re-evaluates on every change:
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const Text('Admin Panel'),
+  fallbackBuilder: (_) => const Text('Access Denied'),
+);
+```
+
+---
+
+## 🌳 `GuardScope` — Provide the Guard Once _(1.3.0)_
+
+Instead of passing `guard:` and `rebuildListenable:` to every widget, provide the guard once near the root of your app:
+
+```dart
+final guard = GuardNotifier()..setUserRoles(['editor']);
+
+GuardScope(
+  guard: guard,
+  child: MaterialApp(home: const HomePage()),
+);
+
+// Anywhere below — no `guard:` and no `rebuildListenable:` needed.
+// Rebuilds automatically when `guard` changes.
+AccessGuard(
+  requiredRoles: const ['admin'],
+  builder: (_) => const AdminPanel(),
+);
+```
+
+Passing `guard:` explicitly still works and takes precedence over the scope.
+
+---
+
+## 🏗️ Example Architecture
+
+A common application structure keeps one guard instance and configures it after authentication:
+
+```dart
+final guard = GuardNotifier();
+
+void configureUserAccess() {
+  guard.setUserRoles([
+    'manager',
+  ]);
+
+  guard.setUserPermissions([
+    'team.view',
+    'team.edit',
+  ]);
+}
+```
+
+Then, anywhere in your application:
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['manager'],
+  builder: (_) => const ManagerDashboard(),
+  fallbackBuilder: (_) => const AccessDeniedView(),
+);
+```
+
+For business rules used in many places, define an [`AccessPolicy`](https://frozenlab.dev/docs/ui-guard/combined-and-policies) once and reuse it with `PolicyGuard`. This keeps your UI access logic clean, reusable, and easier to maintain as the application grows.
+
+## Next Steps
+
+- [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access) — `AccessGuard`, `RoleBasedView`, and role matching.
+- [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies) — combine roles, permissions, and runtime conditions.
 
 ---
 
 ### UI Guard Overview
 Canonical URL: https://frozenlab.dev/docs/ui-guard
-Description: Lightweight visual regression and component consistency testing for modern web interfaces.
+Description: Flutter widgets that make role, permission, condition, policy, and time-based UI access control simple, scalable, and flexible — built entirely in Dart.
 
 # UI Guard
 
-**UI Guard** is an open-source visual regression testing tool designed to provide fast, deterministic component snapshot verification without requiring heavy end-to-end browser clusters.
+**UI Guard** (`ui_guard`) is an open-source Flutter package that makes role, permission, condition, policy, and time-based UI control _simple, scalable,_ and _flexible_. It is written entirely in Dart and helps you build access-aware Flutter applications.
 
-Official Repository: [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+UI Guard works with any role management logic or state management approach.
 
-## Motivation & Architecture
+- Official Repository: [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+- pub.dev Package: [pub.dev/packages/ui_guard](https://pub.dev/packages/ui_guard)
+- Current Version: `1.3.0` · License: MIT
 
-Traditional visual regression testing tools often suffer from:
+---
 
-- Excessive test execution time due to heavy browser spin-up cycles.
-- Flaky comparisons caused by anti-aliasing variations and platform font rendering.
-- Expensive dedicated testing infrastructure.
+## 🔐 Why use UI Guard?
 
-UI Guard focuses on lightweight, targeted visual snapshots for component design systems and headless test runners, providing rapid feedback for frontend engineers.
+In many Flutter applications, you need to control access to certain parts of the UI. For example, you may want to:
 
-## Documentation Index
+- Show admin settings only to administrators
+- Display upgrade buttons for guest or free users
+- Hide actions when a user does not have the required permission
+- Enable UI only when multiple access conditions are satisfied
+- Reuse the same authorization rules across multiple screens
+- Display UI only between a start and end time
+- Enable features according to cron-style schedules
+- React automatically when roles or permissions change
+- Diagnose exactly why access was denied
 
-- [Getting Started](https://frozenlab.dev/docs/ui-guard/getting-started) — Walkthrough of snapshot capturing and baseline comparison.
+`ui_guard` makes these scenarios simple and declarative.
+
+---
+
+## ✨ Features
+
+- ✅ Guard widgets or entire screens based on roles
+- 🔑 Permission-based access control
+- 🧩 Combine roles, permissions, and runtime conditions
+- ♻️ Reusable authorization policies with `AccessPolicy`
+- 🔄 Reactive role and permission updates with `GuardNotifier`
+- 🔍 Access diagnostics with `AccessDecision`
+- 🧪 Developer override mode for development and testing
+- 📦 Pure Dart — no platform-specific dependencies
+- ♻️ Works with any state management approach
+- ⏱️ Start/end time-based UI control
+- 🕒 Cron-style scheduled UI access, with optional UTC evaluation
+- 📱 Responsive and device-based UI control with `DeviceTypeGuard`
+- ⚡ Asynchronous role and permission loading with `AsyncGuard` (APIs, secure storage, Firebase/Auth)
+- 🔔 Access decision callbacks for logging and debugging
+- 🌳 App-wide guard with `GuardScope` — no more passing `guard:` everywhere _(1.3.0)_
+- 🔒 Explained denials: disable, lock, or blur denied UI with `GuardedAction` / `DenyBehavior` _(1.3.0)_
+- 🛡️ `GuardInspector` debug overlay with live "view as" role switching _(1.3.0)_
+- 🧬 Opt-in role hierarchy and permission wildcards (`posts:*`) _(1.3.0)_
+
+---
+
+## 🧭 Which Widget Should You Use?
+
+| Need                                            | Widget                         | Guide                                                              |
+| :---------------------------------------------- | :----------------------------- | :----------------------------------------------------------------- |
+| Show/hide a full section or page by role        | `AccessGuard`                  | [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access)              |
+| Show/hide a small inline widget by role         | `RoleBasedView`                | [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access)              |
+| Require roles + permissions + runtime condition | `CombinedGuard`                | [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies) |
+| Reuse named authorization rules across screens  | `PolicyGuard` + `AccessPolicy` | [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies) |
+| Enable content only in a start/end time window  | `TimedAccessGuard`             | [Time & Schedule Guards](https://frozenlab.dev/docs/ui-guard/time-and-schedule)         |
+| Enable content using a cron schedule            | `ScheduleGuard`                | [Time & Schedule Guards](https://frozenlab.dev/docs/ui-guard/time-and-schedule)         |
+| Show/hide UI based on device type / screen size | `DeviceTypeGuard`              | [Device & Async Guards](https://frozenlab.dev/docs/ui-guard/device-and-async)           |
+| Load roles asynchronously from API / storage    | `AsyncGuard`                   | [Device & Async Guards](https://frozenlab.dev/docs/ui-guard/device-and-async)           |
+| Show a disabled/locked control with a reason    | `GuardedAction`                | [Access UX](https://frozenlab.dev/docs/ui-guard/access-ux)                              |
+| Provide one guard to the whole app              | `GuardScope`                   | [Getting Started](https://frozenlab.dev/docs/ui-guard/getting-started)                  |
+| See and debug every guard on screen             | `GuardInspector`               | [Access UX](https://frozenlab.dev/docs/ui-guard/access-ux)                              |
+
+---
+
+## 🧩 Common Use Cases
+
+| Use Case                 | Example                                              |
+| :----------------------- | :--------------------------------------------------- |
+| Admin-only screens       | `requiredRoles: ['admin']`                           |
+| Guest-specific UI        | Display upgrade or login actions                     |
+| Feature restrictions     | Hide paid features from free users                   |
+| Auth state UI            | Show different actions based on access state         |
+| Nested permissions       | Combine moderator/admin roles                        |
+| Permission-based actions | Require permissions such as `users.edit`             |
+| Read-only vs edit access | Conditionally render edit buttons or fields          |
+| Subscription tiers       | Control access for `free`, `premium`, or `pro` users |
+| Combined logic           | Roles + permissions + runtime conditions             |
+| Reusable policies        | Share authorization rules with `AccessPolicy`        |
+| Access diagnostics       | Detect missing roles or permissions                  |
+| Developer override       | Skip restrictions during development/testing         |
+| Time-based access        | Use `TimedAccessGuard`                               |
+| Scheduled access         | Use `ScheduleGuard`                                  |
+| Business hours           | Enable UI using cron schedules                       |
+| Promotions               | Show content only during campaign periods            |
+
+---
+
+## 📚 Documentation Index
+
+- [Installation](https://frozenlab.dev/docs/ui-guard/installation) — Add `ui_guard` to your Flutter project.
+- [Getting Started](https://frozenlab.dev/docs/ui-guard/getting-started) — Quick start, `Guard`, `GuardNotifier`, and `GuardScope`.
+- [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access) — `AccessGuard`, `RoleBasedView`, `RoleGuard`, `RoleMatch`, role hierarchy, and wildcards.
+- [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies) — `CombinedGuard`, `AccessPolicy`, and `PolicyGuard`.
+- [Time & Schedule Guards](https://frozenlab.dev/docs/ui-guard/time-and-schedule) — `TimedAccessGuard`, `ScheduleGuard`, and cron syntax.
+- [Device & Async Guards](https://frozenlab.dev/docs/ui-guard/device-and-async) — `DeviceTypeGuard` and `AsyncGuard`.
+- [Access UX](https://frozenlab.dev/docs/ui-guard/access-ux) — `GuardedAction`, `DenyBehavior`, and the `GuardInspector` debug overlay.
+- [Diagnostics & Developer Override](https://frozenlab.dev/docs/ui-guard/diagnostics) — `AccessDecision`, decision callbacks, and override mode.
+- [API Reference](https://frozenlab.dev/docs/ui-guard/api-reference) — Exports, example architecture, and the example app.
+
+---
+
+## 💬 Contributing
+
+Contributions are welcome:
+
+- 🌐 [GitHub Repository](https://github.com/frozenlabx/ui_guard)
+- 🐛 [Report an Issue](https://github.com/frozenlabx/ui_guard/issues)
+
+To contribute: fork the repository, create a branch, make your changes, add or update tests where applicable, then open a pull request.
+
+If you find `ui_guard` useful, consider [supporting the project on Buy Me a Coffee](https://buymeacoffee.com/tanvir_swe).
+
+---
+
+### Installing UI Guard
+Canonical URL: https://frozenlab.dev/docs/ui-guard/installation
+Description: Add the ui_guard package to a Flutter project, check SDK requirements, and import the library.
+
+# Installation
+
+`ui_guard` is published on [pub.dev](https://pub.dev/packages/ui_guard). It is pure Dart with no platform-specific dependencies, so it runs on Android, iOS, Web, macOS, Windows, and Linux.
+
+## Requirements
+
+| Requirement | Version          |
+| :---------- | :--------------- |
+| Dart SDK    | `>=3.0.0 <4.0.0` |
+| Flutter     | `>=3.10.0`       |
+
+## 1. Add the dependency
+
+Add `ui_guard` to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  ui_guard: ^1.3.0
+```
+
+Or add it from the command line:
+
+```bash
+flutter pub add ui_guard
+```
+
+## 2. Fetch packages
+
+```bash
+flutter pub get
+```
+
+## 3. Import the package
+
+A single import exposes every public API:
+
+```dart
+import 'package:ui_guard/ui_guard.dart';
+```
+
+## Upgrading to 1.3.0
+
+Version `1.3.0` is fully backward compatible. Existing code compiles and behaves the same, and every new parameter is optional and defaults to the `1.2.0` behavior. See [Access UX](https://frozenlab.dev/docs/ui-guard/access-ux) and [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access) for the opt-in features added in this release.
+
+## Next Steps
+
+Continue with [Getting Started](https://frozenlab.dev/docs/ui-guard/getting-started) to create your first guard.
+
+---
+
+### Role-Based Access
+Canonical URL: https://frozenlab.dev/docs/ui-guard/role-based-access
+Description: Guard pages and inline widgets by role with AccessGuard, RoleBasedView, and RoleGuard, choose any/all matching with RoleMatch, and enable role hierarchy and permission wildcards.
+
+# Role-Based Access
+
+## 🔹 `AccessGuard`
+
+Use `AccessGuard` when you want to protect a complete widget, section, or page.
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const AdminPanel(),
+  fallbackBuilder: (_) => const Text('No access'),
+);
+```
+
+If you are using the non-reactive `Guard`, simply remove `rebuildListenable: guard`:
+
+```dart
+AccessGuard(
+  guard: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const Text('Admin Panel'),
+  fallbackBuilder: (_) => const Text('Access Denied'),
+);
+```
+
+---
+
+## 🔹 `RoleBasedView`
+
+Use `RoleBasedView` when you need to show or hide a smaller inline widget.
+
+```dart
+RoleBasedView(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['guest'],
+  child: const Text('Guest banner'),
+  fallback: const SizedBox.shrink(),
+);
+```
+
+Another example:
+
+```dart
+RoleBasedView(
+  guard: guard,
+  requiredRoles: const ['admin', 'moderator'],
+  child: const Text('Admin & Moderator Content'),
+  fallback: const Text(
+    'You do not have permission to view this content.',
+  ),
+);
+```
+
+---
+
+## 🔹 `RoleGuard` Utilities
+
+`RoleGuard` provides static helpers for role checks outside guard widgets (for example in controllers, route guards, or business logic).
+
+```dart
+RoleGuard.hasAnyRole(
+  ['admin'],
+  ['admin', 'user'],
+); // true
+```
+
+```dart
+RoleGuard.hasAllRoles(
+  ['admin', 'editor'],
+  ['admin'],
+);
+```
+
+---
+
+## 🧮 `RoleMatch` — Any vs. All _(1.3.0)_
+
+By default:
+
+| Widget / Type                                  | Default match        |
+| :--------------------------------------------- | :------------------- |
+| `AccessGuard`, `RoleBasedView`                 | **Any** listed role  |
+| `CombinedGuard`, `PolicyGuard`, `AccessPolicy` | **All** listed roles |
+
+These defaults are unchanged from earlier versions. You can now choose explicitly with `roleMatch`:
+
+```dart
+AccessGuard(
+  requiredRoles: const ['editor', 'reviewer'],
+  roleMatch: RoleMatch.all,
+  builder: (_) => const PublishButton(),
+);
+```
+
+`roleMatch` is also available on `AccessPolicy` and `GuardUtils.evaluate*`.
+
+---
+
+## 🧬 Role Hierarchy and Permission Wildcards _(1.3.0)_
+
+Set a global matcher to let higher roles inherit lower ones and to allow wildcard permissions:
+
+```dart
+GuardConfig.matcher = HierarchicalGuardMatcher(
+  roleHierarchy: {
+    'admin': ['editor'],
+    'editor': ['viewer'],
+  },
+);
+// 'admin' now satisfies 'editor' and 'viewer'.
+// 'posts:*' satisfies 'posts:edit'; '*' satisfies every permission.
+```
+
+The default matcher (`GuardMatcher.exact`) keeps plain string equality, so this behavior is strictly opt-in.
+
+---
+
+### Time & Schedule Guards
+Canonical URL: https://frozenlab.dev/docs/ui-guard/time-and-schedule
+Description: Show UI only inside a start/end time window with TimedAccessGuard, or on a cron-style schedule with ScheduleGuard, including UTC evaluation and standard cron semantics.
+
+# Time & Schedule Guards
+
+## ⏱️ `TimedAccessGuard`
+
+Use `TimedAccessGuard` when content should only be available between a start and end time.
+
+Ideal for:
+
+- 🎁 Limited-time offers
+- ⚡ Flash sales
+- 🧪 Beta or trial features
+- 🔧 Maintenance notices
+- 📅 Event-specific content
+- 🛍️ Daily or weekly deals
+- 📢 Time-based announcements
+- 🏢 Business-hour features
+
+```dart
+TimedAccessGuard(
+  start: DateTime(2026, 3, 29, 9),
+  end: DateTime(2026, 3, 29, 18),
+  checkInterval: const Duration(seconds: 1),
+  onTimeUpdate: (remaining) {
+    debugPrint('Remaining: ${remaining.inSeconds}s');
+  },
+  builder: (_) => const Text('Offer active'),
+  fallbackBuilder: (_) => const Text('Offer closed'),
+);
+```
+
+Another example — a promo banner that disappears when the window ends:
+
+```dart
+TimedAccessGuard(
+  start: DateTime(2026, 7, 18, 9),
+  end: DateTime(2026, 7, 18, 13),
+  checkInterval: const Duration(seconds: 1),
+  onTimeUpdate: (remaining) {
+    debugPrint('⏱️ Time left: ${remaining.inSeconds}s');
+  },
+  builder: (_) => const PromoBanner(),
+  fallbackBuilder: (_) => const SizedBox.shrink(),
+);
+```
 
 > [!NOTE]
-> _Maintainer Notice:_ UI Guard is currently in pre-release planning and alpha prototyping. Visit [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard) to track release milestones and contribute.
+> The active window is exclusive of the start time: `(start, end)`. Set `inclusiveStart: true` to use `[start, end)` instead.
+
+---
+
+## 🕒 `ScheduleGuard`
+
+`ScheduleGuard` controls UI visibility using cron-style schedules.
+
+```dart
+ScheduleGuard(
+  schedule: '*/15 9-17 * * MON-FRI',
+  useUtc: true,
+  checkInterval: const Duration(minutes: 1),
+  builder: (_) => const Text('Business hours'),
+  fallbackBuilder: (_) => const Text('Outside business hours'),
+);
+```
+
+A simpler weekday example:
+
+```dart
+ScheduleGuard(
+  schedule: '0 9 * * 1-5',
+  builder: (_) => const Text('Business is open!'),
+  fallbackBuilder: (_) => const Text('Closed right now.'),
+);
+```
+
+### `ScheduleGuard` use cases
+
+- 🕘 Enable features during business hours
+- 🏷️ Display promotional banners during selected hours
+- 🛠️ Hide functionality during maintenance windows
+- ⏰ Enable actions only at specific scheduled times
+- 📢 Display scheduled announcements
+- 📅 Enable weekday-only functionality
+- 🛒 Run time-limited promotions
+- 💬 Enable customer support/chat during office hours
+
+---
+
+## 🧠 How Cron Scheduling Works
+
+`ScheduleGuard` supports the standard **5-field cron format**:
+
+```text
+minute hour day month weekday
+```
+
+![Cron schedule diagram](https://raw.githubusercontent.com/frozenlabx/ui_guard/main/example/assets/images/cron_schedule_diagram.png)
+
+### Supported cron capabilities
+
+| Capability    | Example                        |
+| :------------ | :----------------------------- |
+| Wildcards     | `*`                            |
+| Lists         | `1,2,3`                        |
+| Ranges        | `1-5`                          |
+| Steps         | `*/5`                          |
+| Month aliases | `JAN`, `FEB`, `MAR`            |
+| Day aliases   | `MON-FRI`                      |
+| Macros        | `@daily`, `@weekly`, `@hourly` |
+
+The guard re-evaluates according to `checkInterval`, and you can choose whether the schedule is evaluated in UTC with `useUtc: true`.
+
+### Cron fixes and options _(1.3.0)_
+
+- Day-of-week `7` now means Sunday (as in standard cron), so `1-7` includes Sunday.
+- `ScheduleGuard(standardCronSemantics: true)` uses Unix-style **OR** when both day-of-month and day-of-week are restricted. For example, `0 9 1 * MON` matches the 1st of the month **or** any Monday.
+- `invalidScheduleBuilder` replaces the default red error text shown for an invalid cron expression.
+- `ScheduleGuard` and `TimedAccessGuard` now accept `onDecision` and honor `GuardConfig.developerOverrideEnabled`.
 
 ---
 
@@ -3084,7 +4059,7 @@ We are launching our initial development efforts across three focus areas:
 
 1. **VetroLog**: Structured observability and contextual logging designed for zero allocation paths in high-throughput workloads.
 2. **Image Quality Guard**: Automated visual asset validation preventing unoptimized dimensions and format regressions before they ship.
-3. **UI Guard**: Lightweight component regression verification without the infrastructure overhead of full browser virtualization.
+3. **UI Guard**: Declarative Flutter widgets for role, permission, policy, and time-based UI access control, built entirely in Dart.
 
 ## Transparent Development
 

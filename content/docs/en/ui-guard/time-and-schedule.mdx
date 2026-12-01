@@ -1,0 +1,122 @@
+---
+title: Time & Schedule Guards
+description: Show UI only inside a start/end time window with TimedAccessGuard, or on a cron-style schedule with ScheduleGuard, including UTC evaluation and standard cron semantics.
+---
+
+# Time & Schedule Guards
+
+## ⏱️ `TimedAccessGuard`
+
+Use `TimedAccessGuard` when content should only be available between a start and end time.
+
+Ideal for:
+
+- 🎁 Limited-time offers
+- ⚡ Flash sales
+- 🧪 Beta or trial features
+- 🔧 Maintenance notices
+- 📅 Event-specific content
+- 🛍️ Daily or weekly deals
+- 📢 Time-based announcements
+- 🏢 Business-hour features
+
+```dart
+TimedAccessGuard(
+  start: DateTime(2026, 3, 29, 9),
+  end: DateTime(2026, 3, 29, 18),
+  checkInterval: const Duration(seconds: 1),
+  onTimeUpdate: (remaining) {
+    debugPrint('Remaining: ${remaining.inSeconds}s');
+  },
+  builder: (_) => const Text('Offer active'),
+  fallbackBuilder: (_) => const Text('Offer closed'),
+);
+```
+
+Another example — a promo banner that disappears when the window ends:
+
+```dart
+TimedAccessGuard(
+  start: DateTime(2026, 7, 18, 9),
+  end: DateTime(2026, 7, 18, 13),
+  checkInterval: const Duration(seconds: 1),
+  onTimeUpdate: (remaining) {
+    debugPrint('⏱️ Time left: ${remaining.inSeconds}s');
+  },
+  builder: (_) => const PromoBanner(),
+  fallbackBuilder: (_) => const SizedBox.shrink(),
+);
+```
+
+> [!NOTE]
+> The active window is exclusive of the start time: `(start, end)`. Set `inclusiveStart: true` to use `[start, end)` instead.
+
+---
+
+## 🕒 `ScheduleGuard`
+
+`ScheduleGuard` controls UI visibility using cron-style schedules.
+
+```dart
+ScheduleGuard(
+  schedule: '*/15 9-17 * * MON-FRI',
+  useUtc: true,
+  checkInterval: const Duration(minutes: 1),
+  builder: (_) => const Text('Business hours'),
+  fallbackBuilder: (_) => const Text('Outside business hours'),
+);
+```
+
+A simpler weekday example:
+
+```dart
+ScheduleGuard(
+  schedule: '0 9 * * 1-5',
+  builder: (_) => const Text('Business is open!'),
+  fallbackBuilder: (_) => const Text('Closed right now.'),
+);
+```
+
+### `ScheduleGuard` use cases
+
+- 🕘 Enable features during business hours
+- 🏷️ Display promotional banners during selected hours
+- 🛠️ Hide functionality during maintenance windows
+- ⏰ Enable actions only at specific scheduled times
+- 📢 Display scheduled announcements
+- 📅 Enable weekday-only functionality
+- 🛒 Run time-limited promotions
+- 💬 Enable customer support/chat during office hours
+
+---
+
+## 🧠 How Cron Scheduling Works
+
+`ScheduleGuard` supports the standard **5-field cron format**:
+
+```text
+minute hour day month weekday
+```
+
+![Cron schedule diagram](https://raw.githubusercontent.com/frozenlabx/ui_guard/main/example/assets/images/cron_schedule_diagram.png)
+
+### Supported cron capabilities
+
+| Capability    | Example                        |
+| :------------ | :----------------------------- |
+| Wildcards     | `*`                            |
+| Lists         | `1,2,3`                        |
+| Ranges        | `1-5`                          |
+| Steps         | `*/5`                          |
+| Month aliases | `JAN`, `FEB`, `MAR`            |
+| Day aliases   | `MON-FRI`                      |
+| Macros        | `@daily`, `@weekly`, `@hourly` |
+
+The guard re-evaluates according to `checkInterval`, and you can choose whether the schedule is evaluated in UTC with `useUtc: true`.
+
+### Cron fixes and options _(1.3.0)_
+
+- Day-of-week `7` now means Sunday (as in standard cron), so `1-7` includes Sunday.
+- `ScheduleGuard(standardCronSemantics: true)` uses Unix-style **OR** when both day-of-month and day-of-week are restricted. For example, `0 9 1 * MON` matches the 1st of the month **or** any Monday.
+- `invalidScheduleBuilder` replaces the default red error text shown for an invalid cron expression.
+- `ScheduleGuard` and `TimedAccessGuard` now accept `onDecision` and honor `GuardConfig.developerOverrideEnabled`.

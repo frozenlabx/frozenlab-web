@@ -111,23 +111,23 @@ export const PROJECTS: Project[] = [
     slug: 'ui-guard',
     name: 'UI Guard',
     description:
-      'Lightweight visual regression and interface consistency testing tool for frontend workflows.',
+      'Flutter widgets for role, permission, condition, policy, and time-based UI access control — built entirely in Dart.',
     summary:
-      'UI Guard isolates and validates component visual state without requiring complex browser virtualization infrastructure.',
-    category: 'Testing & UI',
+      'A pure-Dart Flutter package that guards widgets and screens by roles, permissions, reusable policies, runtime conditions, cron schedules, and device type, with reactive updates and access diagnostics.',
+    category: 'Flutter Access Control',
     githubUrl: 'https://github.com/frozenlabx/ui_guard',
     docsUrl: '/docs/ui-guard',
     logo: '/images/projects/ui-guard/logo.svg',
-    tags: ['Visual Testing', 'Regression', 'Frontend', 'Quality'],
+    tags: ['Flutter', 'Dart', 'RBAC', 'Permissions', 'Access Control'],
     featured: true,
     releaseInfo: {
-      version: '0.1.0',
-      status: 'alpha',
+      version: '1.3.0',
+      status: 'stable',
     },
     highlights: [
-      'Snapshot difference detection tailored for headless testing pipelines',
-      'Deterministic viewport emulation and layout drift reporting',
-      'Lightweight integration path for open-source component libraries',
+      'Declarative role, permission, and policy guards with reactive GuardNotifier updates',
+      'Time-window and cron-scheduled UI access with optional UTC evaluation',
+      'Explained denials (disable, lock, blur), AccessDecision diagnostics, and a live GuardInspector overlay',
     ],
   },
 ];

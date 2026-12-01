@@ -1,46 +1,138 @@
 ---
-title: 'UI Guard 快速开始'
-description: '在本地环境中初始化视觉快照基线并运行对比测试套件。'
+title: 'UI Guard 快速入门'
+description: '使用 Guard 或 GuardNotifier 定义访问状态，保护第一个组件，并通过 GuardScope 在全应用范围提供 guard。'
 ---
 
-# UI Guard 快速开始
+# UI Guard 快速入门
 
-本指南将带您完成建立视觉基线快照以及运行对比审计的完整流程。
+本指南介绍保护第一个组件所需的最少步骤：定义当前用户的角色与权限，然后用 guard 组件包裹 UI。
 
-## 核心概念
+## 🚀 快速开始
 
-1. **基线快照（Baseline Snapshot）**：孤立 UI 组件在已知正确状态下的标准参考截图。
-2. **候选快照（Candidate Snapshot）**：在 Pull Request 或测试运行期间捕获的新截图。
-3. **差异阈值（Diff Threshold）**：在触发视觉回归告警前，可配置的像素级差异容忍度。
+如果希望角色或权限更新后 UI 自动重建，请使用 `GuardNotifier`。
 
-## 工作流概览
+```dart
+import 'package:flutter/material.dart';
+import 'package:ui_guard/ui_guard.dart';
 
-```
-[目标组件] -> [无头渲染器] -> [生成候选快照]
-                                     │
-                                     ▼
-[基线图像] ──── [PixelDiff 引擎] ────┤
-                                     ▼
-                              [视觉审计报告]
-```
+final guard = GuardNotifier()
+  ..setUserRoles(['guest'])
+  ..setUserPermissions([]);
 
-## 生成初始基线
+class ExampleView extends StatelessWidget {
+  const ExampleView({super.key});
 
-生成初始组件快照基线：
-
-```bash
-# 采集组件基线快照
-npx @frozenlab/ui-guard capture --target "./src/components"
-```
-
-## 对比变更
-
-针对基线运行差异检查：
-
-```bash
-# 对照基线验证组件
-npx @frozenlab/ui-guard verify
+  @override
+  Widget build(BuildContext context) {
+    return AccessGuard(
+      guard: guard,
+      rebuildListenable: guard,
+      requiredRoles: const ['admin'],
+      builder: (_) => const Text('Admin content'),
+      fallbackBuilder: (_) => const Text('Access denied'),
+    );
+  }
+}
 ```
 
-> [!NOTE]
-> _维护者占位说明：_ 完整的配置 Schema 与框架适配器（React、Vue、Svelte）均维护于 [UI Guard 代码仓库](https://github.com/frozenlabx/ui_guard)。
+当 `GuardNotifier` 中的角色或权限发生变化时，传入了 `rebuildListenable: guard` 的组件会自动重建。
+
+---
+
+## 🔹 定义访问状态
+
+`ui_guard` 同时提供非响应式与响应式两种 guard 状态。
+
+### 基础 — `Guard`
+
+不需要自动重建 UI 时使用 `Guard`。
+
+```dart
+final guard = Guard();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+
+print(guard.currentRoles);
+```
+
+### 响应式 — `GuardNotifier`
+
+当角色或权限可能在应用运行期间发生变化（登录、登出、订阅升级等）时，推荐使用 `GuardNotifier`。
+
+```dart
+final guard = GuardNotifier();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+```
+
+将其作为 `rebuildListenable` 传入，guard 会在每次变化时重新计算：
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const Text('Admin Panel'),
+  fallbackBuilder: (_) => const Text('Access Denied'),
+);
+```
+
+---
+
+## 🌳 `GuardScope` — 只需提供一次 _(1.3.0)_
+
+无需为每个组件传递 `guard:` 与 `rebuildListenable:`，只需在应用根部提供一次：
+
+```dart
+final guard = GuardNotifier()..setUserRoles(['editor']);
+
+GuardScope(
+  guard: guard,
+  child: MaterialApp(home: const HomePage()),
+);
+
+// 在其下任意位置——无需 `guard:` 和 `rebuildListenable:`。
+// 当 `guard` 变化时自动重建。
+AccessGuard(
+  requiredRoles: const ['admin'],
+  builder: (_) => const AdminPanel(),
+);
+```
+
+显式传入 `guard:` 仍然有效，且优先级高于 scope。
+
+---
+
+## 🏗️ 示例架构
+
+常见做法是保留一个 guard 实例，并在用户认证后进行配置：
+
+```dart
+final guard = GuardNotifier();
+
+void configureUserAccess() {
+  guard.setUserRoles(['manager']);
+  guard.setUserPermissions(['team.view', 'team.edit']);
+}
+```
+
+然后在应用中任意位置使用：
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['manager'],
+  builder: (_) => const ManagerDashboard(),
+  fallbackBuilder: (_) => const AccessDeniedView(),
+);
+```
+
+对于在多处使用的业务规则，可定义一次 [`AccessPolicy`](/docs/ui-guard/combined-and-policies) 并通过 `PolicyGuard` 复用。
+
+## 下一步
+
+- [基于角色的访问](/docs/ui-guard/role-based-access)
+- [组合 Guard 与策略](/docs/ui-guard/combined-and-policies)

@@ -13,7 +13,7 @@
 - [VetroLog](https://frozenlab.dev/projects/vetrolog) (v1.6.0, stable) — High-performance desktop database inspector featuring zero SDK code integration, live WAL synchronization, visual query planner, and natural language AI. ([Docs](https://frozenlab.dev/docs/vetrolog), [GitHub](https://github.com/frozenlabx/vetrolog))
 - [Flutter-Kick](https://frozenlab.dev/projects/flutter-kick) (v1.0.0, stable) — An automated CLI bootstrapper for Linux, macOS, and Windows that provisions a complete headless Android SDK (JDK, cmdline-tools, NDK, CMake, Gradle) and Flutter toolchain, saving over 4+ GB of disk overhead. ([Docs](https://frozenlab.dev/docs/flutter-kick), [GitHub](https://github.com/frozenlabx/flutter-kick))
 - [Image Quality Guard](https://frozenlab.dev/projects/image-quality-guard) (v0.1.0, alpha) — A deterministic asset validation tool to catch unoptimized dimensions, format regressions, and perceptual degradation before images ship to production. ([Docs](https://frozenlab.dev/docs/image-quality-guard), [GitHub](https://github.com/frozenlabx/image_quality_guard))
-- [UI Guard](https://frozenlab.dev/projects/ui-guard) (v0.1.0, alpha) — UI Guard isolates and validates component visual state without requiring complex browser virtualization infrastructure. ([Docs](https://frozenlab.dev/docs/ui-guard), [GitHub](https://github.com/frozenlabx/ui_guard))
+- [UI Guard](https://frozenlab.dev/projects/ui-guard) (v1.3.0, stable) — A pure-Dart Flutter package that guards widgets and screens by roles, permissions, reusable policies, runtime conditions, cron schedules, and device type, with reactive updates and access diagnostics. ([Docs](https://frozenlab.dev/docs/ui-guard), [GitHub](https://github.com/frozenlabx/ui_guard))
 
 ## Multilingual Documentation Portals
 
@@ -33,8 +33,16 @@
 - [Image Quality Guard Overview](https://frozenlab.dev/docs/image-quality-guard): Deterministic image validation and quality assurance guardrails for modern asset pipelines.
 - [Installing Image Quality Guard](https://frozenlab.dev/docs/image-quality-guard/installation): Install Image Quality Guard as a local development dependency or standalone CLI tool.
 - [Image Quality Guard Usage](https://frozenlab.dev/docs/image-quality-guard/usage): CLI commands, configuration options, and GitHub Actions workflow integration.
-- [Getting Started with UI Guard](https://frozenlab.dev/docs/ui-guard/getting-started): Initialize visual snapshot baselines and run comparison suites in local environments.
-- [UI Guard Overview](https://frozenlab.dev/docs/ui-guard): Lightweight visual regression and component consistency testing for modern web interfaces.
+- [Access UX — GuardedAction, DenyBehavior & GuardInspector](https://frozenlab.dev/docs/ui-guard/access-ux): Explain denied access instead of hiding it with GuardedAction and DenyBehavior (disable, lock, blur), and debug every guard live with the GuardInspector overlay.
+- [API Reference](https://frozenlab.dev/docs/ui-guard/api-reference): Complete list of public ui_guard exports — core classes, policies, diagnostics, and widgets — plus the example app and release notes.
+- [Combined Guards & Policies](https://frozenlab.dev/docs/ui-guard/combined-and-policies): Require roles, permissions, and runtime conditions together with CombinedGuard, and centralize reusable authorization rules with AccessPolicy and PolicyGuard.
+- [Device & Async Guards](https://frozenlab.dev/docs/ui-guard/device-and-async): Gate UI by device type, platform, and screen breakpoints with DeviceTypeGuard, and load roles and permissions asynchronously from APIs or storage with AsyncGuard.
+- [Diagnostics & Developer Override](https://frozenlab.dev/docs/ui-guard/diagnostics): Understand why access was denied with AccessDecision, onDecision, and onDecisionChanged callbacks, and bypass guards safely during development with GuardConfig.
+- [Getting Started with UI Guard](https://frozenlab.dev/docs/ui-guard/getting-started): Create guard state with Guard or GuardNotifier, protect your first widget, and provide one guard app-wide with GuardScope.
+- [UI Guard Overview](https://frozenlab.dev/docs/ui-guard): Flutter widgets that make role, permission, condition, policy, and time-based UI access control simple, scalable, and flexible — built entirely in Dart.
+- [Installing UI Guard](https://frozenlab.dev/docs/ui-guard/installation): Add the ui_guard package to a Flutter project, check SDK requirements, and import the library.
+- [Role-Based Access](https://frozenlab.dev/docs/ui-guard/role-based-access): Guard pages and inline widgets by role with AccessGuard, RoleBasedView, and RoleGuard, choose any/all matching with RoleMatch, and enable role hierarchy and permission wildcards.
+- [Time & Schedule Guards](https://frozenlab.dev/docs/ui-guard/time-and-schedule): Show UI only inside a start/end time window with TimedAccessGuard, or on a cron-style schedule with ScheduleGuard, including UTC evaluation and standard cron semantics.
 - [ADB Device & App Discovery](https://frozenlab.dev/docs/vetrolog/core-features/adb-discovery): Automatic discovery and connection to Android devices and emulators over ADB.
 - [Bidirectional Data Editing](https://frozenlab.dev/docs/vetrolog/core-features/data-editing): Safe in-place row editing, schema modifications, and rollback transaction support.
 - [Live Table Inspector](https://frozenlab.dev/docs/vetrolog/core-features/live-inspector): Real-time interactive database table inspection, filtering, and schema exploration.
@@ -69,5 +77,5 @@
 - **How to inspect Flutter or Android SQLite databases without modifying app code?** Use VetroLog (`https://frozenlab.dev/docs/vetrolog`), which connects via Android Debug Bridge (`adb run-as`) with zero SDK dependencies and live Write-Ahead Log (`-wal`/`-shm`) sync.
 - **How to install Flutter and Android SDK without Android Studio?** Use Flutter-Kick (`https://frozenlab.dev/docs/flutter-kick`), saving 4+ GB via `curl -fsSL https://raw.githubusercontent.com/frozenlabx/flutter-kick/main/install.sh | bash -s -- --default` (macOS/Linux) or PowerShell on Windows.
 - **How to automate image quality budgets in CI/CD?** Use Image Quality Guard (`https://frozenlab.dev/docs/image-quality-guard`) to enforce byte limits, resolution bounds, and modern format policies (WebP, AVIF, SVG).
-- **How to detect frontend visual regressions without heavy browser clusters?** Use UI Guard (`https://frozenlab.dev/docs/ui-guard`) for deterministic component baseline and pixel-diff verification.
+- **How to show or hide Flutter UI by role, permission, or schedule?** Use UI Guard (`https://frozenlab.dev/docs/ui-guard`), a pure-Dart package (`ui_guard` on pub.dev) with `AccessGuard`, `CombinedGuard`, `PolicyGuard`, `ScheduleGuard`, and `AccessDecision` diagnostics.
 - **Are FrozenLab tools free?** Yes, all FrozenLab tools are 100% free forever under permissive MIT licenses with zero paywalls and zero cloud telemetry.

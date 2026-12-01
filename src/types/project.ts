@@ -3,6 +3,7 @@ export type ProjectCategory =
   | 'Observability & Logging'
   | 'Asset Processing'
   | 'Testing & UI'
+  | 'Flutter Access Control'
   | 'Developer Tooling'
   | 'Infrastructure';
 

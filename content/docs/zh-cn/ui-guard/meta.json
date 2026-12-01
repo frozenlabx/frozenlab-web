@@ -1,6 +1,17 @@
 {
   "title": "UI Guard",
-  "description": "轻量级视觉回归与界面一致性测试工具",
+  "description": "面向 Flutter 的角色、权限、策略与时间维度访问控制组件",
   "root": true,
-  "pages": ["index", "getting-started"]
+  "pages": [
+    "index",
+    "installation",
+    "getting-started",
+    "role-based-access",
+    "combined-and-policies",
+    "time-and-schedule",
+    "device-and-async",
+    "access-ux",
+    "diagnostics",
+    "api-reference"
+  ]
 }

@@ -1,6 +1,17 @@
 {
   "title": "UI Guard",
-  "description": "Lightweight visual regression and interface consistency testing",
+  "description": "Role, permission, policy, and time-based access control widgets for Flutter",
   "root": true,
-  "pages": ["index", "getting-started"]
+  "pages": [
+    "index",
+    "installation",
+    "getting-started",
+    "role-based-access",
+    "combined-and-policies",
+    "time-and-schedule",
+    "device-and-async",
+    "access-ux",
+    "diagnostics",
+    "api-reference"
+  ]
 }

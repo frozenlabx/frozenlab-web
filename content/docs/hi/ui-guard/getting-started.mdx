@@ -1,46 +1,138 @@
 ---
-title: 'UI Guard से शुरुआत करें'
-description: 'विज़ुअल स्नैपशॉट बेसलाइन इनिशियलाइज़ करें और लोकल एनवायरनमेंट में तुलना सूट चलाएँ।'
+title: 'UI Guard के साथ शुरुआत'
+description: 'Guard या GuardNotifier से एक्सेस स्टेट बनाएँ, अपना पहला विजेट सुरक्षित करें, और GuardScope से पूरे ऐप को एक guard प्रदान करें।'
 ---
 
-# UI Guard से शुरुआत करें
+# UI Guard के साथ शुरुआत
 
-यह गाइड विज़ुअल बेसलाइन स्नैपशॉट स्थापित करने और तुलना ऑडिट चलाने की प्रक्रिया बताती है।
+यह गाइड पहला विजेट सुरक्षित करने के न्यूनतम चरण बताती है: वर्तमान यूज़र के रोल और परमिशन सेट करें, फिर UI को guard विजेट में लपेटें।
 
-## मुख्य अवधारणाएँ
+## 🚀 क्विक स्टार्ट
 
-1. **बेसलाइन स्नैपशॉट (Baseline Snapshot)**: ज्ञात स्थिति में एक अलग UI कॉम्पोनेंट का कैननिकल संदर्भ स्क्रीनशॉट।
-2. **कैंडिडेट स्नैपशॉट (Candidate Snapshot)**: पुल रिक्वेस्ट या टेस्ट रन के दौरान कैप्चर किया गया स्क्रीनशॉट।
-3. **डिफ़ थ्रेशोल्ड (Diff Threshold)**: विज़ुअल रिग्रेशन फ़्लैग करने से पहले पिक्सेल विसंगतियों के लिए कॉन्फ़िगर करने योग्य सहनशीलता।
+यदि रोल या परमिशन अपडेट होने पर UI अपने-आप रीबिल्ड होना चाहिए, तो `GuardNotifier` का उपयोग करें।
 
-## वर्कफ़्लो अवलोकन
+```dart
+import 'package:flutter/material.dart';
+import 'package:ui_guard/ui_guard.dart';
 
-```
-[Target Component] -> [Headless Renderer] -> [Generate Candidate]
-                                                    │
-                                                    ▼
-[Baseline Image] ─────────── [PixelDiff Engine] ────┤
-                                                    ▼
-                                            [Visual Audit Report]
-```
+final guard = GuardNotifier()
+  ..setUserRoles(['guest'])
+  ..setUserPermissions([]);
 
-## प्रारंभिक बेसलाइन चलाना
+class ExampleView extends StatelessWidget {
+  const ExampleView({super.key});
 
-प्रारंभिक कॉम्पोनेंट बेसलाइन जनरेट करें:
-
-```bash
-# Capture component baselines
-npx @frozenlab/ui-guard capture --target "./src/components"
-```
-
-## बदलावों की तुलना करना
-
-बेसलाइन के विरुद्ध डिफ़ जांच चलाएँ:
-
-```bash
-# Verify components against baselines
-npx @frozenlab/ui-guard verify
+  @override
+  Widget build(BuildContext context) {
+    return AccessGuard(
+      guard: guard,
+      rebuildListenable: guard,
+      requiredRoles: const ['admin'],
+      builder: (_) => const Text('Admin content'),
+      fallbackBuilder: (_) => const Text('Access denied'),
+    );
+  }
+}
 ```
 
-> [!NOTE]
-> _मेंटेनर प्लेसहोल्डर:_ संपूर्ण कॉन्फ़िगरेशन स्कीमा और फ़्रेमवर्क एडेप्टर (React, Vue, Svelte) का रखरखाव [UI Guard रिपॉज़िटरी](https://github.com/frozenlabx/ui_guard) में किया जाता है।
+जब `GuardNotifier` में रोल या परमिशन बदलते हैं, तो `rebuildListenable: guard` पास करने वाले विजेट अपने-आप रीबिल्ड होते हैं।
+
+---
+
+## 🔹 एक्सेस स्टेट परिभाषित करें
+
+`ui_guard` नॉन-रिएक्टिव और रिएक्टिव दोनों तरह की guard स्टेट प्रदान करता है।
+
+### बेसिक — `Guard`
+
+जब UI के ऑटोमैटिक रीबिल्ड की आवश्यकता न हो, तब `Guard` का उपयोग करें।
+
+```dart
+final guard = Guard();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+
+print(guard.currentRoles);
+```
+
+### रिएक्टिव — `GuardNotifier`
+
+जब ऐप चलते समय रोल या परमिशन बदल सकते हैं (लॉगिन, लॉगआउट, सब्सक्रिप्शन अपग्रेड आदि), तब `GuardNotifier` अनुशंसित है।
+
+```dart
+final guard = GuardNotifier();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+```
+
+इसे `rebuildListenable` के रूप में पास करें ताकि हर बदलाव पर guard दोबारा जाँच करे:
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const Text('Admin Panel'),
+  fallbackBuilder: (_) => const Text('Access Denied'),
+);
+```
+
+---
+
+## 🌳 `GuardScope` — guard एक बार प्रदान करें _(1.3.0)_
+
+हर विजेट में `guard:` और `rebuildListenable:` पास करने के बजाय, ऐप के रूट के पास एक बार guard प्रदान करें:
+
+```dart
+final guard = GuardNotifier()..setUserRoles(['editor']);
+
+GuardScope(
+  guard: guard,
+  child: MaterialApp(home: const HomePage()),
+);
+
+// नीचे कहीं भी — `guard:` और `rebuildListenable:` की ज़रूरत नहीं।
+// `guard` बदलने पर अपने-आप रीबिल्ड होता है।
+AccessGuard(
+  requiredRoles: const ['admin'],
+  builder: (_) => const AdminPanel(),
+);
+```
+
+`guard:` को स्पष्ट रूप से पास करना अब भी काम करता है और scope से अधिक प्राथमिकता रखता है।
+
+---
+
+## 🏗️ उदाहरण आर्किटेक्चर
+
+एक सामान्य तरीका है कि एक ही guard इंस्टेंस रखें और ऑथेंटिकेशन के बाद उसे कॉन्फ़िगर करें:
+
+```dart
+final guard = GuardNotifier();
+
+void configureUserAccess() {
+  guard.setUserRoles(['manager']);
+  guard.setUserPermissions(['team.view', 'team.edit']);
+}
+```
+
+फिर ऐप में कहीं भी:
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['manager'],
+  builder: (_) => const ManagerDashboard(),
+  fallbackBuilder: (_) => const AccessDeniedView(),
+);
+```
+
+कई जगह उपयोग होने वाले बिज़नेस नियमों के लिए एक बार [`AccessPolicy`](/docs/ui-guard/combined-and-policies) परिभाषित करें और `PolicyGuard` के साथ दोबारा उपयोग करें।
+
+## अगले चरण
+
+- [रोल-आधारित एक्सेस](/docs/ui-guard/role-based-access)
+- [कंबाइंड गार्ड और पॉलिसी](/docs/ui-guard/combined-and-policies)
