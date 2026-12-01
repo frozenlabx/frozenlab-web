@@ -1,0 +1,130 @@
+---
+title: Device & Async Guards
+description: Gate UI by device type, platform, and screen breakpoints with DeviceTypeGuard, and load roles and permissions asynchronously from APIs or storage with AsyncGuard.
+---
+
+# Device & Async Guards
+
+## 📱 `DeviceTypeGuard`
+
+`DeviceTypeGuard` shows or hides UI based on the device type and screen size the app is running on.
+
+### Benefits & use cases
+
+- 📱 Show a simplified layout on phones and an advanced one on tablets or desktops
+- 🌐 Hide features on web (e.g. camera or hardware-specific tools) or enable web-only controls
+- 📐 Conditionally render widgets based on responsive screen breakpoints
+- 💻 Platform-specific UI gating (Android, iOS, macOS, Windows, Linux, Web)
+- 🎨 Responsive design logic directly in your widget tree
+
+### Responsive layout with string device names
+
+```dart
+DeviceTypeGuard(
+  allowedDevices: ['mobile', 'tablet'],
+  builder: (_) => const MobileView(),
+  fallbackBuilder: (_) => const DesktopView(),
+);
+```
+
+### Using the `DeviceType` enum
+
+```dart
+DeviceTypeGuard(
+  allowedDevices: [DeviceType.desktop, DeviceType.web],
+  builder: (_) => const DesktopOrWebHeader(),
+  fallbackBuilder: (_) => const MobileHeader(),
+);
+```
+
+For a strictly typed list, use the `DeviceTypeGuard.types(allowedTypes: [...])` constructor _(1.3.0)_. In debug builds, an unrecognized device string prints a warning.
+
+Available `DeviceType` values: `mobile`, `tablet`, `desktop`, `web`, `android`, `ios`, `macos`, `windows`, `linux`, `fuchsia`.
+
+### Custom breakpoints
+
+```dart
+DeviceTypeGuard(
+  allowedDevices: const ['tablet', 'desktop'],
+  breakpoints: const DeviceBreakpoints(
+    mobileBreakpoint: 500,
+    tabletBreakpoint: 900,
+  ),
+  builder: (_) => const ExpandedDashboard(),
+  fallbackBuilder: (_) => const CompactDashboard(),
+);
+```
+
+Default breakpoints are `600` (mobile) and `1024` (tablet) logical pixels.
+
+---
+
+## ⚡ `AsyncGuard`
+
+`AsyncGuard` lets `ui_guard` work when roles or permissions are not available immediately, for example when fetching them from:
+
+- 🔐 Secure storage / SharedPreferences
+- 🌐 Remote REST or GraphQL APIs
+- 🔥 Firebase Auth, Supabase, or OAuth identity providers
+
+### Build with loaded roles
+
+```dart
+AsyncGuard(
+  roleFuture: loadUserRolesFromServer(),
+  builder: (context, roles) => AccessGuard(
+    guard: Guard()..setUserRoles(roles),
+    requiredRoles: const ['admin'],
+    builder: (_) => const Text('Admin Dashboard'),
+    fallbackBuilder: (_) => const Text('Access Denied'),
+  ),
+);
+```
+
+### Direct role gating with `AsyncGuard.guard`
+
+```dart
+AsyncGuard.guard(
+  roleFuture: loadUserRolesFromServer(),
+  requiredRoles: const ['admin'],
+  loadingBuilder: (_) => const Center(child: CircularProgressIndicator()),
+  builder: (_) => const AdminDashboard(),
+  fallbackBuilder: (_) => const AccessDeniedView(),
+);
+```
+
+### Async permissions, `loaderKey`, and refresh _(1.3.0)_
+
+`AsyncGuard.withGuard` loads roles and permissions together and hands you a ready-made guard:
+
+```dart
+final controller = AsyncGuardController();
+
+AsyncGuard.withGuard(
+  roleLoader: () => api.fetchRoles(userId),
+  permissionLoader: () => api.fetchPermissions(userId),
+  loaderKey: userId, // reload only when the user changes
+  controller: controller, // controller.refresh() reloads on demand
+  builder: (context, guard) => CombinedGuard(
+    guard: guard,
+    requiredPermissions: const ['billing:write'],
+    builder: (_) => const BillingPage(),
+  ),
+);
+```
+
+> [!NOTE]
+> Without `loaderKey`, an inline `roleLoader: () => ...` is a new function on every parent rebuild, so `AsyncGuard` reloads each time (the `1.2.0` behavior).
+
+Other useful options: `loading` / `loadingBuilder`, `error` / `errorBuilder`, `onError` (fires once per failed load), `onLoaded`, and `initialRoles`.
+
+### Programmatic async evaluation
+
+```dart
+final hasAccess = await GuardUtils.evaluateAsync(
+  roleFuture: fetchUserRoles(),
+  requiredRoles: const ['admin'],
+);
+```
+
+`GuardUtils.evaluateAsync` and `evaluateDetailedAsync` also accept `permissionFuture`.

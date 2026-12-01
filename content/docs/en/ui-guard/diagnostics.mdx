@@ -1,0 +1,88 @@
+---
+title: Diagnostics & Developer Override
+description: Understand why access was denied with AccessDecision, onDecision, and onDecisionChanged callbacks, and bypass guards safely during development with GuardConfig.
+---
+
+# Diagnostics & Developer Override
+
+## 🔍 `AccessDecision`
+
+Sometimes hiding a widget is not enough — you also need to understand **why** access was denied. The `onDecision` callback provides an `AccessDecision`, which includes:
+
+| Field                | Meaning                                                                 |
+| :------------------- | :---------------------------------------------------------------------- |
+| `allowed`            | Whether access was granted                                              |
+| `missingRoles`       | Required roles the user does not have                                   |
+| `missingPermissions` | Required permissions the user does not have                             |
+| `failedCondition`    | Whether a custom condition, or a device, time, or async check, failed   |
+| `reasonCode`         | Machine-readable reason, such as a policy name or `access_guard_denied` |
+| `source`             | Which guard produced the decision _(1.3.0)_                             |
+| `explanation`        | Human-readable summary of the denial _(1.3.0)_                          |
+
+`AccessDecision` also supports `copyWith`, value equality, and a readable `toString` _(1.3.0)_.
+
+```dart
+CombinedGuard(
+  guard: guard,
+  requiredRoles: const ['manager'],
+  onDecision: (decision) {
+    if (!decision.allowed) {
+      debugPrint('Missing roles: ${decision.missingRoles}');
+      debugPrint('Missing permissions: ${decision.missingPermissions}');
+      debugPrint('Failed condition: ${decision.failedCondition}');
+      debugPrint('Reason code: ${decision.reasonCode}');
+    }
+  },
+  builder: (_) => const Text('Manager area'),
+  fallbackBuilder: (_) => const Text('Denied'),
+);
+```
+
+This is especially useful for:
+
+- Debugging authorization problems
+- Analytics
+- Logging
+- Access auditing
+- Development diagnostics
+
+---
+
+## 🔔 `onDecisionChanged` _(1.3.0)_
+
+`onDecision` runs on every build. `onDecisionChanged` runs after the first build and then only when the decision changes, which makes it a good fit for analytics:
+
+```dart
+AccessGuard(
+  requiredRoles: const ['pro'],
+  onDecisionChanged: (d) => analytics.log('paywall_seen', {'allowed': d.allowed}),
+  builder: (_) => const ProDashboard(),
+);
+```
+
+---
+
+## 🧪 Developer Override Mode
+
+During development or automated/manual testing, you may temporarily bypass guard restrictions:
+
+```dart
+GuardConfig.developerOverrideEnabled = true;
+```
+
+When enabled, guard checks are bypassed. While the override is on, a one-time warning is printed in debug builds.
+
+> [!WARNING]
+> Developer override should only be used during development or testing. Make sure it is disabled before production:
+>
+> ```dart
+> GuardConfig.developerOverrideEnabled = false;
+> ```
+
+For an extra safety net, make release builds ignore the override entirely (this will become the default in `2.0.0`):
+
+```dart
+GuardConfig.ignoreOverrideInRelease = true;
+```
+
+You can also toggle the override at runtime from the [`GuardInspector`](/docs/ui-guard/access-ux) debug overlay.

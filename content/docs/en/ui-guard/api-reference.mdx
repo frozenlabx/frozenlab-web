@@ -1,0 +1,72 @@
+---
+title: API Reference
+description: Complete list of public ui_guard exports — core classes, policies, diagnostics, and widgets — plus the example app and release notes.
+---
+
+# API Reference
+
+All public APIs are available from a single import:
+
+```dart
+import 'package:ui_guard/ui_guard.dart';
+```
+
+## Core
+
+| API                                        | Purpose                                                                      |
+| :----------------------------------------- | :--------------------------------------------------------------------------- |
+| `Guard`                                    | Non-reactive store for the current user's roles and permissions              |
+| `GuardNotifier`                            | Reactive `Guard` that notifies listeners when roles/permissions change       |
+| `GuardConfig`                              | Global settings: developer override, matcher, denial message builder         |
+| `RoleGuard`                                | Static helpers such as `hasAnyRole` and `hasAllRoles`                        |
+| `GuardUtils`                               | Programmatic evaluation, including `evaluateAsync` / `evaluateDetailedAsync` |
+| `GuardScope`                               | Provides one guard to the widget subtree                                     |
+| `GuardMatcher`, `HierarchicalGuardMatcher` | Exact matching (default) or role hierarchy + permission wildcards            |
+| `RoleMatch`, `DenyBehavior`                | Any/all role matching and how denied UI is rendered                          |
+
+## Policies & Diagnostics
+
+| API              | Purpose                                                    |
+| :--------------- | :--------------------------------------------------------- |
+| `AccessPolicy`   | Named, reusable set of required roles and permissions      |
+| `AccessDecision` | Result of an access check, including why access was denied |
+
+## Widgets
+
+| Widget                               | Guide                                                              |
+| :----------------------------------- | :----------------------------------------------------------------- |
+| `AccessGuard`                        | [Role-Based Access](/docs/ui-guard/role-based-access)              |
+| `RoleBasedView`                      | [Role-Based Access](/docs/ui-guard/role-based-access)              |
+| `CombinedGuard`                      | [Combined Guards & Policies](/docs/ui-guard/combined-and-policies) |
+| `PolicyGuard`                        | [Combined Guards & Policies](/docs/ui-guard/combined-and-policies) |
+| `TimedAccessGuard`                   | [Time & Schedule Guards](/docs/ui-guard/time-and-schedule)         |
+| `ScheduleGuard`                      | [Time & Schedule Guards](/docs/ui-guard/time-and-schedule)         |
+| `GuardListenableBuilder`             | Rebuilds a subtree when a guard `Listenable` changes               |
+| `DeviceTypeGuard`                    | [Device & Async Guards](/docs/ui-guard/device-and-async)           |
+| `AsyncGuard`, `AsyncGuardController` | [Device & Async Guards](/docs/ui-guard/device-and-async)           |
+| `GuardedAction`                      | [Access UX](/docs/ui-guard/access-ux)                              |
+| `GuardInspector`                     | [Access UX](/docs/ui-guard/access-ux)                              |
+
+---
+
+## 📱 Example App
+
+A complete working example is available in the [`example/`](https://github.com/frozenlabx/ui_guard/tree/main/example) folder of the repository. It demonstrates:
+
+- `Guard` and `GuardNotifier`, with role and permission changes at runtime
+- `AccessGuard`, `RoleBasedView`, `CombinedGuard`, and `PolicyGuard` with `AccessPolicy`
+- `AccessDecision` and `onDecision` diagnostics
+- `TimedAccessGuard` and `ScheduleGuard`
+- `DeviceTypeGuard` and `AsyncGuard`
+- Developer override behavior
+- `GuardScope`, `GuardedAction`, `DenyBehavior`, and `GuardInspector` (Access UX page)
+
+---
+
+## 📝 Release Notes
+
+The full changelog is maintained in [CHANGELOG.md](https://github.com/frozenlabx/ui_guard/blob/main/CHANGELOG.md).
+
+**1.3.0** is fully backward compatible. Every new parameter is optional and defaults to the `1.2.0` behavior, and CI verifies API compatibility against the latest pub.dev release.
+
+**Planned for 2.0.0 (breaking):** `GuardConfig.ignoreOverrideInRelease` will default to `true`.

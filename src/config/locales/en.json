@@ -233,7 +233,7 @@
       },
       {
         "title": "Modular Architecture",
-        "description": "Every project is an independent unit. You can adopt VetroLog for SQLite debugging, Flutter-Kick for headless toolchains, Image Quality Guard for assets, or UI Guard for visual testing without framework lock-in."
+        "description": "Every project is an independent unit. You can adopt VetroLog for SQLite debugging, Flutter-Kick for headless toolchains, Image Quality Guard for assets, or UI Guard for Flutter access control without framework lock-in."
       },
       {
         "title": "Public & Open Process",

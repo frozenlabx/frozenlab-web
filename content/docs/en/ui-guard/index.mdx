@@ -1,27 +1,123 @@
 ---
 title: UI Guard Overview
-description: Lightweight visual regression and component consistency testing for modern web interfaces.
+description: Flutter widgets that make role, permission, condition, policy, and time-based UI access control simple, scalable, and flexible — built entirely in Dart.
 ---
 
 # UI Guard
 
-**UI Guard** is an open-source visual regression testing tool designed to provide fast, deterministic component snapshot verification without requiring heavy end-to-end browser clusters.
+**UI Guard** (`ui_guard`) is an open-source Flutter package that makes role, permission, condition, policy, and time-based UI control _simple, scalable,_ and _flexible_. It is written entirely in Dart and helps you build access-aware Flutter applications.
 
-Official Repository: [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+UI Guard works with any role management logic or state management approach.
 
-## Motivation & Architecture
+- Official Repository: [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+- pub.dev Package: [pub.dev/packages/ui_guard](https://pub.dev/packages/ui_guard)
+- Current Version: `1.3.0` · License: MIT
 
-Traditional visual regression testing tools often suffer from:
+---
 
-- Excessive test execution time due to heavy browser spin-up cycles.
-- Flaky comparisons caused by anti-aliasing variations and platform font rendering.
-- Expensive dedicated testing infrastructure.
+## 🔐 Why use UI Guard?
 
-UI Guard focuses on lightweight, targeted visual snapshots for component design systems and headless test runners, providing rapid feedback for frontend engineers.
+In many Flutter applications, you need to control access to certain parts of the UI. For example, you may want to:
 
-## Documentation Index
+- Show admin settings only to administrators
+- Display upgrade buttons for guest or free users
+- Hide actions when a user does not have the required permission
+- Enable UI only when multiple access conditions are satisfied
+- Reuse the same authorization rules across multiple screens
+- Display UI only between a start and end time
+- Enable features according to cron-style schedules
+- React automatically when roles or permissions change
+- Diagnose exactly why access was denied
 
-- [Getting Started](/docs/ui-guard/getting-started) — Walkthrough of snapshot capturing and baseline comparison.
+`ui_guard` makes these scenarios simple and declarative.
 
-> [!NOTE]
-> _Maintainer Notice:_ UI Guard is currently in pre-release planning and alpha prototyping. Visit [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard) to track release milestones and contribute.
+---
+
+## ✨ Features
+
+- ✅ Guard widgets or entire screens based on roles
+- 🔑 Permission-based access control
+- 🧩 Combine roles, permissions, and runtime conditions
+- ♻️ Reusable authorization policies with `AccessPolicy`
+- 🔄 Reactive role and permission updates with `GuardNotifier`
+- 🔍 Access diagnostics with `AccessDecision`
+- 🧪 Developer override mode for development and testing
+- 📦 Pure Dart — no platform-specific dependencies
+- ♻️ Works with any state management approach
+- ⏱️ Start/end time-based UI control
+- 🕒 Cron-style scheduled UI access, with optional UTC evaluation
+- 📱 Responsive and device-based UI control with `DeviceTypeGuard`
+- ⚡ Asynchronous role and permission loading with `AsyncGuard` (APIs, secure storage, Firebase/Auth)
+- 🔔 Access decision callbacks for logging and debugging
+- 🌳 App-wide guard with `GuardScope` — no more passing `guard:` everywhere _(1.3.0)_
+- 🔒 Explained denials: disable, lock, or blur denied UI with `GuardedAction` / `DenyBehavior` _(1.3.0)_
+- 🛡️ `GuardInspector` debug overlay with live "view as" role switching _(1.3.0)_
+- 🧬 Opt-in role hierarchy and permission wildcards (`posts:*`) _(1.3.0)_
+
+---
+
+## 🧭 Which Widget Should You Use?
+
+| Need                                            | Widget                         | Guide                                                              |
+| :---------------------------------------------- | :----------------------------- | :----------------------------------------------------------------- |
+| Show/hide a full section or page by role        | `AccessGuard`                  | [Role-Based Access](/docs/ui-guard/role-based-access)              |
+| Show/hide a small inline widget by role         | `RoleBasedView`                | [Role-Based Access](/docs/ui-guard/role-based-access)              |
+| Require roles + permissions + runtime condition | `CombinedGuard`                | [Combined Guards & Policies](/docs/ui-guard/combined-and-policies) |
+| Reuse named authorization rules across screens  | `PolicyGuard` + `AccessPolicy` | [Combined Guards & Policies](/docs/ui-guard/combined-and-policies) |
+| Enable content only in a start/end time window  | `TimedAccessGuard`             | [Time & Schedule Guards](/docs/ui-guard/time-and-schedule)         |
+| Enable content using a cron schedule            | `ScheduleGuard`                | [Time & Schedule Guards](/docs/ui-guard/time-and-schedule)         |
+| Show/hide UI based on device type / screen size | `DeviceTypeGuard`              | [Device & Async Guards](/docs/ui-guard/device-and-async)           |
+| Load roles asynchronously from API / storage    | `AsyncGuard`                   | [Device & Async Guards](/docs/ui-guard/device-and-async)           |
+| Show a disabled/locked control with a reason    | `GuardedAction`                | [Access UX](/docs/ui-guard/access-ux)                              |
+| Provide one guard to the whole app              | `GuardScope`                   | [Getting Started](/docs/ui-guard/getting-started)                  |
+| See and debug every guard on screen             | `GuardInspector`               | [Access UX](/docs/ui-guard/access-ux)                              |
+
+---
+
+## 🧩 Common Use Cases
+
+| Use Case                 | Example                                              |
+| :----------------------- | :--------------------------------------------------- |
+| Admin-only screens       | `requiredRoles: ['admin']`                           |
+| Guest-specific UI        | Display upgrade or login actions                     |
+| Feature restrictions     | Hide paid features from free users                   |
+| Auth state UI            | Show different actions based on access state         |
+| Nested permissions       | Combine moderator/admin roles                        |
+| Permission-based actions | Require permissions such as `users.edit`             |
+| Read-only vs edit access | Conditionally render edit buttons or fields          |
+| Subscription tiers       | Control access for `free`, `premium`, or `pro` users |
+| Combined logic           | Roles + permissions + runtime conditions             |
+| Reusable policies        | Share authorization rules with `AccessPolicy`        |
+| Access diagnostics       | Detect missing roles or permissions                  |
+| Developer override       | Skip restrictions during development/testing         |
+| Time-based access        | Use `TimedAccessGuard`                               |
+| Scheduled access         | Use `ScheduleGuard`                                  |
+| Business hours           | Enable UI using cron schedules                       |
+| Promotions               | Show content only during campaign periods            |
+
+---
+
+## 📚 Documentation Index
+
+- [Installation](/docs/ui-guard/installation) — Add `ui_guard` to your Flutter project.
+- [Getting Started](/docs/ui-guard/getting-started) — Quick start, `Guard`, `GuardNotifier`, and `GuardScope`.
+- [Role-Based Access](/docs/ui-guard/role-based-access) — `AccessGuard`, `RoleBasedView`, `RoleGuard`, `RoleMatch`, role hierarchy, and wildcards.
+- [Combined Guards & Policies](/docs/ui-guard/combined-and-policies) — `CombinedGuard`, `AccessPolicy`, and `PolicyGuard`.
+- [Time & Schedule Guards](/docs/ui-guard/time-and-schedule) — `TimedAccessGuard`, `ScheduleGuard`, and cron syntax.
+- [Device & Async Guards](/docs/ui-guard/device-and-async) — `DeviceTypeGuard` and `AsyncGuard`.
+- [Access UX](/docs/ui-guard/access-ux) — `GuardedAction`, `DenyBehavior`, and the `GuardInspector` debug overlay.
+- [Diagnostics & Developer Override](/docs/ui-guard/diagnostics) — `AccessDecision`, decision callbacks, and override mode.
+- [API Reference](/docs/ui-guard/api-reference) — Exports, example architecture, and the example app.
+
+---
+
+## 💬 Contributing
+
+Contributions are welcome:
+
+- 🌐 [GitHub Repository](https://github.com/frozenlabx/ui_guard)
+- 🐛 [Report an Issue](https://github.com/frozenlabx/ui_guard/issues)
+
+To contribute: fork the repository, create a branch, make your changes, add or update tests where applicable, then open a pull request.
+
+If you find `ui_guard` useful, consider [supporting the project on Buy Me a Coffee](https://buymeacoffee.com/tanvir_swe).

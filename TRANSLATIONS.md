@@ -149,7 +149,7 @@ Translate the UI labels inside `src/config/locales/es.json` (any omitted key gra
       "vetrolog": "Inspector SQLite de escritorio sin configuración para desarrolladores móviles.",
       "flutter-kick": "Instalador automatizado y ligero para Android SDK headless y Flutter sin Android Studio.",
       "image-quality-guard": "Validación determinista de imágenes y control de calidad para pipelines modernos.",
-      "ui-guard": "Herramienta ligera de regresión visual y consistencia de componentes UI."
+      "ui-guard": "Widgets de Flutter para control de acceso a la UI por roles, permisos y horarios."
     }
   }
 }

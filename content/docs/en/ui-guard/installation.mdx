@@ -1,0 +1,52 @@
+---
+title: Installing UI Guard
+description: Add the ui_guard package to a Flutter project, check SDK requirements, and import the library.
+---
+
+# Installation
+
+`ui_guard` is published on [pub.dev](https://pub.dev/packages/ui_guard). It is pure Dart with no platform-specific dependencies, so it runs on Android, iOS, Web, macOS, Windows, and Linux.
+
+## Requirements
+
+| Requirement | Version          |
+| :---------- | :--------------- |
+| Dart SDK    | `>=3.0.0 <4.0.0` |
+| Flutter     | `>=3.10.0`       |
+
+## 1. Add the dependency
+
+Add `ui_guard` to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  ui_guard: ^1.3.0
+```
+
+Or add it from the command line:
+
+```bash
+flutter pub add ui_guard
+```
+
+## 2. Fetch packages
+
+```bash
+flutter pub get
+```
+
+## 3. Import the package
+
+A single import exposes every public API:
+
+```dart
+import 'package:ui_guard/ui_guard.dart';
+```
+
+## Upgrading to 1.3.0
+
+Version `1.3.0` is fully backward compatible. Existing code compiles and behaves the same, and every new parameter is optional and defaults to the `1.2.0` behavior. See [Access UX](/docs/ui-guard/access-ux) and [Role-Based Access](/docs/ui-guard/role-based-access) for the opt-in features added in this release.
+
+## Next Steps
+
+Continue with [Getting Started](/docs/ui-guard/getting-started) to create your first guard.

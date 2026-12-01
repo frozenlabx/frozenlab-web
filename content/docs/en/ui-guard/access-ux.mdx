@@ -1,0 +1,76 @@
+---
+title: Access UX — GuardedAction, DenyBehavior & GuardInspector
+description: Explain denied access instead of hiding it with GuardedAction and DenyBehavior (disable, lock, blur), and debug every guard live with the GuardInspector overlay.
+---
+
+# Access UX
+
+Everything on this page was added in **1.3.0** and is **opt-in**. Existing code keeps working unchanged.
+
+## 🔒 `GuardedAction` — Explain, Don't Just Hide
+
+Hiding a feature leaves users wondering where it went. Show it disabled, locked, or blurred instead, and turn a denied tap into an upgrade or access-request flow:
+
+```dart
+GuardedAction(
+  policy: const AccessPolicy(name: 'export', requiredRoles: ['pro']),
+  deniedMessage: (_) => 'Export is a Pro feature',
+  onDenied: (decision) => showUpgradeSheet(context, decision),
+  child: ElevatedButton(onPressed: exportCsv, child: const Text('Export')),
+);
+```
+
+Taps on denied UI are routed to `onDenied` with the full [`AccessDecision`](/docs/ui-guard/diagnostics).
+
+---
+
+## 🎭 `DenyBehavior`
+
+Every role/permission guard (`AccessGuard`, `RoleBasedView`, `CombinedGuard`, `PolicyGuard`) accepts `denyBehavior`:
+
+| `DenyBehavior` | Denied UI shows                                    |
+| :------------- | :------------------------------------------------- |
+| `fallback`     | The fallback (or nothing) — the default, as before |
+| `disable`      | The content dimmed and non-interactive             |
+| `lock`         | Like `disable`, with a lock icon                   |
+| `blur`         | The content blurred with a lock icon (teasers)     |
+
+```dart
+AccessGuard(
+  requiredRoles: const ['pro'],
+  denyBehavior: DenyBehavior.blur,
+  onDenied: (decision) => showUpgradeSheet(context, decision),
+  builder: (_) => const RevenueForecastCard(),
+);
+```
+
+### Global denial message
+
+Set a global message used for tooltips and screen readers:
+
+```dart
+GuardConfig.denialMessageBuilder = (decision) => decision.explanation;
+// e.g. "Requires role: pro · Requires permission: billing:write"
+```
+
+---
+
+## 🛡️ `GuardInspector` — See Every Guard, Switch Roles Live
+
+`GuardInspector` is a debug-only overlay (a no-op in release builds). A shield button opens a panel where you can:
+
+- **Highlight guards**: green outline = allowed, red = denied. Tap a label to see its `AccessDecision`.
+- **View as**: toggle roles and permissions on your guard and watch the UI update. **Reset** restores the originals.
+- Toggle the **developer override**.
+
+```dart
+MaterialApp(
+  builder: (context, child) => GuardInspector(
+    guard: guard,
+    roles: const ['guest', 'editor', 'admin'],
+    permissions: const ['edit_team', 'billing:write'],
+    child: child!,
+  ),
+  home: const HomePage(),
+);
+```

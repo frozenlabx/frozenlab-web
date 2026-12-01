@@ -1,27 +1,88 @@
 ---
 title: 'UI Guard 概览'
-description: '面向现代 Web 界面的轻量级视觉回归与组件一致性测试工具。'
+description: '让 Flutter 中基于角色、权限、条件、策略与时间的 UI 访问控制变得简单、可扩展且灵活的组件库——完全使用 Dart 构建。'
 ---
 
 # UI Guard
 
-**UI Guard** 是一款开源视觉回归测试工具，旨在无需部署庞大复杂的端到端浏览器集群的情况下，提供快速且确定性的 UI 组件快照校验能力。
+**UI Guard**（`ui_guard`）是一个开源 Flutter 软件包，让基于角色、权限、条件、策略与时间的 UI 控制变得**简单、可扩展且灵活**。它完全使用 Dart 编写，帮助您构建具备访问感知能力的 Flutter 应用。
 
-官方代码仓库：[github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+UI Guard 可与任何角色管理逻辑或状态管理方案无缝配合。
 
-## 设计动机与架构
+- 官方代码仓库：[github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard)
+- pub.dev 软件包：[pub.dev/packages/ui_guard](https://pub.dev/packages/ui_guard)
+- 当前版本：`1.3.0` · 许可证：MIT
 
-传统视觉回归测试工具通常面临以下痛点：
+---
 
-- 频繁拉起完整浏览器实例导致测试耗时过长。
-- 抗锯齿差异与不同操作系统的字体渲染导致频繁误报。
-- 专用测试基础设施维护成本高昂。
+## 🔐 为什么选择 UI Guard？
 
-UI Guard 专注于面向组件设计系统与无头测试运行器的轻量级精准视觉快照比对，为前端工程师提供即时可靠的反馈。
+在许多 Flutter 应用中，您需要控制对界面特定部分的访问。例如：
 
-## 文档索引
+- 仅向管理员显示管理设置
+- 为访客或免费用户显示升级按钮
+- 当用户缺少所需权限时隐藏操作
+- 仅在同时满足多个访问条件时启用 UI
+- 在多个页面之间复用同一套授权规则
+- 仅在指定的开始/结束时间段内显示 UI
+- 按 cron 风格的计划启用功能
+- 角色或权限变化时自动刷新界面
+- 精确诊断访问被拒绝的原因
 
-- [快速开始](/docs/ui-guard/getting-started) — 组件快照采集与基线对比流程指南。
+`ui_guard` 让上述场景都能以简洁的声明式方式实现。
+
+---
+
+## ✨ 功能特性
+
+- ✅ 基于角色保护单个组件或整个页面
+- 🔑 基于权限的访问控制
+- 🧩 组合角色、权限与运行时条件
+- ♻️ 通过 `AccessPolicy` 复用授权策略
+- 🔄 通过 `GuardNotifier` 响应式更新角色与权限
+- 🔍 通过 `AccessDecision` 进行访问诊断
+- 🧪 用于开发与测试的开发者覆盖模式
+- 📦 纯 Dart 实现——无平台相关依赖
+- ⏱️ 基于开始/结束时间的 UI 控制
+- 🕒 cron 风格的计划访问，可选 UTC 计算
+- 📱 通过 `DeviceTypeGuard` 实现响应式与设备维度控制
+- ⚡ 通过 `AsyncGuard` 异步加载角色与权限（API、安全存储、Firebase/Auth）
+- 🌳 通过 `GuardScope` 全局提供 guard，无需处处传递 `guard:` _(1.3.0)_
+- 🔒 通过 `GuardedAction` / `DenyBehavior` 将被拒绝的 UI 禁用、加锁或模糊显示 _(1.3.0)_
+- 🛡️ `GuardInspector` 调试浮层，支持实时"以某角色查看" _(1.3.0)_
+- 🧬 可选的角色继承与权限通配符（`posts:*`）_(1.3.0)_
+
+---
+
+## 🧭 应该使用哪个组件？
+
+| 需求                               | 组件                           |
+| :--------------------------------- | :----------------------------- |
+| 按角色显示/隐藏整个区块或页面      | `AccessGuard`                  |
+| 按角色显示/隐藏小型内联组件        | `RoleBasedView`                |
+| 同时要求角色 + 权限 + 运行时条件   | `CombinedGuard`                |
+| 跨页面复用具名授权规则             | `PolicyGuard` + `AccessPolicy` |
+| 仅在开始/结束时间窗口内启用内容    | `TimedAccessGuard`             |
+| 按 cron 计划启用内容               | `ScheduleGuard`                |
+| 按设备类型 / 屏幕尺寸显示或隐藏 UI | `DeviceTypeGuard`              |
+| 从 API / 存储异步加载角色          | `AsyncGuard`                   |
+| 显示带原因说明的禁用/加锁控件      | `GuardedAction`                |
+| 为整个应用提供同一个 guard         | `GuardScope`                   |
+| 查看并调试屏幕上的所有 guard       | `GuardInspector`               |
+
+---
+
+## 📚 文档索引
+
+- [安装](/docs/ui-guard/installation) — 将 `ui_guard` 添加到 Flutter 项目。
+- [快速入门](/docs/ui-guard/getting-started) — `Guard`、`GuardNotifier` 与 `GuardScope`。
+- [基于角色的访问](/docs/ui-guard/role-based-access) — `AccessGuard`、`RoleBasedView`、`RoleGuard`、`RoleMatch`、角色继承与通配符。
+- [组合 Guard 与策略](/docs/ui-guard/combined-and-policies) — `CombinedGuard`、`AccessPolicy` 与 `PolicyGuard`。
+- [时间与计划 Guard](/docs/ui-guard/time-and-schedule) — `TimedAccessGuard`、`ScheduleGuard` 与 cron 语法。
+- [设备与异步 Guard](/docs/ui-guard/device-and-async) — `DeviceTypeGuard` 与 `AsyncGuard`。
+- [访问体验](/docs/ui-guard/access-ux) — `GuardedAction`、`DenyBehavior` 与 `GuardInspector`。
+- [诊断与开发者覆盖](/docs/ui-guard/diagnostics) — `AccessDecision`、决策回调与覆盖模式。
+- [API 参考](/docs/ui-guard/api-reference) — 导出列表、示例架构与示例应用。
 
 > [!NOTE]
-> _维护者提示：_ UI Guard 目前处于早期原型与规划阶段。欢迎访问 [github.com/frozenlabx/ui_guard](https://github.com/frozenlabx/ui_guard) 跟踪开发里程碑并参与贡献。
+> 部分页面暂未翻译，将以英文显示。欢迎通过 [GitHub](https://github.com/frozenlabx) 提交翻译。

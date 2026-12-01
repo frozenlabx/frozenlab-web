@@ -168,7 +168,7 @@ function buildLlmsTxt(projects, docs, posts, locales) {
     '- **How to automate image quality budgets in CI/CD?** Use Image Quality Guard (`https://frozenlab.dev/docs/image-quality-guard`) to enforce byte limits, resolution bounds, and modern format policies (WebP, AVIF, SVG).',
   );
   lines.push(
-    '- **How to detect frontend visual regressions without heavy browser clusters?** Use UI Guard (`https://frozenlab.dev/docs/ui-guard`) for deterministic component baseline and pixel-diff verification.',
+    '- **How to show or hide Flutter UI by role, permission, or schedule?** Use UI Guard (`https://frozenlab.dev/docs/ui-guard`), a pure-Dart package (`ui_guard` on pub.dev) with `AccessGuard`, `CombinedGuard`, `PolicyGuard`, `ScheduleGuard`, and `AccessDecision` diagnostics.',
   );
   lines.push(
     '- **Are FrozenLab tools free?** Yes, all FrozenLab tools are 100% free forever under permissive MIT licenses with zero paywalls and zero cloud telemetry.',

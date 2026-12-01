@@ -260,7 +260,7 @@ export function buildWebSiteSchema(): Record<string, unknown> {
 const PROJECT_OS_MAP: Record<string, string> = {
   vetrolog: 'macOS, Windows, Linux, Android',
   'flutter-kick': 'macOS, Linux, Windows',
-  'ui-guard': 'Cross-platform',
+  'ui-guard': 'Android, iOS, Web, macOS, Windows, Linux',
   'image-quality-guard': 'Cross-platform',
 };
 

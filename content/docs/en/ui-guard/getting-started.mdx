@@ -1,46 +1,148 @@
 ---
 title: Getting Started with UI Guard
-description: Initialize visual snapshot baselines and run comparison suites in local environments.
+description: Create guard state with Guard or GuardNotifier, protect your first widget, and provide one guard app-wide with GuardScope.
 ---
 
 # Getting Started with UI Guard
 
-This guide walks through establishing visual baseline snapshots and running comparison audits.
+This guide covers the minimum you need to guard your first widget: define the current user's roles and permissions, then wrap UI in a guard widget.
 
-## Core Concepts
+## 🚀 Quick Start
 
-1. **Baseline Snapshot**: The canonical reference screenshot of an isolated UI component in a known state.
-2. **Candidate Snapshot**: The screenshot captured during a pull request or test run.
-3. **Diff Threshold**: Configurable tolerance for pixel discrepancies before flagging a visual regression.
+Use `GuardNotifier` when you want the UI to rebuild automatically after role or permission updates.
 
-## Workflow Overview
+```dart
+import 'package:flutter/material.dart';
+import 'package:ui_guard/ui_guard.dart';
 
-```
-[Target Component] -> [Headless Renderer] -> [Generate Candidate]
-                                                    │
-                                                    ▼
-[Baseline Image] ─────────── [PixelDiff Engine] ────┤
-                                                    ▼
-                                            [Visual Audit Report]
-```
+final guard = GuardNotifier()
+  ..setUserRoles(['guest'])
+  ..setUserPermissions([]);
 
-## Running an Initial Baseline
+class ExampleView extends StatelessWidget {
+  const ExampleView({super.key});
 
-Generate initial component baselines:
-
-```bash
-# Capture component baselines
-npx @frozenlab/ui-guard capture --target "./src/components"
-```
-
-## Comparing Changes
-
-Run diff checks against the baseline:
-
-```bash
-# Verify components against baselines
-npx @frozenlab/ui-guard verify
+  @override
+  Widget build(BuildContext context) {
+    return AccessGuard(
+      guard: guard,
+      rebuildListenable: guard,
+      requiredRoles: const ['admin'],
+      builder: (_) => const Text('Admin content'),
+      fallbackBuilder: (_) => const Text('Access denied'),
+    );
+  }
+}
 ```
 
-> [!NOTE]
-> _Maintainer Placeholder:_ Full configuration schemas and framework adapters (React, Vue, Svelte) are maintained in the [UI Guard repository](https://github.com/frozenlabx/ui_guard).
+When the roles or permissions inside `GuardNotifier` change, widgets that pass `rebuildListenable: guard` rebuild automatically.
+
+---
+
+## 🔹 Define Access State
+
+`ui_guard` provides both non-reactive and reactive guard state.
+
+### Basic — `Guard`
+
+Use `Guard` when automatic UI rebuilding is not required.
+
+```dart
+final guard = Guard();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+```
+
+You can read the current roles at any time:
+
+```dart
+print(guard.currentRoles);
+```
+
+### Reactive — `GuardNotifier`
+
+For Flutter UI, `GuardNotifier` is recommended when roles or permissions can change while the application is running (login, logout, subscription upgrade, and so on).
+
+```dart
+final guard = GuardNotifier();
+
+guard.setUserRoles(['admin']);
+guard.setUserPermissions(['users.edit']);
+```
+
+Pass it as `rebuildListenable` so the guard re-evaluates on every change:
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['admin'],
+  builder: (_) => const Text('Admin Panel'),
+  fallbackBuilder: (_) => const Text('Access Denied'),
+);
+```
+
+---
+
+## 🌳 `GuardScope` — Provide the Guard Once _(1.3.0)_
+
+Instead of passing `guard:` and `rebuildListenable:` to every widget, provide the guard once near the root of your app:
+
+```dart
+final guard = GuardNotifier()..setUserRoles(['editor']);
+
+GuardScope(
+  guard: guard,
+  child: MaterialApp(home: const HomePage()),
+);
+
+// Anywhere below — no `guard:` and no `rebuildListenable:` needed.
+// Rebuilds automatically when `guard` changes.
+AccessGuard(
+  requiredRoles: const ['admin'],
+  builder: (_) => const AdminPanel(),
+);
+```
+
+Passing `guard:` explicitly still works and takes precedence over the scope.
+
+---
+
+## 🏗️ Example Architecture
+
+A common application structure keeps one guard instance and configures it after authentication:
+
+```dart
+final guard = GuardNotifier();
+
+void configureUserAccess() {
+  guard.setUserRoles([
+    'manager',
+  ]);
+
+  guard.setUserPermissions([
+    'team.view',
+    'team.edit',
+  ]);
+}
+```
+
+Then, anywhere in your application:
+
+```dart
+AccessGuard(
+  guard: guard,
+  rebuildListenable: guard,
+  requiredRoles: const ['manager'],
+  builder: (_) => const ManagerDashboard(),
+  fallbackBuilder: (_) => const AccessDeniedView(),
+);
+```
+
+For business rules used in many places, define an [`AccessPolicy`](/docs/ui-guard/combined-and-policies) once and reuse it with `PolicyGuard`. This keeps your UI access logic clean, reusable, and easier to maintain as the application grows.
+
+## Next Steps
+
+- [Role-Based Access](/docs/ui-guard/role-based-access) — `AccessGuard`, `RoleBasedView`, and role matching.
+- [Combined Guards & Policies](/docs/ui-guard/combined-and-policies) — combine roles, permissions, and runtime conditions.
